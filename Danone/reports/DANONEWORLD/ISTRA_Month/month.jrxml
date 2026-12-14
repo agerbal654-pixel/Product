@@ -1,0 +1,888 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2022-01-07T12:34:22 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="month" pageWidth="2295" pageHeight="842" orientation="Landscape" whenNoDataType="NoPages" columnWidth="2295" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="49584e54-f412-44b7-b883-84f7d0ed1cc0">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<parameter name="THEORETICAL_QCLT_FG" class="java.lang.Double">
+		<defaultValueExpression><![CDATA[new Double(0)]]></defaultValueExpression>
+	</parameter>
+	<parameter name="THEORETICAL_QCLT_RM" class="java.lang.Double">
+		<defaultValueExpression><![CDATA[new Double(0)]]></defaultValueExpression>
+	</parameter>
+	<parameter name="THEORETICAL_QCLT_PACK" class="java.lang.Double">
+		<defaultValueExpression><![CDATA[new Double(0)]]></defaultValueExpression>
+	</parameter>
+	<parameter name="DATE_BEGIN" class="java.util.Date">
+		<defaultValueExpression><![CDATA[new Date()]]></defaultValueExpression>
+	</parameter>
+	<parameter name="DATE_END" class="java.util.Date">
+		<defaultValueExpression><![CDATA[new Date()]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_KEYID1" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT "KEYID1" AS KEYID1
+  , "KEYID2" AS KEYID2
+  , "KEYID3" AS KEYID3
+  , FORMAT(btc.createdt, 'yyyy') AS BATCH_YEAR
+  , FORMAT(btc.createdt, 'MMMM') as BATCH_MONTH
+  , btc.s_batchid AS BATCH_CODE
+  , plt.u_palletid AS PALLET_CODE
+  , btc.createdt AS BATCH_CREATEDT
+  , btc.u_quantity AS QUANTITY
+  , btc.u_decision_date AS BATCH_DECISIONDT
+  , DATEDIFF(day, btc.createdt, btc.u_decision_date) AS BATCH_DAYS_DIFF
+  , btc.batchstatus AS BATCH_STATUS
+  , plt.status as PALLET_STATUS
+  , smp.s_sampleid AS SAMPLE_CODE
+  , prd.u_family3 AS PRODUCT_FAMLILY
+  , prd.u_producttype AS PRODUCT_TYPE
+  , sddi.paramlistid AS ANALYSIS_CODE
+  , sddi.variantid AS ANALYSIS_METHOD
+  , (SELECT top 1 sdds.condition FROM sdidataitemspec sdds
+     WHERE sdds.sdcid = 'Sample'
+     AND sdds.keyid1 = sddi.keyid1
+     AND sdds.paramlistid = sddi.paramlistid
+     AND sdds.paramlistversionid = sddi.paramlistversionid
+     AND sdds.variantid = sddi.variantid
+     AND sdds.dataset = sddi.dataset
+     AND sdds.paramid = sddi.paramid
+     AND sdds.paramtype = sddi.paramtype
+     AND sdds.replicateid = sddi.replicateid
+     AND sdds.condition = 'Fail'
+     ) SPEC_CONDITION
+
+FROM 
+  s_batch btc
+
+JOIN s_sample smp
+  ON smp.batchid = btc.s_batchid
+
+LEFT JOIN sdidataitem sddi
+  ON sddi.sdcid = 'Sample'
+  AND sddi.keyid1 = smp.s_sampleid
+
+JOIN s_product prd
+  ON prd.s_productid = btc.productid
+
+LEFT JOIN u_pallet plt 
+  ON plt.batchid = btc.s_batchid
+  
+WHERE  cast(btc.createdt as date) between $P{DATE_BEGIN} AND $P{DATE_END}
+
+ORDER BY
+  btc.s_batchid, plt.u_palletid]]>
+	</queryString>
+	<field name="KEYID1" class="java.lang.String"/>
+	<field name="KEYID2" class="java.lang.String"/>
+	<field name="KEYID3" class="java.lang.String"/>
+	<field name="BATCH_YEAR" class="java.lang.String"/>
+	<field name="BATCH_MONTH" class="java.lang.String"/>
+	<field name="BATCH_CODE" class="java.lang.String"/>
+	<field name="PALLET_CODE" class="java.lang.String"/>
+	<field name="BATCH_CREATEDT" class="java.sql.Timestamp"/>
+	<field name="QUANTITY" class="java.math.BigDecimal"/>
+	<field name="BATCH_DECISIONDT" class="java.sql.Timestamp"/>
+	<field name="BATCH_DAYS_DIFF" class="java.lang.Integer"/>
+	<field name="BATCH_STATUS" class="java.lang.String"/>
+	<field name="PALLET_STATUS" class="java.lang.String"/>
+	<field name="SAMPLE_CODE" class="java.lang.String"/>
+	<field name="PRODUCT_FAMLILY" class="java.lang.String"/>
+	<field name="PRODUCT_TYPE" class="java.lang.String"/>
+	<field name="ANALYSIS_CODE" class="java.lang.String"/>
+	<field name="ANALYSIS_METHOD" class="java.lang.String"/>
+	<field name="SPEC_CONDITION" class="java.lang.String"/>
+	<variable name="Ebf" class="java.lang.Integer" resetType="Group" resetGroup="MONTH_GROUP" calculation="Sum">
+		<variableExpression><![CDATA[( $F{PRODUCT_FAMLILY}.equals("FG-L-IMF") && $F{SPEC_CONDITION}.equals("Fail")
+  && $F{ANALYSIS_CODE}.equals("EB 100g") && $F{ANALYSIS_METHOD}.equals("M01_07ME")
+  ? new Integer(1)
+  : new Integer(0) )]]></variableExpression>
+		<initialValueExpression><![CDATA[new Integer(0)]]></initialValueExpression>
+	</variable>
+	<variable name="Ebt" class="java.lang.Integer" resetType="Group" resetGroup="MONTH_GROUP" calculation="Sum">
+		<variableExpression><![CDATA[( $F{PRODUCT_FAMLILY}.equals("FG-L-IMF") && $F{ANALYSIS_CODE}.equals("EB 100g") && $F{ANALYSIS_METHOD}.equals("M01_07ME")
+  ? new Integer(1)
+  : new Integer(0) )]]></variableExpression>
+	</variable>
+	<variable name="Eb" class="java.lang.Double" resetType="Group" resetGroup="MONTH_GROUP">
+		<variableExpression><![CDATA[( $V{Ebt}.doubleValue() != 0 
+  ? new Double( ( -Math.log( 1 - $V{Ebf}.doubleValue() / $V{Ebt}.doubleValue() ) / 100 ) * 1000000 )
+  : new Double(0) )]]></variableExpression>
+	</variable>
+	<variable name="Ebf2" class="java.lang.Integer" resetType="Group" resetGroup="MONTH_GROUP" calculation="Sum">
+		<variableExpression><![CDATA[( $F{PRODUCT_FAMLILY}.equals("FG-L-FOF") && $F{SPEC_CONDITION}.equals("Fail")
+  && $F{ANALYSIS_CODE}.equals("EB 100g") && $F{ANALYSIS_METHOD}.equals("M01_07ME")
+  ? new Integer(1)
+  : new Integer(0) )]]></variableExpression>
+		<initialValueExpression><![CDATA[new Integer(0)]]></initialValueExpression>
+	</variable>
+	<variable name="Ebt2" class="java.lang.Integer" resetType="Group" resetGroup="MONTH_GROUP" calculation="Sum">
+		<variableExpression><![CDATA[( $F{PRODUCT_FAMLILY}.equals("FG-L-FOF") && $F{ANALYSIS_CODE}.equals("EB 100g") && $F{ANALYSIS_METHOD}.equals("M01_07ME")
+  ? new Integer(1)
+  : new Integer(0) )]]></variableExpression>
+	</variable>
+	<variable name="Eb2" class="java.lang.Double" resetType="Group" resetGroup="MONTH_GROUP">
+		<variableExpression><![CDATA[( $V{Ebt2}.doubleValue()!= 0
+  ? new Double( ( -Math.log( 1 - $V{Ebf2}.doubleValue() / $V{Ebt2}.doubleValue() ) / 50 ) * 1000000 )
+  : new Double(0) )]]></variableExpression>
+	</variable>
+	<variable name="Cbf" class="java.lang.Integer" resetType="Group" resetGroup="MONTH_GROUP" calculation="Sum">
+		<variableExpression><![CDATA[( $F{PRODUCT_FAMLILY}.equals("FG-L-IMF") && $F{SPEC_CONDITION}.equals("Fail")
+  && $F{ANALYSIS_CODE}.equals("CB 300g CLF") && $F{ANALYSIS_METHOD}.equals("M01_30ME")
+  ? new Integer(1)
+  : new Integer(0) )]]></variableExpression>
+		<initialValueExpression><![CDATA[new Integer(0)]]></initialValueExpression>
+	</variable>
+	<variable name="Cbt" class="java.lang.Integer" resetType="Group" resetGroup="MONTH_GROUP" calculation="Sum">
+		<variableExpression><![CDATA[( $F{PRODUCT_FAMLILY}.equals("FG-L-IMF") && $F{ANALYSIS_CODE}.equals("CB 300g CLF") && $F{ANALYSIS_METHOD}.equals("M01_30ME")
+  ? new Integer(1)
+  : new Integer(0) )]]></variableExpression>
+	</variable>
+	<variable name="Cb" class="java.lang.Double" resetType="Group" resetGroup="MONTH_GROUP">
+		<variableExpression><![CDATA[( $V{Cbt}.doubleValue()!= 0
+  ? new Double( ( -Math.log( 1 - $V{Cbf}.doubleValue() / $V{Cbt}.doubleValue() ) / 300 ) * 1000000 )
+  : new Double(0) )]]></variableExpression>
+	</variable>
+	<variable name="QCLT_FG" class="java.lang.Double" resetType="Group" resetGroup="MONTH_GROUP" calculation="Average">
+		<variableExpression><![CDATA[( 
+$F{BATCH_DECISIONDT} != null && !$F{BATCH_CODE}.equals($V{LAST_BATCH}) && $F{PRODUCT_TYPE}.equals("Finished")
+                               && ($F{BATCH_STATUS}.equals("A") || $F{BATCH_STATUS}.equals("AWD") || $F{BATCH_STATUS}.equals("AWC") || $F{BATCH_STATUS}.equals("R") )   
+
+? new Double( $F{BATCH_DAYS_DIFF}.doubleValue() )
+  : null 
+)]]></variableExpression>
+		<initialValueExpression><![CDATA[null]]></initialValueExpression>
+	</variable>
+	<variable name="DEVIATION_FG" class="java.lang.Double">
+		<variableExpression><![CDATA[new Double( $V{QCLT_FG}.doubleValue() - $P{THEORETICAL_QCLT_FG}.doubleValue() )]]></variableExpression>
+	</variable>
+	<variable name="B_OUT_FG" class="java.lang.Integer" resetType="Group" resetGroup="MONTH_GROUP" calculation="Sum">
+		<variableExpression><![CDATA[( !$F{BATCH_CODE}.equals($V{LAST_BATCH}) && $F{BATCH_DAYS_DIFF}.doubleValue() <= $P{THEORETICAL_QCLT_FG}.doubleValue() && $F{PRODUCT_TYPE}.equals("Finished")
+  ? new Integer(1)
+  : new Integer(0) )]]></variableExpression>
+	</variable>
+	<variable name="BATCH_FG_NUMBER" class="java.lang.Integer" resetType="Group" resetGroup="MONTH_GROUP" calculation="Sum">
+		<variableExpression><![CDATA[( !$F{BATCH_CODE}.equals($V{LAST_BATCH}) && $F{PRODUCT_TYPE}.equals("Finished")
+  ? new Integer(1)
+  : new Integer(0) )]]></variableExpression>
+	</variable>
+	<variable name="BATCH_RM_NUMBER" class="java.lang.Integer" resetType="Group" resetGroup="MONTH_GROUP" calculation="Sum">
+		<variableExpression><![CDATA[( !$F{BATCH_CODE}.equals($V{LAST_BATCH}) && $F{PRODUCT_TYPE}.equals("Raw Material")
+  ? new Integer(1)
+  : new Integer(0) )]]></variableExpression>
+	</variable>
+	<variable name="BATCH_PACK_NUMBER" class="java.lang.Integer" resetType="Group" resetGroup="MONTH_GROUP" calculation="Sum">
+		<variableExpression><![CDATA[( !$F{BATCH_CODE}.equals($V{LAST_BATCH}) && $F{PRODUCT_TYPE}.equals("Packs")
+  ? new Integer(1)
+  : new Integer(0) )]]></variableExpression>
+	</variable>
+	<variable name="PCT_FG" class="java.lang.Double" resetType="Group" resetGroup="MONTH_GROUP">
+		<variableExpression><![CDATA[new Double( ( $V{B_OUT_FG}.doubleValue() / $V{BATCH_FG_NUMBER}.doubleValue() ) * 100 )]]></variableExpression>
+	</variable>
+	<variable name="B_FTR_FG" class="java.lang.Integer" resetType="Group" resetGroup="MONTH_GROUP" calculation="Sum">
+		<variableExpression><![CDATA[( !$F{BATCH_CODE}.equals($V{LAST_BATCH}) && $F{PRODUCT_TYPE}.equals("Finished") && $F{BATCH_STATUS}.equals("A")
+  ? new Integer(1)
+  : new Integer(0) )]]></variableExpression>
+	</variable>
+	<variable name="FTR_FG" class="java.lang.Double" resetType="Group" resetGroup="MONTH_GROUP">
+		<variableExpression><![CDATA[new Double( ( $V{P_FTR_FG}.doubleValue() / $V{PALLET_FG_NUMBER}.doubleValue() ) * 100 )]]></variableExpression>
+	</variable>
+	<variable name="QCLT_RM" class="java.lang.Double" resetType="Group" resetGroup="MONTH_GROUP" calculation="Average">
+		<variableExpression><![CDATA[( $F{BATCH_DECISIONDT} != null && !$F{BATCH_CODE}.equals($V{LAST_BATCH}) && $F{PRODUCT_TYPE}.equals("Raw Material")
+  ? new Double( $F{BATCH_DAYS_DIFF}.doubleValue() )
+  : null )]]></variableExpression>
+		<initialValueExpression><![CDATA[null]]></initialValueExpression>
+	</variable>
+	<variable name="DEVIATION_RM" class="java.lang.Double">
+		<variableExpression><![CDATA[new Double( $V{QCLT_RM}.doubleValue() - $P{THEORETICAL_QCLT_RM}.doubleValue() )]]></variableExpression>
+	</variable>
+	<variable name="B_OUT_RM" class="java.lang.Integer" resetType="Group" resetGroup="MONTH_GROUP" calculation="Sum">
+		<variableExpression><![CDATA[( !$F{BATCH_CODE}.equals($V{LAST_BATCH}) && $F{BATCH_DAYS_DIFF}.doubleValue() <= $P{THEORETICAL_QCLT_RM}.doubleValue() && $F{PRODUCT_TYPE}.equals("Raw Material")
+  ? new Integer(1)
+  : new Integer(0) )]]></variableExpression>
+	</variable>
+	<variable name="PCT_RM" class="java.lang.Double" resetType="Group" resetGroup="MONTH_GROUP">
+		<variableExpression><![CDATA[new Double( ( $V{B_OUT_RM}.doubleValue() / $V{BATCH_RM_NUMBER}.doubleValue() ) * 100 )]]></variableExpression>
+	</variable>
+	<variable name="B_FTR_RM" class="java.lang.Integer" resetType="Group" resetGroup="MONTH_GROUP" calculation="Sum">
+		<variableExpression><![CDATA[( !$F{BATCH_CODE}.equals($V{LAST_BATCH}) && $F{PRODUCT_TYPE}.equals("Raw Material") && $F{BATCH_STATUS}.equals("A")
+  ? new Integer(1)
+  : new Integer(0) )]]></variableExpression>
+	</variable>
+	<variable name="FTR_RM" class="java.lang.Double" resetType="Group" resetGroup="MONTH_GROUP">
+		<variableExpression><![CDATA[new Double( ( $V{B_FTR_RM}.doubleValue() / $V{BATCH_RM_NUMBER}.doubleValue() ) * 100 )]]></variableExpression>
+	</variable>
+	<variable name="QCLT_PACK" class="java.lang.Double" resetType="Group" resetGroup="MONTH_GROUP" calculation="Average">
+		<variableExpression><![CDATA[( $F{BATCH_DECISIONDT} != null && !$F{BATCH_CODE}.equals($V{LAST_BATCH}) && $F{PRODUCT_TYPE}.equals("Packs")
+  ? new Double( $F{BATCH_DAYS_DIFF}.doubleValue() )
+  : null )]]></variableExpression>
+		<initialValueExpression><![CDATA[null]]></initialValueExpression>
+	</variable>
+	<variable name="DEVIATION_PACK" class="java.lang.Double">
+		<variableExpression><![CDATA[new Double( $V{QCLT_PACK}.doubleValue() - $P{THEORETICAL_QCLT_PACK}.doubleValue() )]]></variableExpression>
+	</variable>
+	<variable name="B_OUT_PACK" class="java.lang.Integer" resetType="Group" resetGroup="MONTH_GROUP" calculation="Sum">
+		<variableExpression><![CDATA[( !$F{BATCH_CODE}.equals($V{LAST_BATCH}) && $F{BATCH_DAYS_DIFF}.doubleValue() <= $P{THEORETICAL_QCLT_PACK}.doubleValue() && $F{PRODUCT_TYPE}.equals("Packs")
+  ? new Integer(1)
+  : new Integer(0) )]]></variableExpression>
+	</variable>
+	<variable name="PCT_PACK" class="java.lang.Double" resetType="Group" resetGroup="MONTH_GROUP">
+		<variableExpression><![CDATA[new Double( ( $V{B_OUT_PACK}.doubleValue() / $V{BATCH_PACK_NUMBER}.doubleValue() ) * 100 )]]></variableExpression>
+	</variable>
+	<variable name="B_FTR_PACK" class="java.lang.Integer" resetType="Group" resetGroup="MONTH_GROUP" calculation="Sum">
+		<variableExpression><![CDATA[( !$F{BATCH_CODE}.equals($V{LAST_BATCH}) && $F{PRODUCT_TYPE}.equals("Raw Material") && $F{BATCH_STATUS}.equals("A")
+  ? new Integer(1)
+  : new Integer(0) )]]></variableExpression>
+	</variable>
+	<variable name="FTR_PACK" class="java.lang.Double" resetType="Group" resetGroup="MONTH_GROUP">
+		<variableExpression><![CDATA[new Double( ( $V{B_FTR_PACK}.doubleValue() / $V{BATCH_PACK_NUMBER}.doubleValue() ) * 100 )]]></variableExpression>
+	</variable>
+	<variable name="S1" class="java.lang.Double" resetType="Group" resetGroup="MONTH_GROUP" calculation="Sum">
+		<variableExpression><![CDATA[( !$F{BATCH_CODE}.equals($V{LAST_BATCH}) && ($F{BATCH_STATUS}.equals("A") || $F{BATCH_STATUS}.equals("AWC"))
+  ? new Double($F{QUANTITY}.doubleValue())
+  : new Double(0) )]]></variableExpression>
+	</variable>
+	<variable name="S2" class="java.lang.Integer" resetType="Group" resetGroup="MONTH_GROUP" calculation="Sum">
+		<variableExpression><![CDATA[(  !$F{PALLET_CODE}.equals($V{LAST_PALLET}) && $F{PALLET_STATUS}.equals("Unrestricted") && $F{BATCH_STATUS}.equals("AWD")  
+    
+  ? new Integer(1)
+  : new Integer(0)
+
+)]]></variableExpression>
+	</variable>
+	<variable name="B_FTR" class="java.lang.Double" resetType="Group" resetGroup="MONTH_GROUP">
+		<variableExpression><![CDATA[new Double(  $V{S1}.doubleValue() + $V{S2}.doubleValue() )]]></variableExpression>
+	</variable>
+	<variable name="B_Total" class="java.lang.Double" resetType="Group" resetGroup="MONTH_GROUP" calculation="Sum">
+		<variableExpression><![CDATA[( !$F{BATCH_CODE}.equals($V{LAST_BATCH}) && $F{PRODUCT_TYPE}.equals("Finished")
+  ? new Double($F{QUANTITY}.doubleValue())
+  : new Double (0) )]]></variableExpression>
+	</variable>
+	<variable name="FTRFG" class="java.lang.Double" resetType="Group" resetGroup="MONTH_GROUP">
+		<variableExpression><![CDATA[( $V{B_Total}.doubleValue()!= 0
+  ? new Double(    ( $V{B_FTR}.doubleValue() / $V{B_Total}.doubleValue() ) * 100    ) 
+  : new Double(0) )]]></variableExpression>
+	</variable>
+	<variable name="LAST_BATCH" class="java.lang.String" resetType="Column" calculation="Highest">
+		<variableExpression><![CDATA[$F{BATCH_CODE}]]></variableExpression>
+		<initialValueExpression><![CDATA[""]]></initialValueExpression>
+	</variable>
+	<variable name="P_FTR_FG" class="java.lang.Integer" resetType="Group" resetGroup="MONTH_GROUP" calculation="Sum">
+		<variableExpression><![CDATA[(!$F{PALLET_CODE}.equals($V{LAST_PALLET}) 
+	&& (($F{PRODUCT_TYPE}.equals("Finished") 
+		&& ($F{BATCH_STATUS}.equals("A") || $F{BATCH_STATUS}.equals("AWC")))
+		|| ($F{PRODUCT_TYPE}.equals("Finished") 
+			&& ($F{PALLET_STATUS}.equals("Unrestricted") && $F{BATCH_STATUS}.equals("AWD"))))
+  ? new Integer(1)
+  : new Integer(0))]]></variableExpression>
+	</variable>
+	<variable name="LAST_PALLET" class="java.lang.String" resetType="Column" calculation="Highest">
+		<variableExpression><![CDATA[$F{PALLET_CODE}]]></variableExpression>
+		<initialValueExpression><![CDATA[""]]></initialValueExpression>
+	</variable>
+	<variable name="PALLET_FG_NUMBER" class="java.lang.Integer" resetType="Group" resetGroup="MONTH_GROUP" calculation="Sum">
+		<variableExpression><![CDATA[( !$F{PALLET_CODE}.equals($V{LAST_PALLET}) && $F{PRODUCT_TYPE}.equals("Finished")
+  ? new Integer(1)
+  : new Integer(0) )]]></variableExpression>
+	</variable>
+	<group name="MONTH_GROUP">
+		<groupExpression><![CDATA[$F{BATCH_YEAR} + "-" + $F{BATCH_MONTH}]]></groupExpression>
+		<groupHeader>
+			<band splitType="Stretch"/>
+		</groupHeader>
+		<groupFooter>
+			<band height="20" splitType="Stretch">
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement key="textField" x="0" y="0" width="100" height="20" uuid="6bb83508-a7a4-46d8-89fb-0763bb8fe0dd"/>
+					<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{BATCH_YEAR}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement key="textField" x="100" y="0" width="100" height="20" uuid="a1a5c45a-6b56-4086-a60a-3d6058d559af"/>
+					<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{BATCH_MONTH}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0.00" isBlankWhenNull="true">
+					<reportElement key="textField" x="200" y="0" width="100" height="20" uuid="e7e66db0-04a4-42b3-8b7e-eb9fdaec27bc"/>
+					<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{Eb}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0.00" isBlankWhenNull="true">
+					<reportElement key="textField" x="300" y="0" width="100" height="20" uuid="a16aa405-120e-4602-9063-319da775ed80"/>
+					<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{Eb2}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0.00" isBlankWhenNull="true">
+					<reportElement key="textField" x="400" y="0" width="100" height="20" uuid="c54cb400-c078-4d47-a3aa-a2eb0f1908de"/>
+					<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{Cb}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0.00" isBlankWhenNull="true">
+					<reportElement key="textField" x="500" y="0" width="100" height="20" uuid="20fd6bad-33f9-48a3-967d-1fe9358c2892"/>
+					<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{QCLT_FG}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0.00" isBlankWhenNull="true">
+					<reportElement key="textField" x="700" y="0" width="100" height="20" uuid="3e872ccb-4f5a-4799-b2a9-eb0804f9f65d"/>
+					<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{DEVIATION_FG}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0.00" isBlankWhenNull="true">
+					<reportElement key="textField" x="600" y="0" width="100" height="20" uuid="aca91c82-4863-4dee-a699-97eadb39f157"/>
+					<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$P{THEORETICAL_QCLT_FG}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0.00" isBlankWhenNull="true">
+					<reportElement key="textField" x="800" y="0" width="100" height="20" uuid="4df01440-dcff-4d76-829a-3b8b85fc54dc"/>
+					<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{PCT_FG}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0.00" isBlankWhenNull="true">
+					<reportElement key="textField" x="900" y="0" width="100" height="20" uuid="f1dad0c4-eebe-43fc-b164-1c415800f252"/>
+					<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{B_Total}.equals(new Integer(0))
+	? new Double(0)
+	: $V{FTRFG}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0.00" isBlankWhenNull="true">
+					<reportElement key="textField" x="1000" y="0" width="100" height="20" uuid="861b84b8-95ec-4f8e-aeb3-cea257607b78"/>
+					<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{QCLT_RM}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0.00" isBlankWhenNull="true">
+					<reportElement key="textField" x="1100" y="0" width="100" height="20" uuid="b442fba4-cfb9-4228-823e-45c265846623"/>
+					<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$P{THEORETICAL_QCLT_RM}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0.00" isBlankWhenNull="true">
+					<reportElement key="textField" x="1200" y="0" width="100" height="20" uuid="2b80323d-8c76-4de0-80af-3cd422f1412a"/>
+					<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{DEVIATION_RM}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0.00" isBlankWhenNull="true">
+					<reportElement key="textField" x="1300" y="0" width="100" height="20" uuid="75d78a31-1328-49b9-b8c2-3a1b4b38d17c"/>
+					<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{PCT_RM}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0.00" isBlankWhenNull="true">
+					<reportElement key="textField" x="1400" y="0" width="100" height="20" uuid="d3baa9e0-ecd2-462a-b15c-9441d9462d5f"/>
+					<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{FTR_RM}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0.00" isBlankWhenNull="true">
+					<reportElement key="textField" x="1500" y="0" width="100" height="20" uuid="414de880-4c0b-4a29-8278-4b08d5790b2b"/>
+					<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{QCLT_PACK}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0.00" isBlankWhenNull="true">
+					<reportElement key="textField" x="1600" y="0" width="100" height="20" uuid="7156ea77-3ba7-42bf-9b50-b00ab4922c67"/>
+					<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$P{THEORETICAL_QCLT_PACK}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0.00" isBlankWhenNull="true">
+					<reportElement key="textField" x="1700" y="0" width="100" height="20" uuid="78e96c5d-cc1e-47d7-9cb2-6e5779b3b997"/>
+					<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{DEVIATION_PACK}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0.00" isBlankWhenNull="true">
+					<reportElement key="textField" x="1800" y="0" width="100" height="20" uuid="71cfb7c6-130e-4552-bacf-dcda51f48576"/>
+					<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{PCT_PACK}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement key="staticText-24" x="1900" y="0" width="100" height="20" uuid="3d120434-4511-4709-8812-2fc8f0e534f2"/>
+					<box>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<text><![CDATA[]]></text>
+				</staticText>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band height="60" splitType="Stretch">
+			<staticText>
+				<reportElement key="staticText-1" mode="Opaque" x="0" y="20" width="100" height="40" backcolor="#FFFF00" uuid="d918c065-c7e2-41cc-9ae6-3b7dd6dbf999"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Year]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-2" mode="Opaque" x="100" y="20" width="100" height="40" backcolor="#FFFF00" uuid="b018c741-1902-43a2-be6e-daa17c3cd9eb"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Month]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-3" stretchType="RelativeToTallestObject" mode="Opaque" x="200" y="20" width="100" height="40" backcolor="#FF66CC" uuid="310c1648-1d33-4863-8463-30df1c2c87a2"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Prevalence EB in IMF cells per tonn]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-4" stretchType="RelativeToTallestObject" mode="Opaque" x="300" y="20" width="100" height="40" backcolor="#FF66CC" uuid="5a06f86e-c374-40f4-9559-e8bd0663d932"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Prevalence EB in FOF cells per tonn]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-5" stretchType="RelativeToTallestObject" mode="Opaque" x="400" y="20" width="100" height="40" backcolor="#FF66CC" uuid="06fdfead-d6ed-4840-8b4c-17b5ad4a69e9"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Prevalence CB in IMF cells per tonn]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-6" mode="Opaque" x="500" y="20" width="100" height="40" backcolor="#FFFF00" uuid="d942d143-cbb6-40a2-a492-6e94db760751"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[QCLT (Real) days]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-7" mode="Opaque" x="600" y="20" width="100" height="40" backcolor="#FFFF00" uuid="bc0b6b30-1e57-43a4-8ecf-6c5319029791"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[QCLT (Theoretical) days (column G)]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-8" mode="Opaque" x="700" y="20" width="100" height="40" backcolor="#FFFF00" uuid="34dbfad9-f021-45bf-95ed-30f1b604a875"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Deviation days]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-9" mode="Opaque" x="800" y="20" width="100" height="40" backcolor="#FFFF00" uuid="1c7634a0-ff5d-46b2-9611-6ef5e5c928ba"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[QCLT % FG]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-10" mode="Opaque" x="900" y="20" width="100" height="40" backcolor="#FFFF00" uuid="e497f737-d45a-44b6-8669-461bca8a34bd"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[FTR, % FG]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-11" mode="Opaque" x="1000" y="20" width="100" height="40" backcolor="#FFFF00" uuid="981b3a26-1d6a-476f-b556-29987b5f764c"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[QCLT (Real) days]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-12" mode="Opaque" x="1100" y="20" width="100" height="40" backcolor="#FFFF00" uuid="993a68ff-25ff-42d5-97ed-8bd9df16ede8"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[QCLT (Theoretical) days]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-13" mode="Opaque" x="1200" y="20" width="100" height="40" backcolor="#FFFF00" uuid="44b1f631-325a-4bb6-8014-9ebd8ed605e8"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Deviation days]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-14" mode="Opaque" x="1300" y="20" width="100" height="40" backcolor="#FFFF00" uuid="5da9e80c-4bb7-42e7-a6fd-6c8f328f639c"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[QCLT % RM]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-15" mode="Opaque" x="1400" y="20" width="100" height="40" backcolor="#FFFF00" uuid="af827789-8787-4829-9e0f-1ff1463e7807"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[FTR, % RM]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-16" mode="Opaque" x="1500" y="20" width="100" height="40" backcolor="#FFFF00" uuid="943f4f22-eefd-4d6d-ac42-303dc43588e2"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[QCLT (Real) days]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-17" mode="Opaque" x="1600" y="20" width="100" height="40" backcolor="#FFFF00" uuid="b4246393-dcb9-4295-9ce3-8a1dd6a3f7af"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[QCLT (Theoretical) days]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-18" mode="Opaque" x="1700" y="20" width="100" height="40" backcolor="#FFFF00" uuid="4e5ff34d-4f22-4a26-a1d8-ceedf5a019f5"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Deviation days]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-19" mode="Opaque" x="1800" y="20" width="100" height="40" backcolor="#FFFF00" uuid="7914f44e-f19c-419f-b07a-69e12e2a55d6"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[QCLT % PM]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-20" mode="Opaque" x="1900" y="20" width="100" height="40" backcolor="#FFFF00" uuid="883534f9-04d3-4df9-aa91-b560ee1bbdf3"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Comments]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-21" mode="Opaque" x="500" y="0" width="500" height="20" backcolor="#3399FF" uuid="d9d3c3b7-add2-4849-a572-c9419dd20c53"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Finished goods]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-22" mode="Opaque" x="1000" y="0" width="500" height="20" backcolor="#3399FF" uuid="f0f414bc-6a49-45e2-b5b2-481ba6351619"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Raw Material]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-23" mode="Opaque" x="1500" y="0" width="400" height="20" backcolor="#3399FF" uuid="72e45b6d-e019-4925-9323-8b90daccd182"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Pack Material]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band splitType="Stretch"/>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

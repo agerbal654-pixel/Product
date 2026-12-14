@@ -1,0 +1,56 @@
+<?xml version="1.0"?>
+
+<!--
+Purpose: This  is used to compile JAVA classes
+Last Rev Date: 2022/10/07
+-->
+
+
+<project name="Compilation Procedures" default="Compile Java files" basedir=".">
+
+    <description>
+        Ant script to compile java files
+    </description>
+
+    <property file="buildSource.properties"/>
+
+    <target name="Compile Java files">
+
+        <fail message="Required property project.target not defined">
+            <condition>
+                <length string="${project.target}" when="equal" length="0"/>
+            </condition>
+        </fail>
+
+        <echo taskname="${project.category}##delete folder" message="Deleting existing folders/files from ${project.target}/classes"/>
+
+        <delete dir="${project.target}/classes" failonerror="true"/>
+        <mkdir dir="${project.target}/classes"/>
+
+        <echo taskname="${project.category}#code compile"
+              message="Compilation of java source started..From## ${project.target}/javafiles ... Target## ${project.target}/classes"/>
+			  
+		<!-- Folder with jar for comilation -->
+		<path id="project.classpath">
+			<fileset dir="${dependantjarpathforCOMPILATION}">
+				<include name="**/*.jar"/>
+			</fileset>
+			<fileset dir="${project.target}/library">
+				<include name="**/*.jar"/>
+			</fileset>
+		</path>
+
+        <javac failonerror="true"
+               fork="true"
+               executable = "${jdkversion}"
+               srcdir="${project.target}/java"
+               destdir="${project.target}/classes" verbose="Y"
+               debug="on"
+               classpath="${classpathJRE};${classpathOOB};${classpathPROJECT}"
+			   classpathref="project.classpath"/>
+
+        <echo taskname="${project.category}##code compile" message="Compilation complete..."/>
+
+  </target>
+
+</project>

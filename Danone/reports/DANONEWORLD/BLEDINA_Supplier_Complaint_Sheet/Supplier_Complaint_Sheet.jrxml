@@ -1,0 +1,763 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Supplier_Complaint_Sheet" pageWidth="595" pageHeight="842" columnWidth="535" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" scriptletClass="sapphire.report.JasperReportScriptlet">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["D:\\04 Clients\\SPLIMS\\DANONE\\Rapports\\Danone\\BLEDINA_Supplier_Complaint_Sheet"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="param1" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="incident_list_condsql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'"+$P{param1}.replaceAll(";","','").replaceAll("%3B","','")+"'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="langue" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select 
+	  workorder.workorderid
+	  
+	-- 1
+	,  incident.incidentid 
+
+	-- 2
+	, department.departmentdesc
+	  
+	-- 3  
+	,refparamout.refvaluedesc u_paramountanal
+
+	-- 4
+	, incident.incidentdt
+
+	-- 5  
+	, address_reportedby.firstname || ' ' || address_reportedby.lastname as Nom_reportedby
+
+	-- 6
+	, address_contact.firstname || ' ' || address_contact.lastname as Nom_contact
+
+	-- 7 
+	, u_supplier.supplierdesc
+
+	-- 8 
+	, address_u_supplier.address1
+	, address_u_supplier.address2
+	, address_u_supplier.address3
+	, address_u_supplier.postalcode
+	, address_u_supplier.city
+	, refcountry.refvaluedesc country
+
+	-- 9
+	, U_SUPPLIER.CONTACT_NAME as Nom_suppliersite
+
+	-- 10 
+	, erpcode_product.erpcodedesc
+
+	-- 11
+	, erpcode_product.u_erpnumber
+
+	-- 12
+	, s_batch.u_quantity ||' '|| s_batch.u_quantity_units as s_batch_u_quantity_status
+
+	-- 13
+	, incident.u_nonconformquantity u_nonconformquantity
+
+	-- 14
+	,case when s_product.u_producttype = 'Raw Material' and s_product.productstage = 'Pre-Approval' then S_BATCH.U_SUPPLIERCOANUMBER
+		when s_product.u_producttype in ('Raw Material','Packs') then S_BATCH.U_PURCHASE_ORDER
+		when s_product.u_producttype in ('Semi Finished','Finished','Intermediate') then S_BATCH. U_WORKORDERID 
+		end PURCHASE_SUPCOANUM_WORKORDER
+
+	-- 15
+	, s_batch.createdt
+
+	-- 16
+	, s_batch.u_erp_code
+
+	-- 17
+	, s_batch.u_supplierlotnumber
+
+	-- 18 
+	,WORKORDER.MESSAGETEXT
+
+	-- 21
+	, department.departmentdesc
+
+	-- 22
+	, incident.u_decisionrk
+
+	-- 23
+	, s_batch.u_supplier_ref 
+	, S_BATCH.S_BATCHID
+
+	-- 24
+	,department.departmentdesc departmentdesc_incident
+	, address_incident.address1
+	, address_incident.address2
+	, address_incident.address3
+	, address_incident.postalcode
+	, address_incident.city
+	, refcountry.refvaluedesc country
+	
+	-- 25
+	, address_incident.fax
+	
+	-- 26
+	, departement_parent.departmentdesc departmentdesc_incident_parent
+
+	,case when s_product.u_producttype in ('Raw Material','Packs') then S_BATCH.U_PURCHASE_ORDER
+		when s_product.u_producttype = 'Raw Material' and s_product.productstage = 'Pre-Approval' then S_BATCH.U_SUPPLIERCOANUMBER
+		when s_product.u_producttype in ('Semi Finished','Finished') then S_BATCH.U_WORKORDERID 
+		end PURCHASE_SUPCOANUM_WORKORDER
+
+from incident incident
+
+left join address address_reportedby      
+	on  address_reportedby.addressid = incident.reportedby
+
+left join department 
+	on incident.departmentid = department.departmentid
+
+left join sdiaddress sdiaddress_incident 
+	on department.departmentid = sdiaddress_incident.keyid1 
+	and sdiaddress_incident.sdcid = 'Department'
+	
+left join address address_incident 
+	on address_incident.addressid = sdiaddress_incident.addressid 
+	and sdiaddress_incident.addresstype = address_incident.addresstype
+
+left join refvalue incident_refcountry 
+	on incident_refcountry.refvalueid = address_incident.country 
+	and incident_refcountry.reftypeid = 'Country'
+	
+left join department departement_parent 
+	on departement_parent.departmentid = department.U_PARENT_DEPARTMENT
+
+left join address address_contact         
+	on address_contact.addressid = department.u_contact
+
+join  s_batch s_batch               
+	on incident.u_linkkeyid1 = s_batch.s_batchid 
+	and incident.u_linksdcid = 'Batch'
+
+left join u_suppliersite u_suppliersite 
+	on s_batch.u_suppliersiteid = u_suppliersite.u_suppliersiteid
+
+left join u_supplier 
+	on u_supplier.u_supplierid = U_SUPPLIERSITE.SUPPLIER
+
+left join sdiaddress 
+	on sdiaddress.keyid1 = u_supplier.u_supplierid 
+	and sdiaddress.sdcid = 'Supplier'
+
+left join address address_u_supplier 
+	on sdiaddress.addressid = address_u_supplier.addressid 
+	and sdiaddress.addresstype = address_u_supplier.addresstype 
+
+left join refvalue refcountry 
+	on refcountry.refvalueid = address_u_supplier.country 
+	and refcountry.reftypeid = 'Country'
+
+left join u_erpcode erpcode_product     
+	on s_batch.productid = erpcode_product.u_keyid1 
+	and erpcode_product.U_SDCID = 'Product'
+	and erpcode_product.u_departmentid = s_batch.securitydepartment
+	
+left join  s_product s_product        
+	on s_product.s_productid = s_batch.productid
+
+left join workorder 
+	on incident.incidentid = workorder.sourcekeyid1 
+	and workorder.sourcesdcid = 'LV_Incdt' 
+	and workorder.u_category = 'Supplier complaint'
+
+left join refvalue refparamout 
+	on refparamout.reftypeid = 'ParamountAnalyses'
+    and refparamout.refvalueid = incident.u_paramountanal
+
+where incident.incidentid in ($P!{incident_list_condsql})
+
+order by incident.incidentid]]>
+	</queryString>
+	<field name="WORKORDERID" class="java.lang.String"/>
+	<field name="INCIDENTID" class="java.lang.String"/>
+	<field name="DEPARTMENTDESC" class="java.lang.String"/>
+	<field name="U_PARAMOUNTANAL" class="java.lang.String"/>
+	<field name="INCIDENTDT" class="java.sql.Timestamp"/>
+	<field name="NOM_REPORTEDBY" class="java.lang.String"/>
+	<field name="NOM_CONTACT" class="java.lang.String"/>
+	<field name="SUPPLIERDESC" class="java.lang.String"/>
+	<field name="ADDRESS1" class="java.lang.String"/>
+	<field name="ADDRESS2" class="java.lang.String"/>
+	<field name="ADDRESS3" class="java.lang.String"/>
+	<field name="POSTALCODE" class="java.lang.String"/>
+	<field name="CITY" class="java.lang.String"/>
+	<field name="COUNTRY" class="java.lang.String"/>
+	<field name="NOM_SUPPLIERSITE" class="java.lang.String"/>
+	<field name="ERPCODEDESC" class="java.lang.String"/>
+	<field name="U_ERPNUMBER" class="java.lang.String"/>
+	<field name="S_BATCH_U_QUANTITY_STATUS" class="java.lang.String"/>
+	<field name="U_NONCONFORMQUANTITY" class="java.lang.String"/>
+	<field name="PURCHASE_SUPCOANUM_WORKORDER" class="java.lang.String"/>
+	<field name="CREATEDT" class="java.sql.Timestamp"/>
+	<field name="U_ERP_CODE" class="java.lang.String"/>
+	<field name="U_SUPPLIERLOTNUMBER" class="java.lang.String"/>
+	<field name="MESSAGETEXT" class="java.lang.String"/>
+	<field name="U_DECISIONRK" class="java.lang.String"/>
+	<field name="U_SUPPLIER_REF" class="java.lang.String"/>
+	<field name="DEPARTMENTDESC_INCIDENT" class="java.lang.String"/>
+	<field name="FAX" class="java.lang.String"/>
+	<field name="DEPARTMENTDESC_INCIDENT_PARENT" class="java.lang.String"/>
+	<variable name="processor" class="sapphire.accessor.TranslationProcessor">
+		<variableExpression><![CDATA[$V{processor}]]></variableExpression>
+		<initialValueExpression><![CDATA[($P{REPORT_PARAMETERS_MAP}.get("translationProcessor"))]]></initialValueExpression>
+	</variable>
+	<group name="incident" isStartNewPage="true">
+		<groupExpression><![CDATA[$F{INCIDENTID}+$F{WORKORDERID}]]></groupExpression>
+		<groupHeader>
+			<band height="438" splitType="Stretch">
+				<staticText>
+					<reportElement key="staticText" x="11" y="384" width="107" height="20"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="true" pdfFontName="tahomabd.ttf"/>
+					</textElement>
+					<text><![CDATA[DEFAUT CONSTATE :]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText" x="202" y="384" width="60" height="20"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="true" pdfFontName="tahomabd.ttf"/>
+					</textElement>
+					<text><![CDATA[A réception]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText" x="320" y="384" width="70" height="20"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="true" pdfFontName="tahomabd.ttf"/>
+					</textElement>
+					<text><![CDATA[En production]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText" x="435" y="384" width="76" height="20"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="true" pdfFontName="tahomabd.ttf"/>
+					</textElement>
+					<text><![CDATA[Après contrôle]]></text>
+				</staticText>
+				<rectangle>
+					<reportElement key="rectangle" x="395" y="389" width="8" height="8"/>
+				</rectangle>
+				<rectangle>
+					<reportElement key="rectangle" x="516" y="389" width="8" height="8"/>
+				</rectangle>
+				<rectangle>
+					<reportElement key="rectangle" x="272" y="389" width="8" height="8"/>
+				</rectangle>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement key="textField" x="6" y="411" width="545" height="18"/>
+					<box leftPadding="4">
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+					<textElement verticalAlignment="Top" markup="none">
+						<font fontName="Tahoma" isBold="true" pdfFontName="tahomabd.ttf"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA["DESCRIPTIF : \n" + ($F{MESSAGETEXT}==null?"":$F{MESSAGETEXT}) + "\n"]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField" x="66" y="298" width="181" height="20"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA[$V{processor}!=null?
+    $V{processor}.translate($F{ERPCODEDESC},$P{langue}):
+    $F{ERPCODEDESC}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField" x="11" y="317" width="236" height="20"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA["Code ressource : "+($F{U_ERPNUMBER}==null?"":$F{U_ERPNUMBER})]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField" x="11" y="336" width="236" height="20"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA["Quantité livrée : "+($F{S_BATCH_U_QUANTITY_STATUS}==null?"":$F{S_BATCH_U_QUANTITY_STATUS})]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField" x="11" y="355" width="236" height="20"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA["Quantité non conforme : "+($F{U_NONCONFORMQUANTITY}==null?"":$F{U_NONCONFORMQUANTITY})]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField" x="300" y="314" width="207" height="20"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA["Date de livraison : "+
+($V{processor}!=null ?
+($F{CREATEDT}==null?"":new SimpleDateFormat("dd/MM/yyyy").format(sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($F{CREATEDT}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE}))):
+($F{CREATEDT}==null?"":new SimpleDateFormat("MM/dd/yyyy").format(sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($F{CREATEDT}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})))
+)]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField" x="300" y="333" width="207" height="20"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA["N° lot 1 : "+($F{U_ERP_CODE}==null?"":$F{U_ERP_CODE})]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField" x="300" y="352" width="207" height="20"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA["N° lot fournisseur : "+($F{U_SUPPLIERLOTNUMBER}==null?"":$F{U_SUPPLIERLOTNUMBER})]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement key="staticText" x="11" y="298" width="55" height="20"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="true" pdfFontName="tahomabd.ttf"/>
+					</textElement>
+					<text><![CDATA[MATIERE : ]]></text>
+				</staticText>
+				<rectangle>
+					<reportElement key="rectangle" mode="Transparent" x="6" y="274" width="545" height="100"/>
+				</rectangle>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField" x="300" y="279" width="207" height="20"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA["N° de commande : " +  ($F{PURCHASE_SUPCOANUM_WORKORDER}==null?"":$F{PURCHASE_SUPCOANUM_WORKORDER})]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField" x="11" y="77" width="236" height="20"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA["USINE : "+($F{DEPARTMENTDESC}==null?"":($V{processor}!=null?
+    $V{processor}.translate($F{DEPARTMENTDESC},$P{langue}):
+    $F{DEPARTMENTDESC}))]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField" x="11" y="107" width="236" height="20"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA["TYPE de NC : "+($F{U_PARAMOUNTANAL}==null?"":($V{processor}!=null?
+    $V{processor}.translate($F{U_PARAMOUNTANAL},$P{langue}):
+    $F{U_PARAMOUNTANAL}))]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField" x="11" y="137" width="236" height="20"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA["DATE : "+   
+($V{processor}!=null?
+($F{INCIDENTDT}==null?"":new SimpleDateFormat("dd/MM/yyyy").format($F{INCIDENTDT})):
+($F{INCIDENTDT}==null?"":new SimpleDateFormat("MM/dd/yyyy").format($F{INCIDENTDT})))]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField" x="11" y="156" width="236" height="20"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA["REDACTEUR : "+($F{NOM_REPORTEDBY}==null?"":$F{NOM_REPORTEDBY})]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField" x="11" y="175" width="236" height="20"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA["NOM Contact Qualité : "+($F{NOM_CONTACT}==null?"":$F{NOM_CONTACT})]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement key="staticText" x="11" y="194" width="236" height="20"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<text><![CDATA[VISA Contact Qualité :]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField" x="280" y="77" width="250" height="20"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA["NOM DU FOURNISSEUR : "+($F{SUPPLIERDESC}==null?"":$F{SUPPLIERDESC})]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField" x="280" y="107" width="250" height="20"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA["ADRESSE :"]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField" x="280" y="137" width="250" height="58"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA[($F{ADDRESS1}==null?"":$F{ADDRESS1}) 
++ " " + ($F{ADDRESS2}==null?"":$F{ADDRESS2}) 
++ " " + ($F{ADDRESS3}==null?"":$F{ADDRESS3})
++ "\n" + ($F{POSTALCODE}==null?"":$F{POSTALCODE}) + " " + ($F{CITY}==null?"":$F{CITY})
++ "\n" + ($F{COUNTRY}==null?"":$F{COUNTRY})]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField" x="280" y="195" width="250" height="20"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA["NOM DU CORRESPONDANT : "+($F{NOM_SUPPLIERSITE}==null?"":$F{NOM_SUPPLIERSITE})]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement key="staticText" x="11" y="234" width="178" height="20"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="true" pdfFontName="tahomabd.ttf"/>
+					</textElement>
+					<text><![CDATA[DIFFUSION INTERNE DE LA FICHE]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText" x="235" y="234" width="45" height="20"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="true" pdfFontName="tahomabd.ttf"/>
+					</textElement>
+					<text><![CDATA[Appro.]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText" x="305" y="234" width="57" height="20"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="true" pdfFontName="tahomabd.ttf"/>
+					</textElement>
+					<text><![CDATA[Réception]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText" x="390" y="234" width="40" height="20"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="true" pdfFontName="tahomabd.ttf"/>
+					</textElement>
+					<text><![CDATA[Achats]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText" x="457" y="234" width="23" height="20"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="true" pdfFontName="tahomabd.ttf"/>
+					</textElement>
+					<text><![CDATA[RAQ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText" x="511" y="234" width="32" height="20"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="true" pdfFontName="tahomabd.ttf"/>
+					</textElement>
+					<text><![CDATA[Autre]]></text>
+				</staticText>
+				<rectangle>
+					<reportElement key="rectangle" x="499" y="238" width="8" height="8"/>
+				</rectangle>
+				<rectangle>
+					<reportElement key="rectangle" x="445" y="238" width="8" height="8"/>
+				</rectangle>
+				<rectangle>
+					<reportElement key="rectangle" x="380" y="238" width="8" height="8"/>
+				</rectangle>
+				<rectangle>
+					<reportElement key="rectangle" x="294" y="238" width="8" height="8"/>
+				</rectangle>
+				<rectangle>
+					<reportElement key="rectangle" x="224" y="238" width="8" height="8"/>
+				</rectangle>
+				<line>
+					<reportElement key="line" x="6" y="228" width="545" height="1"/>
+				</line>
+				<rectangle>
+					<reportElement key="rectangle" mode="Transparent" x="6" y="76" width="545" height="189"/>
+				</rectangle>
+				<staticText>
+					<reportElement key="staticText" x="157" y="2" width="234" height="20"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Tahoma" size="14" isBold="true" pdfFontName="tahomabd.ttf"/>
+					</textElement>
+					<text><![CDATA[FICHE RECLAMATION FOURNISSEUR]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField" x="183" y="24" width="178" height="20"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="true" pdfFontName="tahomabd.ttf"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA["N° Incident: "+$F{INCIDENTID}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement key="staticText" x="46" y="48" width="93" height="20"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Tahoma" size="11" isBold="true" pdfFontName="tahomabd.ttf"/>
+					</textElement>
+					<text><![CDATA[RECLAMATION]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText" x="224" y="48" width="85" height="20"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Tahoma" size="11" isBold="true" pdfFontName="tahomabd.ttf"/>
+					</textElement>
+					<text><![CDATA[INFORMATION]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText" x="391" y="48" width="42" height="20"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Tahoma" size="11" isBold="true" pdfFontName="tahomabd.ttf"/>
+					</textElement>
+					<text><![CDATA[REFUS]]></text>
+				</staticText>
+				<rectangle>
+					<reportElement key="rectangle" x="437" y="54" width="8" height="8"/>
+				</rectangle>
+				<rectangle>
+					<reportElement key="rectangle" x="319" y="54" width="8" height="8"/>
+				</rectangle>
+				<rectangle>
+					<reportElement key="rectangle" x="149" y="54" width="8" height="8"/>
+				</rectangle>
+				<staticText>
+					<reportElement key="staticText" x="6" y="379" width="545" height="33"/>
+					<box>
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+					<textElement/>
+					<text><![CDATA[]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="266" splitType="Stretch">
+				<subreport isUsingCache="true">
+					<reportElement key="subreport" x="0" y="0" width="555" height="40"/>
+					<subreportParameter name="processor">
+						<subreportParameterExpression><![CDATA[$V{processor}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="incident">
+						<subreportParameterExpression><![CDATA[$F{INCIDENTID}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression class="java.lang.String"><![CDATA[$P{SAPPHIRE_ReportPath} + "/Supplier_Complaint_Sheet_SR1.jasper"]]></subreportExpression>
+				</subreport>
+				<staticText>
+					<reportElement key="staticText" x="415" y="0" width="137" height="20"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="true" pdfFontName="tahomabd.ttf"/>
+					</textElement>
+					<text><![CDATA[Décision sur le lot]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField" x="415" y="20" width="137" height="20"/>
+					<box>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{U_DECISIONRK}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement key="staticText-4" positionType="Float" x="31" y="44" width="119" height="26"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<text><![CDATA[Echantillon joint : 
+(ou pièce à conviction)]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-5" positionType="Float" x="164" y="44" width="19" height="20"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<text><![CDATA[OUI]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-6" positionType="Float" x="228" y="44" width="25" height="20"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<text><![CDATA[NON]]></text>
+				</staticText>
+				<rectangle>
+					<reportElement key="rectangle-1" positionType="Float" x="187" y="50" width="8" height="8"/>
+				</rectangle>
+				<rectangle>
+					<reportElement key="rectangle-2" positionType="Float" x="257" y="50" width="8" height="8"/>
+				</rectangle>
+				<staticText>
+					<reportElement key="staticText-7" positionType="Float" x="164" y="86" width="19" height="20"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<text><![CDATA[OUI]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-8" positionType="Float" x="228" y="86" width="25" height="20"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<text><![CDATA[NON]]></text>
+				</staticText>
+				<rectangle>
+					<reportElement key="rectangle-3" positionType="Float" x="187" y="92" width="8" height="8"/>
+				</rectangle>
+				<rectangle>
+					<reportElement key="rectangle-4" positionType="Float" x="257" y="92" width="8" height="8"/>
+				</rectangle>
+				<staticText>
+					<reportElement key="staticText-9" positionType="Float" x="164" y="117" width="19" height="20"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<text><![CDATA[OUI]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-10" positionType="Float" x="228" y="117" width="25" height="20"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<text><![CDATA[NON]]></text>
+				</staticText>
+				<rectangle>
+					<reportElement key="rectangle-5" positionType="Float" x="187" y="123" width="8" height="8"/>
+				</rectangle>
+				<rectangle>
+					<reportElement key="rectangle-6" positionType="Float" x="257" y="123" width="8" height="8"/>
+				</rectangle>
+				<staticText>
+					<reportElement key="staticText-11" positionType="Float" x="31" y="86" width="119" height="20"/>
+					<textElement>
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<text><![CDATA[Utilisation de la matière : ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-12" positionType="Float" x="31" y="117" width="119" height="20"/>
+					<textElement>
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<text><![CDATA[Retour Fournisseur : ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-13" positionType="Float" x="296" y="86" width="131" height="20"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<text><![CDATA[Surcout lié à son utilisation :]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-14" positionType="Float" x="437" y="86" width="19" height="20"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<text><![CDATA[OUI]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-15" positionType="Float" x="481" y="86" width="25" height="20"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<text><![CDATA[NON]]></text>
+				</staticText>
+				<rectangle>
+					<reportElement key="rectangle-7" positionType="Float" x="460" y="92" width="8" height="8"/>
+				</rectangle>
+				<rectangle>
+					<reportElement key="rectangle-8" positionType="Float" x="509" y="92" width="8" height="8"/>
+				</rectangle>
+				<textField isBlankWhenNull="false">
+					<reportElement key="textField-1" positionType="Float" x="31" y="148" width="508" height="28"/>
+					<textElement textAlignment="Center">
+						<font fontName="Tahoma" isBold="true" isUnderline="true" pdfFontName="tahomabd.ttf"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA["Réponse à retourner impérativement par écrit au Responsable Assurance Qualité sous un délai de 15 jours à réception de cette fiche (Fax : "+($F{FAX}==null?"":$F{FAX})+") "]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField-2" positionType="Float" x="31" y="183" width="145" height="20"/>
+					<textElement>
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA[$V{processor}!=null?
+    $V{processor}.translate($F{DEPARTMENTDESC_INCIDENT_PARENT},$P{langue}):
+    $F{DEPARTMENTDESC_INCIDENT_PARENT}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField-3" positionType="Float" x="176" y="183" width="363" height="20"/>
+					<textElement>
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA[$V{processor}!=null?
+    $V{processor}.translate($F{DEPARTMENTDESC_INCIDENT},$P{langue}):
+    $F{DEPARTMENTDESC_INCIDENT}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement key="staticText-16" positionType="Float" x="31" y="239" width="508" height="27"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<text><![CDATA[Le fournisseur devra reprendre dans sa réponse le numéro de réclamation figurant en haut du document et envoyer une copie de sa réponse à la Direction des Achats]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField-4" positionType="Float" x="176" y="203" width="363" height="30"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA[($F{ADDRESS1}==null?"":$F{ADDRESS1}) 
++  ($F{ADDRESS2}==null?"":" " +$F{ADDRESS2}) 
++  ($F{ADDRESS3}==null?"":" " +$F{ADDRESS3})
++  ($F{POSTALCODE}==null?"":" " +$F{POSTALCODE}) +  ($F{CITY}==null?"":" " +$F{CITY})
++  ($F{COUNTRY}==null?"":" " +$F{COUNTRY})]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement key="staticText-17" positionType="Float" x="296" y="117" width="131" height="20"/>
+					<textElement>
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<text><![CDATA[Quantité à retourner : ]]></text>
+				</staticText>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band splitType="Stretch"/>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

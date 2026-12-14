@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="InjectionTrialLabelReport" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="842" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="0dd19f8d-6a7c-4952-aaef-241e1565a060">
+	<property name="ireport.zoom" value="0.6198347107438016"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="77"/>
+	<parameter name="u_injctiontrialid" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:/Users/splims.Romus/Desktop/projects/danone/DANONEWORLD/MARGUERITE_PilotRequest"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select
+u_injctiontrial.pilotrequestid
+,u_pilotrequest.UDRIVECODE as project_name
+,u_injctiontrial.CREATEBY
+,sysuser.sysuserdesc as requester
+,u_pilotrequest.brand
+,u_injctiontrial.stackingreference
+,u_pilotrequest.weight
+,u_pilotrequest.material
+,u_pilotrequest.volume as quantity
+,u_injctiontrial.notes
+,u_pilotrequest.country
+,refvalue.refvaluedesc
+,u_injctiontrial.createdt
+,u_injctiontrial.moddt
+,u_injctiontrial.status
+from u_injctiontrial
+Left Join u_pilotrequest On u_injctiontrial.pilotrequestid = u_pilotrequest.u_pilotrequestid
+Left Join refvalue On refvalue.refvalueid = u_pilotrequest.country  and refvalue.reftypeid = 'Country'
+Left Join sysuser On sysuser.sysuserid = u_injctiontrial.CREATEBY
+
+where u_injctiontrial.u_injctiontrialid = $P{u_injctiontrialid}]]>
+	</queryString>
+	<field name="PILOTREQUESTID" class="java.lang.String"/>
+	<field name="PROJECT_NAME" class="java.lang.String"/>
+	<field name="CREATEBY" class="java.lang.String"/>
+	<field name="REQUESTER" class="java.lang.String"/>
+	<field name="BRAND" class="java.lang.String"/>
+	<field name="STACKINGREFERENCE" class="java.lang.String"/>
+	<field name="WEIGHT" class="java.math.BigDecimal"/>
+	<field name="MATERIAL" class="java.lang.String"/>
+	<field name="QUANTITY" class="java.math.BigDecimal"/>
+	<field name="NOTES" class="java.lang.String"/>
+	<field name="COUNTRY" class="java.lang.String"/>
+	<field name="REFVALUEDESC" class="java.lang.String"/>
+	<field name="CREATEDT" class="java.sql.Timestamp"/>
+	<field name="MODDT" class="java.sql.Timestamp"/>
+	<field name="STATUS" class="java.lang.String"/>
+	<detail>
+		<band height="595">
+			<staticText>
+				<reportElement x="0" y="54" width="227" height="55" uuid="29bd63b3-e99d-451b-a90e-b01f950fd039"/>
+				<box leftPadding="6" rightPadding="2"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="26" isBold="true" pdfFontName="calibrib.ttf"/>
+				</textElement>
+				<text><![CDATA[Pilot Request ID  :]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="109" width="227" height="54" uuid="1572da05-28a1-4bcb-8515-56c0f206a4fe"/>
+				<box leftPadding="6" rightPadding="2"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="26" isBold="true" pdfFontName="calibrib.ttf"/>
+				</textElement>
+				<text><![CDATA[Project Name :]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="163" width="227" height="54" uuid="bda41ecb-40fd-4881-b295-e1a71a55abf6"/>
+				<box leftPadding="6" rightPadding="2"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="24" isBold="true" pdfFontName="calibrib.ttf"/>
+				</textElement>
+				<text><![CDATA[Brand :]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="271" width="227" height="54" uuid="947015ea-8b74-4531-a1d9-ff998ad9b05c"/>
+				<box leftPadding="6" rightPadding="2"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="24" isBold="true" pdfFontName="calibrib.ttf"/>
+				</textElement>
+				<text><![CDATA[Weight (g) :]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="325" width="227" height="54" uuid="42f0be6b-c45b-4051-a48c-775d4c7265ab"/>
+				<box leftPadding="6" rightPadding="2"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="24" isBold="true" pdfFontName="calibrib.ttf"/>
+				</textElement>
+				<text><![CDATA[Material :]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="379" width="227" height="54" uuid="be6143a4-2596-412a-9c20-a33059eda9c0"/>
+				<box leftPadding="6" rightPadding="2"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="24" isBold="true" pdfFontName="calibrib.ttf"/>
+				</textElement>
+				<text><![CDATA[Quantity :]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="487" width="227" height="54" uuid="5149bb00-9af4-4667-b7af-e34e55a6eb84"/>
+				<box leftPadding="6" rightPadding="2"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="24" isBold="true" pdfFontName="calibrib.ttf"/>
+				</textElement>
+				<text><![CDATA[Country :]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="541" width="227" height="54" uuid="0f11341f-add8-4a4f-b08e-89230c9f979d"/>
+				<box leftPadding="6" rightPadding="2"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="24" isBold="true" pdfFontName="calibrib.ttf"/>
+				</textElement>
+				<text><![CDATA[Injection Date :]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="227" y="54" width="615" height="55" uuid="191659c0-6e99-4a21-b174-70b0f8790b19"/>
+				<box leftPadding="6" rightPadding="2"/>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Calibri" size="26" isBold="true" pdfFontName="calibrib.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PILOTREQUESTID}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="227" y="109" width="615" height="54" uuid="4e4866bd-2a57-4772-8c58-25680d89a703"/>
+				<box leftPadding="6" rightPadding="2"/>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Calibri" size="26" isBold="true" pdfFontName="calibrib.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PROJECT_NAME}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="227" y="163" width="615" height="54" uuid="4f8f22b6-f539-4d63-a9de-3a4e22d354af"/>
+				<box leftPadding="6" rightPadding="2"/>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Calibri" size="24" isBold="false" pdfFontName="calibri.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{BRAND}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="227" y="271" width="615" height="54" uuid="7b7f37ad-fbfa-436b-be03-b13a18586cd3"/>
+				<box leftPadding="6" rightPadding="2"/>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Calibri" size="24" isBold="false" pdfFontName="calibri.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{WEIGHT}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="227" y="487" width="615" height="54" uuid="683333de-45e7-4c4e-b124-df514ee7cf54"/>
+				<box leftPadding="6" rightPadding="2"/>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Calibri" size="24" isBold="false" pdfFontName="calibri.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{REFVALUEDESC} == null ? $F{COUNTRY} : $F{REFVALUEDESC}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yy" isBlankWhenNull="true">
+				<reportElement x="227" y="541" width="615" height="54" uuid="147ca2ff-c1a8-4367-9f27-03f507770b3f"/>
+				<box leftPadding="6" rightPadding="2"/>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Calibri" size="24" isBold="false" pdfFontName="calibri.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{STATUS}.equals("Completed") ? $F{MODDT} : null]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="0" y="433" width="227" height="54" uuid="021014ed-db76-4115-81cb-289a2c8f7054"/>
+				<box leftPadding="6" rightPadding="2"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="24" isBold="true" pdfFontName="calibrib.ttf"/>
+				</textElement>
+				<text><![CDATA[Comments :]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="227" y="217" width="615" height="54" uuid="11bfd0c1-1d5d-4db2-bc45-03d979a94c06"/>
+				<box leftPadding="6" rightPadding="2"/>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Calibri" size="24" isBold="false" pdfFontName="calibri.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{STACKINGREFERENCE}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="0" y="217" width="227" height="54" uuid="40e2dae7-f41f-4850-be29-f193b5fa31aa"/>
+				<box leftPadding="6" rightPadding="2"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="24" isBold="true" pdfFontName="calibrib.ttf"/>
+				</textElement>
+				<text><![CDATA[Stacking reference :]]></text>
+			</staticText>
+			<image onErrorType="Blank">
+				<reportElement x="702" y="1" width="140" height="96" uuid="c6f2718d-03f2-48fe-8c2f-07e3669e0b77"/>
+				<imageExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/../images/logodrpc.png"]]></imageExpression>
+			</image>
+		</band>
+	</detail>
+</jasperReport>

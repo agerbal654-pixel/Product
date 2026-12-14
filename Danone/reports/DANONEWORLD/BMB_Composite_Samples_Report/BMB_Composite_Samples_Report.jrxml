@@ -1,0 +1,398 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2022-01-21T16:41:03 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="BMB_Composite_Samples_Report" pageWidth="1500" pageHeight="595" orientation="Landscape" columnWidth="1500" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" isIgnorePagination="true" uuid="3194c560-b44d-4ecf-87d5-a2e9f7dad033">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<parameter name="Production_Start_Date" class="java.util.Date">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="Production_End_Date" class="java.util.Date">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="batch_ids" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="batch_ids_cond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{batch_ids} == null || $P{batch_ids}.trim().equals("''") || $P{batch_ids}.trim().equals("") ? " " :
+" And s_batch.s_batchid in ('" + $P{batch_ids}.replaceAll("%3B", "','").replaceAll(";","','") + "') "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="Laboratories" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="Laboratories_Cond" class="java.lang.String">
+		<defaultValueExpression><![CDATA[$P{Laboratories}== null || $P{Laboratories}.trim().equals("''") || $P{Laboratories}.trim().equals("") ? " " :
+" And s_sample.u_dpt_location in ('" + $P{Laboratories}.replaceAll("%3B", "','").replaceAll(";","','") + "') "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="Production_Line" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="Production_Line_Cond" class="java.lang.String">
+		<defaultValueExpression><![CDATA[$P{Production_Line}== null || $P{Production_Line}.trim().equals("''") || $P{Production_Line}.trim().equals("") ? " " :
+" And s_batch.u_production_line in ('" + $P{Production_Line}.replaceAll("%3B", "','").replaceAll(";","','") + "') "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_USERTIMEZONE" class="sun.util.calendar.ZoneInfo" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<parameter name="timezone" class="java.lang.String">
+		<defaultValueExpression><![CDATA[$P{SAPPHIRE_USERTIMEZONE}.getID()]]></defaultValueExpression>
+	</parameter>
+	<queryString language="SQL">
+		<![CDATA[select 
+distinct
+        s_sample.batchid
+        ,convert(varchar(10), s_batch.createdt, 103) + ' ' + convert(varchar(10), s_batch.createdt, 8) as "PROD_DATE"
+        ,s_sample.s_sampleid
+        ,s_sample.sampledesc
+        ,s_sample.sampletypeid
+        ,s_sample.samplestatus
+        ,s_sample.u_dpt_location as "U_DEPARTMENTID"
+--        ,sdidata.u_departmentid as "U_DEPARTMENTID"
+        ,s_product.productdesc
+        ,s_batch.u_production_line as "PRODUCTIONLINE"
+        ,s_batch.u_workorderid
+        ,u_samplelinked.compositeid
+        
+from    s_sample
+        join s_batch 
+            on s_sample.batchid=s_batch.s_batchid 
+            and lower(s_batch.batchstatus) != 'cancelled'
+        left join s_product 
+            on s_product.s_productid = s_sample.productid 
+            and s_product.s_productversionid = s_sample.productversionid
+        left join u_samplelinked 
+            on s_sample.s_sampleid = u_samplelinked.sampleid
+
+where 
+        lower(s_sample.samplestatus) != 'cancelled'
+        and lower(s_sample.sampletypeid) not like 'composite%'
+		and ( LEN( $P{Production_Start_Date} ) = 0 OR LEN( $P{Production_Start_Date} ) is null OR cast(s_batch.createdt as date) >= $P{Production_Start_Date} )
+		and ( LEN( $P{Production_End_Date} ) = 0 OR LEN( $P{Production_End_Date} ) is null OR  cast(s_batch.createdt as date) <= $P{Production_End_Date} ) 
+
+ $P!{batch_ids_cond}
+ $P!{Laboratories_Cond}
+ $P!{Production_Line_Cond}]]>
+	</queryString>
+	<field name="BATCHID" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="BATCHID"/>
+	</field>
+	<field name="PROD_DATE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="PROD_DATE"/>
+	</field>
+	<field name="S_SAMPLEID" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="S_SAMPLEID"/>
+	</field>
+	<field name="SAMPLEDESC" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="SAMPLEDESC"/>
+	</field>
+	<field name="SAMPLETYPEID" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="SAMPLETYPEID"/>
+	</field>
+	<field name="SAMPLESTATUS" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="SAMPLESTATUS"/>
+	</field>
+	<field name="U_DEPARTMENTID" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="U_DEPARTMENTID"/>
+	</field>
+	<field name="PRODUCTDESC" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="PRODUCTDESC"/>
+	</field>
+	<field name="PRODUCTIONLINE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="PRODUCTIONLINE"/>
+	</field>
+	<field name="U_WORKORDERID" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="U_WORKORDERID"/>
+	</field>
+	<field name="COMPOSITEID" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="COMPOSITEID"/>
+	</field>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<columnHeader>
+		<band height="15" splitType="Stretch">
+			<staticText>
+				<reportElement x="310" y="0" width="260" height="15" uuid="bb81d718-9ac6-4738-88ff-a86d760bb12d">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="c7ad931e-f9fa-4df0-95ea-6ce947e1c462"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box padding="2">
+					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#BFBFBF"/>
+				</box>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<text><![CDATA[SAMPLEDESC]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="570" y="0" width="110" height="15" uuid="39c00a9b-02e9-4613-9a3c-349e22f7f638">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="2b49242c-78df-4141-817f-7eeb8dce58a0"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box padding="2">
+					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#BFBFBF"/>
+				</box>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<text><![CDATA[SAMPLETYPEID]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="680" y="0" width="100" height="15" uuid="db63f9f7-f6cb-4ed6-87cc-a8d1e30e5b65">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="24a6abcd-6de0-4c4c-8696-e899f7063dd2"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box padding="2">
+					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#BFBFBF"/>
+				</box>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<text><![CDATA[SAMPLESTATUS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="780" y="0" width="139" height="15" uuid="2386a322-1da8-4634-95aa-9481b274f08e">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="88fa2963-a82b-4f9d-9dcd-449779312238"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box padding="2">
+					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#BFBFBF"/>
+				</box>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<text><![CDATA[U_DEPARTMENTID]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="919" y="0" width="191" height="15" uuid="e143eef6-b2d1-42c0-a621-841e1a66f766">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="8b0ff5c7-a1f6-48c9-9af0-5834a8b1a633"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box padding="2">
+					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#BFBFBF"/>
+				</box>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<text><![CDATA[PRODUCTDESC]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1110" y="0" width="170" height="15" uuid="f615f3e6-293f-46a0-8cbb-7d408f5877ff">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="3f847c1c-312d-4c89-a9b8-32393b4a3539"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box padding="2">
+					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#BFBFBF"/>
+				</box>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<text><![CDATA[PRODUCTIONLINE]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1280" y="0" width="110" height="15" uuid="32a6fe71-1f7c-45ea-86b6-14798c901d0c">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="3e86c387-1c14-4e0b-9353-fd526bcd3220"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box padding="2">
+					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#BFBFBF"/>
+				</box>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<text><![CDATA[U_WORKORDERID]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1390" y="0" width="110" height="15" uuid="61aa3ffc-81ef-4d28-9b18-c0ca8e006ce8">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="4a638367-447e-4412-8160-d8e666ffe461"/>
+				</reportElement>
+				<box padding="2">
+					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#BFBFBF"/>
+				</box>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<text><![CDATA[COMPOSITEID]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="0" width="110" height="15" uuid="44a5fb6e-c4cc-420f-a491-905b6aaca630">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="8feb7dc0-1e50-40d8-b47e-db6f2b16e341"/>
+				</reportElement>
+				<box padding="2">
+					<pen lineWidth="0.5" lineColor="#BFBFBF"/>
+				</box>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<text><![CDATA[BATCHID]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="110" y="0" width="90" height="15" uuid="be9afb6c-0b72-4094-b56c-d594ae8565c8">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="89b83956-878a-479d-b161-c7082cb89fc0"/>
+				</reportElement>
+				<box padding="2">
+					<pen lineWidth="0.5" lineColor="#BFBFBF"/>
+				</box>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<text><![CDATA[PROD_DATE]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="200" y="0" width="110" height="15" uuid="aa8efe24-a668-4757-aac7-daa52a99175a">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="c045cfec-49e5-4997-a118-bbd0cccddeec"/>
+				</reportElement>
+				<box padding="2">
+					<pen lineWidth="0.5" lineColor="#BFBFBF"/>
+				</box>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<text><![CDATA[S_SAMPLEID]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="15" splitType="Stretch">
+			<textField isBlankWhenNull="true">
+				<reportElement x="310" y="0" width="260" height="15" uuid="ba12dddf-2561-4c85-9a84-5bc1b504fb97">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="c7ad931e-f9fa-4df0-95ea-6ce947e1c462"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box padding="2">
+					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#BFBFBF"/>
+				</box>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SAMPLEDESC}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="570" y="0" width="110" height="15" uuid="b82b50f0-ff26-4e32-b90f-f6a8a56f9947">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="2b49242c-78df-4141-817f-7eeb8dce58a0"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box padding="2">
+					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#BFBFBF"/>
+				</box>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SAMPLETYPEID}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="680" y="0" width="100" height="15" uuid="1b580de8-5730-4c06-b656-435288bcecbf">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="24a6abcd-6de0-4c4c-8696-e899f7063dd2"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box padding="2">
+					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#BFBFBF"/>
+				</box>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SAMPLESTATUS}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="780" y="0" width="139" height="15" uuid="719ef85d-25ff-4a70-ace0-1bf9daa4dd51">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="88fa2963-a82b-4f9d-9dcd-449779312238"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box padding="2">
+					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#BFBFBF"/>
+				</box>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_DEPARTMENTID}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="919" y="0" width="191" height="15" uuid="23314577-c5b2-4ae8-9263-1e49ab7607ae">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="8b0ff5c7-a1f6-48c9-9af0-5834a8b1a633"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box padding="2">
+					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#BFBFBF"/>
+				</box>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PRODUCTDESC}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="1110" y="0" width="170" height="15" uuid="0f6d170b-20dd-40f0-b87d-c2ce0afb23f3">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="3f847c1c-312d-4c89-a9b8-32393b4a3539"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box padding="2">
+					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#BFBFBF"/>
+				</box>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PRODUCTIONLINE}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="1280" y="0" width="110" height="15" uuid="84a41697-5a44-4f0e-9b28-50add918567b">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="3e86c387-1c14-4e0b-9353-fd526bcd3220"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box padding="2">
+					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#BFBFBF"/>
+				</box>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_WORKORDERID}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="1390" y="0" width="110" height="15" uuid="c61c99b9-8ee0-44ff-9811-c4c0a2d49347">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="4a638367-447e-4412-8160-d8e666ffe461"/>
+				</reportElement>
+				<box padding="2">
+					<pen lineWidth="0.5" lineStyle="Solid" lineColor="#BFBFBF"/>
+				</box>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{COMPOSITEID}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="0" y="0" width="110" height="15" uuid="19d0d791-0aad-4613-b53e-68472927b4e0">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="8feb7dc0-1e50-40d8-b47e-db6f2b16e341"/>
+				</reportElement>
+				<box padding="2">
+					<pen lineWidth="0.5" lineColor="#BFBFBF"/>
+				</box>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{BATCHID}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="110" y="0" width="90" height="15" uuid="4c921be7-9175-442b-8caa-47d0bb95032b">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="89b83956-878a-479d-b161-c7082cb89fc0"/>
+				</reportElement>
+				<box padding="2">
+					<pen lineWidth="0.5" lineColor="#BFBFBF"/>
+				</box>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[java.time.format.DateTimeFormatter.ofPattern("MM/dd/yyyy HH:mm").withZone(java.time.ZoneId.of($P{timezone})).format(new SimpleDateFormat("MM/dd/yyyy HH:mm").parse($F{PROD_DATE}).toInstant())]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="200" y="0" width="110" height="15" uuid="291bb143-3d22-4f33-9d20-93471b94673f">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="c045cfec-49e5-4997-a118-bbd0cccddeec"/>
+				</reportElement>
+				<box padding="2">
+					<pen lineWidth="0.5" lineColor="#BFBFBF"/>
+				</box>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{S_SAMPLEID}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

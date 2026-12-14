@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-09-24T17:07:00 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="SAB_Comment_SR" pageWidth="535" pageHeight="842" whenNoDataType="NoPages" columnWidth="535" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="8e2e4e84-70fd-440b-9698-3ab91fd8c79d">
+	<property name="ireport.scriptlethandling" value="0"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<parameter name="param1" class="java.lang.String">
+		<parameterDescription><![CDATA[Request]]></parameterDescription>
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="workitemid" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT sdd.U_REMARKS
+
+FROM sdidata sdd
+
+JOIN s_sample smp
+  ON smp.s_sampleid = sdd.keyid1
+
+JOIN s_request srq 
+  ON srq.s_requestid = smp.requestid
+
+Join Sdiworkitemitem Sdiwrki
+  On Sdiwrki.Sdcid = 'Sample'
+  And Sdiwrki.Keyid1 = Smp.S_Sampleid
+  And Sdiwrki.Itemsdcid = 'ParamList'
+  And Sdiwrki.Itemkeyid1 = Sdd.Paramlistid
+  And Sdiwrki.Itemkeyid2 = Sdd.Paramlistversionid
+  And Sdiwrki.Itemkeyid3 = Sdd.Variantid
+  ANd Sdiwrki.iteminstance = sdd.dataset
+
+WHERE srq.s_requestid = $P{param1}
+AND sdd.U_REMARKS IS NOT NULL
+AND Sdiwrki.workitemid = $P{workitemid}
+
+GROUP BY sdd.U_REMARKS]]>
+	</queryString>
+	<field name="U_REMARKS" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="22" splitType="Stretch">
+			<line>
+				<reportElement key="line-4" stretchType="RelativeToBandHeight" x="0" y="0" width="1" height="22" uuid="567859fb-4651-4afd-aaf6-cdd60ddea931"/>
+			</line>
+			<line>
+				<reportElement key="line-6" stretchType="RelativeToBandHeight" x="535" y="0" width="1" height="22" uuid="be5bc593-7b5a-4d46-86e8-58feec3c99d5"/>
+			</line>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="false">
+				<reportElement key="textField" x="6" y="3" width="523" height="18" uuid="3d56bc41-859c-48b9-8057-dc4859c24250"/>
+				<textElement>
+					<font fontName="Times New Roman" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_REMARKS}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

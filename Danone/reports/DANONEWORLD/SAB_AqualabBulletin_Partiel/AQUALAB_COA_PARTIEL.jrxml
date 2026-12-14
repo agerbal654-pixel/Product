@@ -1,0 +1,536 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-12-22T20:29:44 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="AQUALAB_COA_PARTIEL" pageWidth="595" pageHeight="842" columnWidth="567" leftMargin="14" rightMargin="14" topMargin="19" bottomMargin="19" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="222c9f0f-77f8-4e90-9542-33bdf58396f0">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="144"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["./"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="param1" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object">
+		<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select
+ max(rv.u_reportversionid) as u_reportversionid
+,rq.s_requestid
+,rq.requestdesc
+,bill.sysuserdesc as billing_user
+,convert(varchar(10), rq.createdt,103) as createdt
+,convert(varchar(10), getdate(),103) as printdt
+,rq.u_requester_site as department
+,addr.firstname
+,addr.lastname
+,addr.address1
+,addr.address2
+,addr.address3
+,addr.postalcode
+,addr.city
+,addr.country
+,addr.email
+,addr.phone
+,addr.fax
+,ech.physicalcondition
+,ech.revieweddt
+,rev.sysuserdesc as reviewer
+,slist.echlist
+,rq.notes
+from
+s_request rq
+left join sysuser bill on rq.u_billing_user = bill.sysuserid
+left join sdiaddress sdad on rq.u_requester_contact = sdad.keyid1 and sdad.addresstype = 'Contact'
+left join address addr on sdad.addressid = addr.addressid
+left join u_repveritem rv on rq.s_requestid = rv.u_keyid1 and u_sdcid = 'Request'
+inner join s_sample ech on rq.s_requestid = ech.requestid
+inner join (select ech.requestid, min(ech.s_sampleid) as sample0 from s_sample ech group by ech.requestid) ss1 on ech.requestid = ss1.requestid and ech.s_sampleid = ss1.sample0
+left join sysuser rev on ech.reviewedby = rev.sysuserid
+inner join
+(select s0.requestid, s0.gaps 
+,STUFF((SELECT ',' + s1.s_sampleid from 
+(
+select requestid, s_sampleid,
+convert(integer, (row_number() over (partition by requestid order by s_sampleid) - 1) / 4) as gaps from s_sample 
+		where requestid is not null) s1 
+where s0.gaps = s1.gaps and s0.requestid = s1.requestid FOR XML PATH ('')), 1, LEN(','), '') as echlist
+
+from (
+select requestid, s_sampleid,
+convert(integer, (row_number() over (partition by requestid order by s_sampleid) - 1) / 4) as gaps from s_sample 
+		where requestid is not null) s0 
+group by s0.requestid, s0.gaps) slist on slist.requestid = rq.s_requestid
+where rq.s_requestid = $P{param1}
+group by rq.s_requestid
+,rq.requestdesc
+,bill.sysuserdesc
+,convert(varchar(10), rq.createdt,103)
+,rq.u_requester_site
+,addr.firstname
+,addr.lastname
+,addr.address1
+,addr.address2
+,addr.address3
+,addr.postalcode
+,addr.city
+,addr.country
+,addr.email
+,addr.phone
+,addr.fax
+,ech.physicalcondition
+,ech.revieweddt
+,rev.sysuserdesc
+,slist.echlist
+,rq.notes
+order by rq.s_requestid, slist.echlist
+]]>
+	</queryString>
+	<field name="U_REPORTVERSIONID" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="S_REQUESTID" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="REQUESTDESC" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="BILLING_USER" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="CREATEDT" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="PRINTDT" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="DEPARTMENT" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="FIRSTNAME" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="LASTNAME" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="ADDRESS1" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="ADDRESS2" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="ADDRESS3" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="POSTALCODE" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="CITY" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="COUNTRY" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="EMAIL" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="PHONE" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="FAX" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="PHYSICALCONDITION" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="REVIEWEDDT" class="java.sql.Timestamp">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="REVIEWER" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="ECHLIST" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="NOTES" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<group name="request">
+		<groupExpression><![CDATA[$F{S_REQUESTID}]]></groupExpression>
+		<groupHeader>
+			<band height="443" splitType="Stretch">
+				<staticText>
+					<reportElement key="staticText-1" mode="Opaque" x="116" y="0" width="344" height="49" forecolor="#0033CC" uuid="97f59b85-df93-449c-bfed-2df27966e3d9"/>
+					<textElement>
+						<font fontName="SansSerif" size="10" isBold="true" isStrikeThrough="false" pdfFontName="BOOKOSB.TTF" isPdfEmbedded="true"/>
+					</textElement>
+					<text><![CDATA[AQUALAB - GROUPE DANONE - Danone Waters Division
+Bât. CIELE - Usine d’Amphion F–74500 AMPHION-LES-BAINS
+E-mail : aqualab@danone.com
+]]></text>
+				</staticText>
+				<image scaleImage="RetainShape" onErrorType="Icon">
+					<reportElement key="image-1" x="0" y="0" width="101" height="49" uuid="aac5c5bd-cfe8-4818-83d3-a4f92e954100"/>
+					<imageExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/../images/S-WW-5002-R-COA1.png"]]></imageExpression>
+				</image>
+				<image scaleImage="RetainShape" onErrorType="Blank">
+					<reportElement key="image-2" x="466" y="0" width="100" height="65" uuid="6a4ac7fe-83de-41b6-b00d-2daf81eb021e"/>
+					<imageExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/../images/S-WW-5002-R-COA2.png"]]></imageExpression>
+				</image>
+				<staticText>
+					<reportElement key="staticText-2" x="154" y="63" width="152" height="24" uuid="b02f8b97-6408-4672-ab7e-aed16edcce0b"/>
+					<textElement verticalAlignment="Top">
+						<font size="12" pdfFontName="Times-Roman"/>
+					</textElement>
+					<text><![CDATA[RAPPORT D'ANALYSE N°: ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-3" x="0" y="130" width="61" height="18" uuid="1ed13928-b027-4a82-a692-a915c3f1265a"/>
+					<textElement>
+						<font pdfFontName="Times-Roman"/>
+					</textElement>
+					<text><![CDATA[N° Request : ]]></text>
+				</staticText>
+				<frame>
+					<reportElement x="0" y="159" width="249" height="18" uuid="fdff9203-0d12-4f3d-a0d2-a55a567bede2"/>
+					<staticText>
+						<reportElement key="staticText-4" x="0" y="0" width="56" height="18" uuid="b1b1736a-3050-4ac5-b1cb-3f299fb094b5"/>
+						<textElement>
+							<font pdfFontName="Times-Roman"/>
+						</textElement>
+						<text><![CDATA[Objet : ]]></text>
+					</staticText>
+					<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+						<reportElement key="textField-11" x="61" y="0" width="188" height="18" uuid="8c5c09ab-43cf-412e-9d6f-188186e2b65b"/>
+						<textElement>
+							<font isBold="true" pdfFontName="Times-Bold"/>
+						</textElement>
+						<textFieldExpression><![CDATA[$F{REQUESTDESC}]]></textFieldExpression>
+					</textField>
+				</frame>
+				<staticText>
+					<reportElement key="staticText-5" positionType="Float" x="0" y="177" width="56" height="18" uuid="724a6bc9-15ea-473a-8e09-ebb13c75696b"/>
+					<textElement>
+						<font pdfFontName="Times-Roman"/>
+					</textElement>
+					<text><![CDATA[Facturé à : ]]></text>
+				</staticText>
+				<rectangle>
+					<reportElement key="rectangle-1" x="296" y="124" width="259" height="110" uuid="6c551f66-cba5-4c56-b76b-ee262a92d6a2"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</rectangle>
+				<staticText>
+					<reportElement key="staticText-6" x="0" y="247" width="115" height="18" uuid="17009e6d-973a-484d-b635-cb1db564c714"/>
+					<textElement>
+						<font pdfFontName="Times-Roman"/>
+					</textElement>
+					<text><![CDATA[Demande enregistrée le :]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-7" x="461" y="248" width="41" height="18" uuid="6c719438-6c16-4b84-903c-bced8a85799f"/>
+					<textElement>
+						<font pdfFontName="Times-Roman"/>
+					</textElement>
+					<text><![CDATA[Edité le :]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement key="textField-1" x="305" y="131" width="240" height="18" uuid="073646e7-1732-499a-b305-52a3896afa38"/>
+					<textElement>
+						<font isBold="true" pdfFontName="Times-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{FIRSTNAME}==null || $F{FIRSTNAME}.equals("") || $F{FIRSTNAME}.equals("''") ? "" : $F{FIRSTNAME}
++" "+
+($F{LASTNAME}==null || $F{LASTNAME}.equals("") || $F{LASTNAME}.equals("''") ? "" : $F{LASTNAME})]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField-2" x="305" y="149" width="203" height="13" uuid="1252e561-9484-49be-8daa-04558a7964a8"/>
+					<textElement>
+						<font size="9" pdfFontName="Times-Roman"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{ADDRESS1}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField-3" x="305" y="161" width="203" height="13" uuid="33a2b111-610d-4a44-a239-c72c44909e61"/>
+					<textElement>
+						<font size="9" isBold="false" pdfFontName="Times-Roman"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{ADDRESS2}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField-4" x="305" y="173" width="58" height="13" uuid="37c052a2-ec3f-4737-b632-5547405e7d3a"/>
+					<textElement>
+						<font size="9" isBold="true" pdfFontName="Times-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{POSTALCODE}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField-5" x="363" y="173" width="181" height="13" uuid="3dba91cc-46a8-4a0d-bcd0-f5c47565bd7c"/>
+					<textElement>
+						<font size="9" isBold="true" pdfFontName="Times-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{CITY}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement key="staticText-8" x="305" y="191" width="29" height="13" uuid="60ef9cc6-9b0f-4cd8-9daa-27dd2759ffe1"/>
+					<textElement>
+						<font size="8" isBold="false" pdfFontName="Times-Roman"/>
+					</textElement>
+					<text><![CDATA[email :]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-9" x="305" y="203" width="29" height="13" uuid="137918eb-b7ca-4cb8-989d-f25d234a4a48"/>
+					<textElement>
+						<font size="8" isBold="false" pdfFontName="Times-Roman"/>
+					</textElement>
+					<text><![CDATA[tel :]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-10" x="305" y="215" width="29" height="13" uuid="50c3a110-0928-4c96-a211-4012c15cc7c3"/>
+					<textElement>
+						<font size="8" isBold="false" pdfFontName="Times-Roman"/>
+					</textElement>
+					<text><![CDATA[fax :]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField-6" x="335" y="191" width="166" height="13" uuid="1e2295f3-a79b-4538-942c-bb067c4d0745"/>
+					<textElement>
+						<font size="9" isBold="false" pdfFontName="Times-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{EMAIL}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField-7" x="335" y="203" width="166" height="13" uuid="9f84d095-f117-45eb-8345-831b4c39b2c9"/>
+					<textElement>
+						<font size="9" isBold="false" pdfFontName="Times-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{PHONE}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField-8" x="335" y="215" width="166" height="13" uuid="9ba8089c-2e37-489f-95c2-bb7c6cadb58a"/>
+					<textElement>
+						<font size="9" isBold="false" pdfFontName="Times-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{FAX}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField-9" x="306" y="63" width="100" height="24" uuid="d7b2c1d8-9203-491b-ac4c-239a33b1d617"/>
+					<textElement verticalAlignment="Top">
+						<font size="12" isBold="true" pdfFontName="Times-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{U_REPORTVERSIONID}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField-10" x="61" y="130" width="188" height="18" uuid="6684e97d-7a4c-4eff-9b5e-90a5fecfae99"/>
+					<textElement>
+						<font isBold="true" pdfFontName="Times-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{S_REQUESTID}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField-12" positionType="Float" x="61" y="177" width="188" height="18" uuid="58fbfc39-dfe8-47f1-bf04-f50e8c24dc55"/>
+					<textElement>
+						<font isBold="true" pdfFontName="Times-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{BILLING_USER}]]></textFieldExpression>
+				</textField>
+				<textField pattern="MM/dd/yyyy" isBlankWhenNull="true">
+					<reportElement key="textField-13" x="115" y="247" width="97" height="18" uuid="754f096c-cccb-411b-b0e7-1a90f5979338"/>
+					<textElement>
+						<font isBold="true" pdfFontName="Times-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{CREATEDT}]]></textFieldExpression>
+				</textField>
+				<textField pattern="MM/dd/yyyy" isBlankWhenNull="true">
+					<reportElement key="textField-14" x="502" y="248" width="65" height="18" uuid="2b96b0f8-cb6d-4433-af92-bfbe74ba792a"/>
+					<textElement>
+						<font isBold="true" pdfFontName="Times-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{PRINTDT}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement key="staticText-11" x="166" y="277" width="234" height="18" uuid="8d57526a-846c-46f7-9a55-f444c3056ccf"/>
+					<textElement>
+						<font isUnderline="false" pdfFontName="Times-Roman"/>
+					</textElement>
+					<text><![CDATA[Récapitulatif des échantillons analysés]]></text>
+				</staticText>
+				<subreport isUsingCache="true">
+					<reportElement key="subreport-1" x="0" y="298" width="567" height="32" uuid="f6ac4b08-1184-4563-92ad-b8631eafb005"/>
+					<subreportParameter name="SAPPHIRE_ReportPath">
+						<subreportParameterExpression><![CDATA[$P{SAPPHIRE_ReportPath}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="SAPPHIRE_USERTIMEZONE">
+						<subreportParameterExpression><![CDATA[$P{SAPPHIRE_USERTIMEZONE}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="param1">
+						<subreportParameterExpression><![CDATA[$P{param1}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/AQUALAB_COA_PARTIEL_SR.jasper"]]></subreportExpression>
+				</subreport>
+				<staticText>
+					<reportElement key="staticText-12" positionType="Float" x="0" y="353" width="95" height="18" uuid="26952961-cd7a-441a-8695-e80eebd09318"/>
+					<textElement>
+						<font pdfFontName="Times-Roman"/>
+					</textElement>
+					<text><![CDATA[Reception Condition :]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField-15" positionType="Float" x="94" y="353" width="137" height="18" uuid="85370d32-5b31-492d-b9b1-713020ad6811"/>
+					<textElement>
+						<font isBold="true" pdfFontName="Times-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{PHYSICALCONDITION}]]></textFieldExpression>
+				</textField>
+				<subreport isUsingCache="true">
+					<reportElement key="subreport-3" positionType="Float" x="0" y="381" width="410" height="43" uuid="200b31d1-f3ca-47b8-afc0-8a9a5153fc27"/>
+					<subreportParameter name="SAPPHIRE_ReportPath">
+						<subreportParameterExpression><![CDATA[$P{SAPPHIRE_ReportPath}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="param1">
+						<subreportParameterExpression><![CDATA[$P{param1}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/AQUALAB_COA_PARTIEL_SR3.jasper"]]></subreportExpression>
+				</subreport>
+				<staticText>
+					<reportElement key="staticText-2" mode="Opaque" x="0" y="87" width="567" height="18" backcolor="#939393" uuid="35e135fc-ee51-4397-aff7-f6504244090b"/>
+					<textElement textAlignment="Center" verticalAlignment="Top">
+						<font size="12" isBold="true" pdfFontName="Times-Bold" isPdfEmbedded="true"/>
+					</textElement>
+					<text><![CDATA[RAPPORT PARTIEL  /  PARTIAL REPORT]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band splitType="Stretch"/>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="69" splitType="Stretch">
+			<subreport isUsingCache="true">
+				<reportElement key="subreport-2" x="0" y="14" width="566" height="55" uuid="99fc5b12-813c-42ef-98d4-597f0f233df9"/>
+				<subreportParameter name="SAPPHIRE_ReportPath">
+					<subreportParameterExpression><![CDATA[$P{SAPPHIRE_ReportPath}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="param1">
+					<subreportParameterExpression><![CDATA[$P{param1}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="param2">
+					<subreportParameterExpression><![CDATA[$F{ECHLIST}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/AQUALAB_COA_PARTIEL_SR2.jasper"]]></subreportExpression>
+			</subreport>
+			<break>
+				<reportElement key="element-3" x="0" y="8" width="567" height="1" uuid="75288140-9c64-42c8-95e6-a6f591d82fef"/>
+			</break>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band height="50" splitType="Stretch">
+			<textField isBlankWhenNull="false">
+				<reportElement key="textField" x="521" y="38" width="20" height="12" forecolor="#0033CC" uuid="181ce1a7-0533-4197-8888-c3a1b3cd4664"/>
+				<textElement>
+					<font size="8" pdfFontName="BOOKOSB.TTF"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report" isBlankWhenNull="false">
+				<reportElement key="textField-19" x="1" y="18" width="566" height="25" forecolor="#0033CC" uuid="c7300e70-b40f-41b3-a88c-7e47f49fe6e7"/>
+				<textElement>
+					<font size="7" isStrikeThrough="false" pdfFontName="BOOKOSB.TTF"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Ce rapport d'analyse ne concerne que les produits soumis à l'analyse. La reproduction de ce rapport d'analyse n'est autorisée que sous sa forme intégrale. Il comporte "+$V{PAGE_NUMBER}+" page(s)."]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report" isBlankWhenNull="false">
+				<reportElement key="textField" x="547" y="38" width="20" height="12" forecolor="#0033CC" uuid="9629a211-1b0b-4d67-a977-23d2bd0aefec"/>
+				<textElement>
+					<font size="8" pdfFontName="BOOKOSB.TTF"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement key="staticText-16" x="538" y="38" width="12" height="12" forecolor="#0033CC" uuid="a71cf4e8-fa9d-453e-8cab-945b35008a62"/>
+				<textElement>
+					<font size="8" pdfFontName="BOOKOSB.TTF"/>
+				</textElement>
+				<text><![CDATA[/]]></text>
+			</staticText>
+		</band>
+	</pageFooter>
+	<lastPageFooter>
+		<band height="225" splitType="Stretch">
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField-20" x="1" y="18" width="565" height="175" uuid="cf8d48c1-00e1-4968-a7cd-36a5cebf49d7"/>
+				<textElement>
+					<font pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{NOTES}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="false">
+				<reportElement key="textField-21" x="521" y="213" width="20" height="12" forecolor="#0033CC" uuid="c3a76e37-1d82-4d1c-8068-dc5ec49c3296"/>
+				<textElement>
+					<font size="8" pdfFontName="BOOKOSB.TTF"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report" isBlankWhenNull="false">
+				<reportElement key="textField-22" x="1" y="193" width="566" height="25" forecolor="#0033CC" uuid="0fc5d1c8-bdc7-4bff-8db7-ccc24d6cbb2f"/>
+				<textElement>
+					<font size="7" isStrikeThrough="false" pdfFontName="BOOKOSB.TTF"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Ce rapport d'analyse ne concerne que les produits soumis à l'analyse. La reproduction de ce rapport d'analyse n'est autorisée que sous sa forme intégrale. Il comporte "+$V{PAGE_NUMBER}+" page(s)."]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report" isBlankWhenNull="false">
+				<reportElement key="textField-23" x="547" y="213" width="20" height="12" forecolor="#0033CC" uuid="84228c84-c12c-40d7-9cbc-82673b30271b"/>
+				<textElement>
+					<font size="8" pdfFontName="BOOKOSB.TTF"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement key="staticText-17" x="538" y="213" width="12" height="12" forecolor="#0033CC" uuid="80f96180-25de-4bea-8902-488f74a42455"/>
+				<textElement>
+					<font size="8" pdfFontName="BOOKOSB.TTF"/>
+				</textElement>
+				<text><![CDATA[/]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-18" x="0" y="0" width="105" height="18" uuid="563e68a0-9206-405d-8e3a-32e734bce290"/>
+				<textElement>
+					<font isBold="true" isUnderline="true" pdfFontName="Times-Bold"/>
+				</textElement>
+				<text><![CDATA[Request Comments :]]></text>
+			</staticText>
+		</band>
+	</lastPageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

@@ -1,0 +1,1150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2022-01-06T17:33:45 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Batch_Folder_SR2" language="groovy" pageWidth="819" pageHeight="555" columnWidth="819" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="df52136d-8f93-47b0-a8a7-307bc7f54e68">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<style name="Bledina stat_text" forecolor="#000000" hTextAlign="Left" hImageAlign="Left" isBlankWhenNull="true" fontName="Arial" fontSize="10" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="arialbd.ttf" isPdfEmbedded="false">
+		<box leftPadding="2"/>
+	</style>
+	<parameter name="batch" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="processor" class="sapphire.accessor.TranslationProcessor"/>
+	<parameter name="langue" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[select
+	s_sample.s_sampleid
+	,S_SAMPLE.U_FIRST_CARTON
+	,refvalue.refvaluedesc U_PROCESS_PHASE
+	,SDIDATAITEM.PARAMLISTID
+	,PARAM.PARAMDESC
+	,SDIDATAITEMSPEC.CONDITION
+	,SDIDATAITEM.DATASET
+	,SDIDATAITEM.ENTEREDTEXT
+	,specs_tm.UNITSID DISPLAYUNITS
+	,specs_tolerance.spec_def_min SPEC_TOLERANCE_MIN
+	,specs_tolerance.spec_def_max SPEC_TOLERANCE_MAX
+	,specs_tm.spec_def_min SPEC_TM_MIN
+	,specs_tm.spec_def_max SPEC_TM_MAX
+	,specs_tolerance.specid
+
+from s_sample s_sample
+
+join s_batch on s_batch.s_batchid = s_sample.batchid
+
+JOIN SDIDATA SDIDATA
+	ON sdidata.sdcid = 'Sample'
+	and SDIDATA.KEYID1=S_SAMPLE.S_SAMPLEID
+
+left join refvalue
+	on refvalue.refvalueid = S_SAMPLE.U_PROCESS_PHASE
+	and refvalue.reftypeid = 'ProcessPhase'
+
+left join workitemitem
+	on workitemitem.keyid1=SDIDATA.PARAMLISTID
+	and workitemitem.keyid2=SDIDATA.PARAMLISTVERSIONID
+	and workitemitem.keyid3=SDIDATA.VARIANTID
+
+JOIN SDIDATAITEM SDIDATAITEM
+	on 	SDIDATAITEM.SDCID=SDIDATA.SDCID
+    and SDIDATAITEM.PARAMLISTID=SDIDATA.PARAMLISTID
+	and SDIDATAITEM.PARAMLISTVERSIONID=SDIDATA.PARAMLISTVERSIONID
+	and SDIDATAITEM.VARIANTID=SDIDATA.VARIANTID
+	and SDIDATAITEM.KEYID1=SDIDATA.KEYID1
+	and SDIDATAITEM.DATASET=SDIDATA.DATASET
+
+JOIN PARAM ON SDIDATAITEM.PARAMID = PARAM.PARAMID
+
+--pour recuperer la famille
+JOIN PARAMLIST PARAMLIST
+	ON PARAMLIST.PARAMLISTID=SDIDATA.PARAMLISTID
+	and PARAMLIST.PARAMLISTVERSIONID=SDIDATA.PARAMLISTVERSIONID
+	and PARAMLIST.VARIANTID=SDIDATA.VARIANTID
+
+left JOIN SDIDATAITEMSPEC SDIDATAITEMSPEC
+	ON  SDIDATAITEMSPEC.SDCID=SDIDATAITEM.SDCID
+    and SDIDATAITEMSPEC.PARAMLISTID=SDIDATAITEM.PARAMLISTID
+	and SDIDATAITEMSPEC.PARAMLISTVERSIONID=SDIDATAITEM.PARAMLISTVERSIONID
+	and SDIDATAITEMSPEC.VARIANTID=SDIDATAITEM.VARIANTID
+	and SDIDATAITEMSPEC.KEYID1=SDIDATAITEM.KEYID1
+	and SDIDATAITEMSPEC.DATASET=SDIDATAITEM.DATASET
+	and SDIDATAITEMSPEC.PARAMID=SDIDATAITEM.PARAMID
+	and SDIDATAITEMSPEC.PARAMTYPE=SDIDATAITEM.PARAMTYPE
+	and SDIDATAITEMSPEC.REPLICATEID=SDIDATAITEM.REPLICATEID
+
+--Affichage SPEC tolerance
+left join (select distinct
+sdidataitem.keyid1
+,sdidataitem.paramlistid
+,sdidataitem.paramlistversionid
+,sdidataitem.variantid
+,sdidataitem.paramid
+,sdidataitem.paramtype
+,sdidataitemspec.specid
+,sdidataitemspec.specversionid
+,MIN_MAX.UNITSID
+,OPERATOR_MIN.OPERATOR1 + MIN_MAX.V_MIN spec_def_min
+,OPERATOR_MAX.OPERATOR2 + MIN_MAX.V_MAX spec_def_max
+
+        from s_sample
+        join  sdidataitem sdidataitem
+        on sdidataitem.sdcid = 'Sample' and s_sample.s_sampleid = sdidataitem.keyid1 and s_sample.batchid = $P{batch}
+
+left join param on sdidataitem.paramid = param.paramid
+
+left join sdidataitemspec
+on  sdidataitemspec.sdcid = sdidataitem.sdcid
+and sdidataitemspec.keyid1 = sdidataitem.keyid1
+and sdidataitemspec.paramlistid = sdidataitem.paramlistid
+and sdidataitemspec.paramlistversionid = sdidataitem.paramlistversionid
+and sdidataitemspec.variantid = sdidataitem.variantid
+and sdidataitemspec.paramid = sdidataitem.paramid
+and sdidataitemspec.paramtype = sdidataitem.paramtype
+and SDIDATAITEMSPEC.REPLICATEID=sdidataitem.REPLICATEID
+and sdidataitemspec.DATASET=sdidataitem.DATASET
+
+
+
+--Affichage SPEC
+LEFT JOIN (
+
+select
+          SDIDATAITEMSPEC.KEYID1,
+          SPECPARAMLIMITS.SPECID,
+          SPECPARAMLIMITS.SPECVERSIONID,
+          SDIDATAITEMSPEC.PARAMLISTID,
+          SDIDATAITEMSPEC.PARAMLISTVERSIONID,
+          SDIDATAITEMSPEC.VARIANTID,
+          SDIDATAITEMSPEC.DATASET,
+          SDIDATAITEMSPEC.REPLICATEID,
+          SPECPARAMLIMITS.PARAMID,
+          SPECPARAMLIMITS.PARAMTYPE,
+          SPECPARAMLIMITS.UNITSID
+
+		 ,convert(varchar, min(SPECPARAMLIMITS.VALUE1)) V_MIN
+          ,convert(varchar, max(SPECPARAMLIMITS.VALUE2)) V_MAX
+
+        from s_sample
+        join sdidataitem on sdidataitem.sdcid = 'Sample' and sdidataitem.keyid1 = s_sample.s_sampleid
+             and sdidataitem.datatypes in ('N','NC')
+
+           JOIN SDIDATAITEMSPEC SDIDATAITEMSPEC
+           ON  SDIDATAITEMSPEC.SDCID=SDIDATAITEM.SDCID
+           and SDIDATAITEMSPEC.PARAMLISTID=SDIDATAITEM.PARAMLISTID
+           and SDIDATAITEMSPEC.PARAMLISTVERSIONID=SDIDATAITEM.PARAMLISTVERSIONID
+           and SDIDATAITEMSPEC.VARIANTID=SDIDATAITEM.VARIANTID
+           and SDIDATAITEMSPEC.KEYID1=SDIDATAITEM.KEYID1
+           and SDIDATAITEMSPEC.DATASET=SDIDATAITEM.DATASET
+           and SDIDATAITEMSPEC.PARAMID=SDIDATAITEM.PARAMID
+           and SDIDATAITEMSPEC.PARAMTYPE=SDIDATAITEM.PARAMTYPE
+           and SDIDATAITEMSPEC.REPLICATEID=SDIDATAITEM.REPLICATEID
+
+           --Lien vers SPECPARAMITEMS
+  left Join Specparamitems Specparamitems
+    On Sdidataitemspec.Specid = Specparamitems.Specid
+    And Sdidataitemspec.Specversionid = Specparamitems.Specversionid
+    And Sdidataitemspec.Paramid=Specparamitems.Paramid
+    And Sdidataitemspec.Paramtype=Specparamitems.Paramtype
+    And ( (      Sdidataitemspec.Paramlistid=Specparamitems.Paramlistid
+            And Sdidataitemspec.Paramlistversionid=Specparamitems.Paramlistversionid
+            And Sdidataitemspec.Variantid = Specparamitems.Variantid
+            And (Specparamitems.Allowanyparamlistflag Is Null or Specparamitems.Allowanyparamlistflag = 'N') )
+      Or(     Sdidataitemspec.Paramlistid=Specparamitems.Paramlistid
+            And Sdidataitemspec.Variantid = Specparamitems.Variantid
+            And Specparamitems.Allowanyparamlistflag = 'V' )
+      Or Specparamitems.Allowanyparamlistflag = 'Y' )
+
+    --Lien vers SPECPARAMLIMITS
+          LEFT JOIN SPECPARAMLIMITS SPECPARAMLIMITS
+            ON  SPECPARAMLIMITS.SPECID=SPECPARAMITEMS.SPECID
+            And Specparamlimits.Specversionid=Specparamitems.Specversionid
+            And Specparamlimits.Paramlistid=Specparamitems.Paramlistid
+            And Specparamlimits.Paramlistversionid=Specparamitems.Paramlistversionid
+            and SPECPARAMLIMITS.variantid=SPECPARAMITEMS.variantid
+            and SPECPARAMLIMITS.PARAMID=SPECPARAMITEMS.PARAMID
+            And Specparamlimits.Paramtype=Specparamitems.Paramtype
+
+  --lien vers speclimittype
+          left JOIN SPECLIMITTYPE SPECLIMITTYPE
+            ON SPECPARAMLIMITS.LIMITTYPESEQUENCE=SPECLIMITTYPE.LIMITTYPESEQUENCE
+            and SPECPARAMLIMITS.SPECID=SPECLIMITTYPE.SPECID
+            And Specparamlimits.Specversionid=Speclimittype.Specversionid
+
+          where SPECLIMITTYPE.CONDITION='Tolerance'
+          and SPECLIMITTYPE.LIMITTYPEID = 'TOLERANCE SPEC'
+          and s_sample.batchid = $P{batch}
+
+        group by SDIDATAITEMSPEC.KEYID1, SPECPARAMLIMITS.SPECID, SPECPARAMLIMITS.SPECVERSIONID, SDIDATAITEMSPEC.PARAMLISTID, SDIDATAITEMSPEC.PARAMLISTVERSIONID, SDIDATAITEMSPEC.VARIANTID, SDIDATAITEMSPEC.DATASET, SDIDATAITEMSPEC.REPLICATEID, SPECPARAMLIMITS.PARAMID, SPECPARAMLIMITS.PARAMTYPE, SPECPARAMLIMITS.UNITSID
+
+union all
+
+    select
+          SDIDATAITEMSPEC.KEYID1,
+          SPECPARAMLIMITS.SPECID,
+          SPECPARAMLIMITS.SPECVERSIONID,
+          SDIDATAITEMSPEC.PARAMLISTID,
+          SDIDATAITEMSPEC.PARAMLISTVERSIONID,
+          SDIDATAITEMSPEC.VARIANTID,
+          SDIDATAITEMSPEC.DATASET,
+          SDIDATAITEMSPEC.REPLICATEID,
+          SPECPARAMLIMITS.PARAMID,
+          SPECPARAMLIMITS.PARAMTYPE,
+          SPECPARAMLIMITS.UNITSID
+          ,min(SPECPARAMLIMITS.VALUE1) V_MIN
+          ,max(SPECPARAMLIMITS.VALUE2) V_MAX
+
+        from s_sample
+        join sdidataitem on sdidataitem.sdcid = 'Sample' and sdidataitem.keyid1 = s_sample.s_sampleid
+             and sdidataitem.datatypes not in ('N','NC')
+
+           JOIN SDIDATAITEMSPEC SDIDATAITEMSPEC
+           ON  SDIDATAITEMSPEC.SDCID=SDIDATAITEM.SDCID
+           and SDIDATAITEMSPEC.PARAMLISTID=SDIDATAITEM.PARAMLISTID
+           and SDIDATAITEMSPEC.PARAMLISTVERSIONID=SDIDATAITEM.PARAMLISTVERSIONID
+           and SDIDATAITEMSPEC.VARIANTID=SDIDATAITEM.VARIANTID
+           and SDIDATAITEMSPEC.KEYID1=SDIDATAITEM.KEYID1
+           and SDIDATAITEMSPEC.DATASET=SDIDATAITEM.DATASET
+           and SDIDATAITEMSPEC.PARAMID=SDIDATAITEM.PARAMID
+           and SDIDATAITEMSPEC.PARAMTYPE=SDIDATAITEM.PARAMTYPE
+           and SDIDATAITEMSPEC.REPLICATEID=SDIDATAITEM.REPLICATEID
+
+           --Lien vers SPECPARAMITEMS
+  left Join Specparamitems Specparamitems
+    On Sdidataitemspec.Specid = Specparamitems.Specid
+    And Sdidataitemspec.Specversionid = Specparamitems.Specversionid
+    And Sdidataitemspec.Paramid=Specparamitems.Paramid
+    And Sdidataitemspec.Paramtype=Specparamitems.Paramtype
+    And ( (      Sdidataitemspec.Paramlistid=Specparamitems.Paramlistid
+            And Sdidataitemspec.Paramlistversionid=Specparamitems.Paramlistversionid
+            And Sdidataitemspec.Variantid = Specparamitems.Variantid
+            And (Specparamitems.Allowanyparamlistflag Is Null or Specparamitems.Allowanyparamlistflag = 'N') )
+      Or(     Sdidataitemspec.Paramlistid=Specparamitems.Paramlistid
+            And Sdidataitemspec.Variantid = Specparamitems.Variantid
+            And Specparamitems.Allowanyparamlistflag = 'V' )
+      Or Specparamitems.Allowanyparamlistflag = 'Y' )
+
+    --Lien vers SPECPARAMLIMITS
+          LEFT JOIN SPECPARAMLIMITS SPECPARAMLIMITS
+            ON  SPECPARAMLIMITS.SPECID=SPECPARAMITEMS.SPECID
+            And Specparamlimits.Specversionid=Specparamitems.Specversionid
+            And Specparamlimits.Paramlistid=Specparamitems.Paramlistid
+            And Specparamlimits.Paramlistversionid=Specparamitems.Paramlistversionid
+            and SPECPARAMLIMITS.variantid=SPECPARAMITEMS.variantid
+            and SPECPARAMLIMITS.PARAMID=SPECPARAMITEMS.PARAMID
+            And Specparamlimits.Paramtype=Specparamitems.Paramtype
+
+  --lien vers speclimittype
+          left JOIN SPECLIMITTYPE SPECLIMITTYPE
+            ON SPECPARAMLIMITS.LIMITTYPESEQUENCE=SPECLIMITTYPE.LIMITTYPESEQUENCE
+            and SPECPARAMLIMITS.SPECID=SPECLIMITTYPE.SPECID
+            And Specparamlimits.Specversionid=Speclimittype.Specversionid
+
+          where SPECLIMITTYPE.CONDITION='Tolerance'
+          and SPECLIMITTYPE.LIMITTYPEID = 'TOLERANCE SPEC'
+          and s_sample.batchid = $P{batch}
+
+        group by SDIDATAITEMSPEC.KEYID1, SPECPARAMLIMITS.SPECID, SPECPARAMLIMITS.SPECVERSIONID, SDIDATAITEMSPEC.PARAMLISTID, SDIDATAITEMSPEC.PARAMLISTVERSIONID, SDIDATAITEMSPEC.VARIANTID, SDIDATAITEMSPEC.DATASET, SDIDATAITEMSPEC.REPLICATEID, SPECPARAMLIMITS.PARAMID, SPECPARAMLIMITS.PARAMTYPE, SPECPARAMLIMITS.UNITSID
+
+
+
+    ) MIN_MAX ON MIN_MAX.KEYID1=SDIDATAITEMSPEC.KEYID1
+          and MIN_MAX.SPECID=SDIDATAITEMSPEC.SPECID
+          and MIN_MAX.SPECVERSIONID=SDIDATAITEMSPEC.SPECVERSIONID
+          and MIN_MAX.PARAMLISTID=SDIDATAITEMSPEC.PARAMLISTID
+          and MIN_MAX.PARAMLISTVERSIONID=SDIDATAITEMSPEC.PARAMLISTVERSIONID
+          and MIN_MAX.VARIANTID=SDIDATAITEMSPEC.VARIANTID
+          and MIN_MAX.PARAMID=SDIDATAITEMSPEC.PARAMID
+          and MIN_MAX.PARAMTYPE=SDIDATAITEMSPEC.PARAMTYPE
+          and SDIDATAITEMSPEC.REPLICATEID = MIN_MAX.REPLICATEID
+          and SDIDATAITEMSPEC.DATASET=MIN_MAX.DATASET
+
+      --Lien vers SPECPARAMITEMS
+left  Join Specparamitems Specparamitems
+    On Sdidataitemspec.Specid = Specparamitems.Specid
+    And Sdidataitemspec.Specversionid = Specparamitems.Specversionid
+    And Sdidataitemspec.Paramid=Specparamitems.Paramid
+    And Sdidataitemspec.Paramtype=Specparamitems.Paramtype
+    And ( (      Sdidataitemspec.Paramlistid=Specparamitems.Paramlistid
+            And Sdidataitemspec.Paramlistversionid=Specparamitems.Paramlistversionid
+            And Sdidataitemspec.Variantid = Specparamitems.Variantid
+            And (Specparamitems.Allowanyparamlistflag Is Null or Specparamitems.Allowanyparamlistflag = 'N') )
+      Or(     Sdidataitemspec.Paramlistid=Specparamitems.Paramlistid
+            And Sdidataitemspec.Variantid = Specparamitems.Variantid
+            And Specparamitems.Allowanyparamlistflag = 'V' )
+      Or Specparamitems.Allowanyparamlistflag = 'Y' )
+
+LEFT JOIN (select
+specparamlimits.SPECID,
+specparamlimits.Specversionid,
+specparamlimits.Paramlistid,
+specparamlimits.Paramlistversionid,
+specparamlimits.variantid,
+specparamlimits.PARAMID,
+specparamlimits.Paramtype,
+specparamlimits.operator1,
+specparamlimits.value1
+from specparamlimits
+JOIN SPECLIMITTYPE SPECLIMITTYPE
+     ON SPECPARAMLIMITS.LIMITTYPESEQUENCE=SPECLIMITTYPE.LIMITTYPESEQUENCE
+     and SPECPARAMLIMITS.SPECID=SPECLIMITTYPE.SPECID
+     And Specparamlimits.Specversionid=Speclimittype.Specversionid
+
+where SPECLIMITTYPE.condition = 'Tolerance'
+and SPECLIMITTYPE.LIMITTYPEID = 'TOLERANCE SPEC'
+)OPERATOR_MIN
+            ON  OPERATOR_MIN.SPECID=SPECPARAMITEMS.SPECID
+            And OPERATOR_MIN.Specversionid=Specparamitems.Specversionid
+            And OPERATOR_MIN.Paramlistid=Specparamitems.Paramlistid
+            And OPERATOR_MIN.Paramlistversionid=Specparamitems.Paramlistversionid
+            and OPERATOR_MIN.variantid=SPECPARAMITEMS.variantid
+            and OPERATOR_MIN.PARAMID=SPECPARAMITEMS.PARAMID
+            And OPERATOR_MIN.Paramtype=Specparamitems.Paramtype
+            and OPERATOR_MIN.VALUE1=MIN_MAX.V_MIN
+
+LEFT JOIN (select
+specparamlimits.SPECID,
+specparamlimits.Specversionid,
+specparamlimits.Paramlistid,
+specparamlimits.Paramlistversionid,
+specparamlimits.variantid,
+specparamlimits.PARAMID,
+specparamlimits.Paramtype,
+specparamlimits.operator2,
+specparamlimits.value2
+from specparamlimits
+JOIN SPECLIMITTYPE SPECLIMITTYPE
+     ON SPECPARAMLIMITS.LIMITTYPESEQUENCE=SPECLIMITTYPE.LIMITTYPESEQUENCE
+     and SPECPARAMLIMITS.SPECID=SPECLIMITTYPE.SPECID
+     And Specparamlimits.Specversionid=Speclimittype.Specversionid
+
+where SPECLIMITTYPE.condition = 'Tolerance'
+and SPECLIMITTYPE.LIMITTYPEID = 'TOLERANCE SPEC'
+)OPERATOR_MAX
+            ON  OPERATOR_MAX.SPECID=SPECPARAMITEMS.SPECID
+            And OPERATOR_MAX.Specversionid=Specparamitems.Specversionid
+            And OPERATOR_MAX.Paramlistid=Specparamitems.Paramlistid
+            And OPERATOR_MAX.Paramlistversionid=Specparamitems.Paramlistversionid
+            and OPERATOR_MAX.variantid=SPECPARAMITEMS.variantid
+            and OPERATOR_MAX.PARAMID=SPECPARAMITEMS.PARAMID
+            And OPERATOR_MAX.Paramtype=Specparamitems.Paramtype
+            and OPERATOR_MAX.VALUE2=MIN_MAX.V_MAX
+
+
+)  specs_tolerance on sdidataitem.keyid1 = specs_tolerance.keyid1
+					and sdidataitem.paramlistid = specs_tolerance.paramlistid
+					and sdidataitem.paramlistversionid = specs_tolerance.paramlistversionid
+					and sdidataitem.variantid = specs_tolerance.variantid
+					and sdidataitem.paramid = specs_tolerance.paramid
+					and sdidataitem.paramtype = specs_tolerance.paramtype
+					and sdidataitemspec.specid = specs_tolerance.specid
+					and sdidataitemspec.specversionid = specs_tolerance.specversionid
+
+
+   --Affichage SPEC tm
+ left join
+
+ (select distinct
+sdidataitem.keyid1
+,sdidataitem.paramlistid
+,sdidataitem.paramlistversionid
+,sdidataitem.variantid
+,sdidataitem.paramid
+,sdidataitem.paramtype
+,sdidataitemspec.specid
+,sdidataitemspec.specversionid
+,MIN_MAX.UNITSID
+,OPERATOR_MIN.OPERATOR1 + MIN_MAX.V_MIN spec_def_min
+,OPERATOR_MAX.OPERATOR2 + MIN_MAX.V_MAX spec_def_max
+
+        from s_sample
+        join  sdidataitem sdidataitem
+        on sdidataitem.sdcid = 'Sample' and s_sample.s_sampleid = sdidataitem.keyid1 and s_sample.batchid = $P{batch}
+
+left join param on sdidataitem.paramid = param.paramid
+
+left join sdidataitemspec
+on  sdidataitemspec.sdcid = sdidataitem.sdcid
+and sdidataitemspec.keyid1 = sdidataitem.keyid1
+and sdidataitemspec.paramlistid = sdidataitem.paramlistid
+and sdidataitemspec.paramlistversionid = sdidataitem.paramlistversionid
+and sdidataitemspec.variantid = sdidataitem.variantid
+and sdidataitemspec.paramid = sdidataitem.paramid
+and sdidataitemspec.paramtype = sdidataitem.paramtype
+and SDIDATAITEMSPEC.REPLICATEID=sdidataitem.REPLICATEID
+and sdidataitemspec.DATASET=sdidataitem.DATASET
+
+
+--Affichage SPEC
+LEFT JOIN (
+
+select
+          SDIDATAITEMSPEC.KEYID1,
+          SPECPARAMLIMITS.SPECID,
+          SPECPARAMLIMITS.SPECVERSIONID,
+          SDIDATAITEMSPEC.PARAMLISTID,
+          SDIDATAITEMSPEC.PARAMLISTVERSIONID,
+          SDIDATAITEMSPEC.VARIANTID,
+          SDIDATAITEMSPEC.DATASET,
+          SDIDATAITEMSPEC.REPLICATEID,
+          SPECPARAMLIMITS.PARAMID,
+          SPECPARAMLIMITS.PARAMTYPE,
+          SPECPARAMLIMITS.UNITSID
+
+		 ,convert(varchar, min(SPECPARAMLIMITS.VALUE1)) V_MIN
+          ,convert(varchar, max(SPECPARAMLIMITS.VALUE2)) V_MAX
+
+
+        from s_sample
+        join sdidataitem on sdidataitem.sdcid = 'Sample' and sdidataitem.keyid1 = s_sample.s_sampleid
+             and sdidataitem.datatypes in ('N','NC')
+
+           JOIN SDIDATAITEMSPEC SDIDATAITEMSPEC
+           ON  SDIDATAITEMSPEC.SDCID=SDIDATAITEM.SDCID
+           and SDIDATAITEMSPEC.PARAMLISTID=SDIDATAITEM.PARAMLISTID
+           and SDIDATAITEMSPEC.PARAMLISTVERSIONID=SDIDATAITEM.PARAMLISTVERSIONID
+           and SDIDATAITEMSPEC.VARIANTID=SDIDATAITEM.VARIANTID
+           and SDIDATAITEMSPEC.KEYID1=SDIDATAITEM.KEYID1
+           and SDIDATAITEMSPEC.DATASET=SDIDATAITEM.DATASET
+           and SDIDATAITEMSPEC.PARAMID=SDIDATAITEM.PARAMID
+           and SDIDATAITEMSPEC.PARAMTYPE=SDIDATAITEM.PARAMTYPE
+           and SDIDATAITEMSPEC.REPLICATEID=SDIDATAITEM.REPLICATEID
+
+           --Lien vers SPECPARAMITEMS
+  left Join Specparamitems Specparamitems
+    On Sdidataitemspec.Specid = Specparamitems.Specid
+    And Sdidataitemspec.Specversionid = Specparamitems.Specversionid
+    And Sdidataitemspec.Paramid=Specparamitems.Paramid
+    And Sdidataitemspec.Paramtype=Specparamitems.Paramtype
+    And ( (      Sdidataitemspec.Paramlistid=Specparamitems.Paramlistid
+            And Sdidataitemspec.Paramlistversionid=Specparamitems.Paramlistversionid
+            And Sdidataitemspec.Variantid = Specparamitems.Variantid
+            And (Specparamitems.Allowanyparamlistflag Is Null or Specparamitems.Allowanyparamlistflag = 'N') )
+      Or(     Sdidataitemspec.Paramlistid=Specparamitems.Paramlistid
+            And Sdidataitemspec.Variantid = Specparamitems.Variantid
+            And Specparamitems.Allowanyparamlistflag = 'V' )
+      Or Specparamitems.Allowanyparamlistflag = 'Y' )
+
+    --Lien vers SPECPARAMLIMITS
+          LEFT JOIN SPECPARAMLIMITS SPECPARAMLIMITS
+            ON  SPECPARAMLIMITS.SPECID=SPECPARAMITEMS.SPECID
+            And Specparamlimits.Specversionid=Specparamitems.Specversionid
+            And Specparamlimits.Paramlistid=Specparamitems.Paramlistid
+            And Specparamlimits.Paramlistversionid=Specparamitems.Paramlistversionid
+            and SPECPARAMLIMITS.variantid=SPECPARAMITEMS.variantid
+            and SPECPARAMLIMITS.PARAMID=SPECPARAMITEMS.PARAMID
+            And Specparamlimits.Paramtype=Specparamitems.Paramtype
+
+  --lien vers speclimittype
+          left JOIN SPECLIMITTYPE SPECLIMITTYPE
+            ON SPECPARAMLIMITS.LIMITTYPESEQUENCE=SPECLIMITTYPE.LIMITTYPESEQUENCE
+            and SPECPARAMLIMITS.SPECID=SPECLIMITTYPE.SPECID
+            And Specparamlimits.Specversionid=Speclimittype.Specversionid
+
+          where SPECLIMITTYPE.CONDITION='Pass'
+          and SPECLIMITTYPE.LIMITTYPEID = 'TM SPEC'
+          and s_sample.batchid = $P{batch}
+
+        group by SDIDATAITEMSPEC.KEYID1, SPECPARAMLIMITS.SPECID, SPECPARAMLIMITS.SPECVERSIONID, SDIDATAITEMSPEC.PARAMLISTID, SDIDATAITEMSPEC.PARAMLISTVERSIONID, SDIDATAITEMSPEC.VARIANTID, SDIDATAITEMSPEC.DATASET, SDIDATAITEMSPEC.REPLICATEID, SPECPARAMLIMITS.PARAMID, SPECPARAMLIMITS.PARAMTYPE, SPECPARAMLIMITS.UNITSID
+
+union all
+
+    select
+          SDIDATAITEMSPEC.KEYID1,
+          SPECPARAMLIMITS.SPECID,
+          SPECPARAMLIMITS.SPECVERSIONID,
+          SDIDATAITEMSPEC.PARAMLISTID,
+          SDIDATAITEMSPEC.PARAMLISTVERSIONID,
+          SDIDATAITEMSPEC.VARIANTID,
+          SDIDATAITEMSPEC.DATASET,
+          SDIDATAITEMSPEC.REPLICATEID,
+          SPECPARAMLIMITS.PARAMID,
+          SPECPARAMLIMITS.PARAMTYPE,
+          SPECPARAMLIMITS.UNITSID
+          ,min(SPECPARAMLIMITS.VALUE1) V_MIN
+          ,max(SPECPARAMLIMITS.VALUE2) V_MAX
+
+        from s_sample
+        join sdidataitem on sdidataitem.sdcid = 'Sample' and sdidataitem.keyid1 = s_sample.s_sampleid
+             and sdidataitem.datatypes not in ('N','NC')
+
+           JOIN SDIDATAITEMSPEC SDIDATAITEMSPEC
+           ON  SDIDATAITEMSPEC.SDCID=SDIDATAITEM.SDCID
+           and SDIDATAITEMSPEC.PARAMLISTID=SDIDATAITEM.PARAMLISTID
+           and SDIDATAITEMSPEC.PARAMLISTVERSIONID=SDIDATAITEM.PARAMLISTVERSIONID
+           and SDIDATAITEMSPEC.VARIANTID=SDIDATAITEM.VARIANTID
+           and SDIDATAITEMSPEC.KEYID1=SDIDATAITEM.KEYID1
+           and SDIDATAITEMSPEC.DATASET=SDIDATAITEM.DATASET
+           and SDIDATAITEMSPEC.PARAMID=SDIDATAITEM.PARAMID
+           and SDIDATAITEMSPEC.PARAMTYPE=SDIDATAITEM.PARAMTYPE
+           and SDIDATAITEMSPEC.REPLICATEID=SDIDATAITEM.REPLICATEID
+
+           --Lien vers SPECPARAMITEMS
+  left Join Specparamitems Specparamitems
+    On Sdidataitemspec.Specid = Specparamitems.Specid
+    And Sdidataitemspec.Specversionid = Specparamitems.Specversionid
+    And Sdidataitemspec.Paramid=Specparamitems.Paramid
+    And Sdidataitemspec.Paramtype=Specparamitems.Paramtype
+    And ( (      Sdidataitemspec.Paramlistid=Specparamitems.Paramlistid
+            And Sdidataitemspec.Paramlistversionid=Specparamitems.Paramlistversionid
+            And Sdidataitemspec.Variantid = Specparamitems.Variantid
+            And (Specparamitems.Allowanyparamlistflag Is Null or Specparamitems.Allowanyparamlistflag = 'N') )
+      Or(     Sdidataitemspec.Paramlistid=Specparamitems.Paramlistid
+            And Sdidataitemspec.Variantid = Specparamitems.Variantid
+            And Specparamitems.Allowanyparamlistflag = 'V' )
+      Or Specparamitems.Allowanyparamlistflag = 'Y' )
+
+    --Lien vers SPECPARAMLIMITS
+          LEFT JOIN SPECPARAMLIMITS SPECPARAMLIMITS
+            ON  SPECPARAMLIMITS.SPECID=SPECPARAMITEMS.SPECID
+            And Specparamlimits.Specversionid=Specparamitems.Specversionid
+            And Specparamlimits.Paramlistid=Specparamitems.Paramlistid
+            And Specparamlimits.Paramlistversionid=Specparamitems.Paramlistversionid
+            and SPECPARAMLIMITS.variantid=SPECPARAMITEMS.variantid
+            and SPECPARAMLIMITS.PARAMID=SPECPARAMITEMS.PARAMID
+            And Specparamlimits.Paramtype=Specparamitems.Paramtype
+
+  --lien vers speclimittype
+          left JOIN SPECLIMITTYPE SPECLIMITTYPE
+            ON SPECPARAMLIMITS.LIMITTYPESEQUENCE=SPECLIMITTYPE.LIMITTYPESEQUENCE
+            and SPECPARAMLIMITS.SPECID=SPECLIMITTYPE.SPECID
+            And Specparamlimits.Specversionid=Speclimittype.Specversionid
+
+          where SPECLIMITTYPE.CONDITION='Pass'
+          and SPECLIMITTYPE.LIMITTYPEID = 'TM SPEC'
+          and s_sample.batchid = $P{batch}
+
+        group by SDIDATAITEMSPEC.KEYID1, SPECPARAMLIMITS.SPECID, SPECPARAMLIMITS.SPECVERSIONID, SDIDATAITEMSPEC.PARAMLISTID, SDIDATAITEMSPEC.PARAMLISTVERSIONID, SDIDATAITEMSPEC.VARIANTID, SDIDATAITEMSPEC.DATASET, SDIDATAITEMSPEC.REPLICATEID, SPECPARAMLIMITS.PARAMID, SPECPARAMLIMITS.PARAMTYPE, SPECPARAMLIMITS.UNITSID
+
+
+
+    ) MIN_MAX ON MIN_MAX.KEYID1=SDIDATAITEMSPEC.KEYID1
+          and MIN_MAX.SPECID=SDIDATAITEMSPEC.SPECID
+          and MIN_MAX.SPECVERSIONID=SDIDATAITEMSPEC.SPECVERSIONID
+          and MIN_MAX.PARAMLISTID=SDIDATAITEMSPEC.PARAMLISTID
+          and MIN_MAX.PARAMLISTVERSIONID=SDIDATAITEMSPEC.PARAMLISTVERSIONID
+          and MIN_MAX.VARIANTID=SDIDATAITEMSPEC.VARIANTID
+          and MIN_MAX.PARAMID=SDIDATAITEMSPEC.PARAMID
+          and MIN_MAX.PARAMTYPE=SDIDATAITEMSPEC.PARAMTYPE
+          and SDIDATAITEMSPEC.REPLICATEID = MIN_MAX.REPLICATEID
+          and SDIDATAITEMSPEC.DATASET=MIN_MAX.DATASET
+
+      --Lien vers SPECPARAMITEMS
+left  Join Specparamitems Specparamitems
+    On Sdidataitemspec.Specid = Specparamitems.Specid
+    And Sdidataitemspec.Specversionid = Specparamitems.Specversionid
+    And Sdidataitemspec.Paramid=Specparamitems.Paramid
+    And Sdidataitemspec.Paramtype=Specparamitems.Paramtype
+    And ( (      Sdidataitemspec.Paramlistid=Specparamitems.Paramlistid
+            And Sdidataitemspec.Paramlistversionid=Specparamitems.Paramlistversionid
+            And Sdidataitemspec.Variantid = Specparamitems.Variantid
+            And (Specparamitems.Allowanyparamlistflag Is Null or Specparamitems.Allowanyparamlistflag = 'N') )
+      Or(     Sdidataitemspec.Paramlistid=Specparamitems.Paramlistid
+            And Sdidataitemspec.Variantid = Specparamitems.Variantid
+            And Specparamitems.Allowanyparamlistflag = 'V' )
+      Or Specparamitems.Allowanyparamlistflag = 'Y' )
+
+LEFT JOIN (select
+specparamlimits.SPECID,
+specparamlimits.Specversionid,
+specparamlimits.Paramlistid,
+specparamlimits.Paramlistversionid,
+specparamlimits.variantid,
+specparamlimits.PARAMID,
+specparamlimits.Paramtype,
+specparamlimits.operator1,
+specparamlimits.value1
+from specparamlimits
+JOIN SPECLIMITTYPE SPECLIMITTYPE
+     ON SPECPARAMLIMITS.LIMITTYPESEQUENCE=SPECLIMITTYPE.LIMITTYPESEQUENCE
+     and SPECPARAMLIMITS.SPECID=SPECLIMITTYPE.SPECID
+     And Specparamlimits.Specversionid=Speclimittype.Specversionid
+
+where SPECLIMITTYPE.condition = 'Pass'
+and SPECLIMITTYPE.LIMITTYPEID = 'TM SPEC'
+)OPERATOR_MIN
+            ON  OPERATOR_MIN.SPECID=SPECPARAMITEMS.SPECID
+            And OPERATOR_MIN.Specversionid=Specparamitems.Specversionid
+            And OPERATOR_MIN.Paramlistid=Specparamitems.Paramlistid
+            And OPERATOR_MIN.Paramlistversionid=Specparamitems.Paramlistversionid
+            and OPERATOR_MIN.variantid=SPECPARAMITEMS.variantid
+            and OPERATOR_MIN.PARAMID=SPECPARAMITEMS.PARAMID
+            And OPERATOR_MIN.Paramtype=Specparamitems.Paramtype
+            and OPERATOR_MIN.VALUE1=MIN_MAX.V_MIN
+
+LEFT JOIN (select
+specparamlimits.SPECID,
+specparamlimits.Specversionid,
+specparamlimits.Paramlistid,
+specparamlimits.Paramlistversionid,
+specparamlimits.variantid,
+specparamlimits.PARAMID,
+specparamlimits.Paramtype,
+specparamlimits.operator2,
+specparamlimits.value2
+from specparamlimits
+JOIN SPECLIMITTYPE SPECLIMITTYPE
+     ON SPECPARAMLIMITS.LIMITTYPESEQUENCE=SPECLIMITTYPE.LIMITTYPESEQUENCE
+     and SPECPARAMLIMITS.SPECID=SPECLIMITTYPE.SPECID
+     And Specparamlimits.Specversionid=Speclimittype.Specversionid
+
+where SPECLIMITTYPE.condition = 'Pass'
+and SPECLIMITTYPE.LIMITTYPEID = 'TM SPEC'
+)OPERATOR_MAX
+            ON  OPERATOR_MAX.SPECID=SPECPARAMITEMS.SPECID
+            And OPERATOR_MAX.Specversionid=Specparamitems.Specversionid
+            And OPERATOR_MAX.Paramlistid=Specparamitems.Paramlistid
+            And OPERATOR_MAX.Paramlistversionid=Specparamitems.Paramlistversionid
+            and OPERATOR_MAX.variantid=SPECPARAMITEMS.variantid
+            and OPERATOR_MAX.PARAMID=SPECPARAMITEMS.PARAMID
+            And OPERATOR_MAX.Paramtype=Specparamitems.Paramtype
+            and OPERATOR_MAX.VALUE2=MIN_MAX.V_MAX
+
+
+)  specs_tm on sdidataitem.keyid1 = specs_tm.keyid1
+			and sdidataitem.paramlistid = specs_tm.paramlistid
+			and sdidataitem.paramlistversionid = specs_tm.paramlistversionid
+			and sdidataitem.variantid = specs_tm.variantid
+			and sdidataitem.paramid = specs_tm.paramid
+			and sdidataitem.paramtype = specs_tm.paramtype
+			and sdidataitemspec.specid = specs_tm.specid
+			and sdidataitemspec.specversionid = specs_tm.specversionid
+
+where s_sample.batchid = $P{batch}
+		and ((workitemitem.workitemid != '3001-CCP-VIL' or s_batch.securitydepartment != 'B-FR-3001')
+			and (workitemitem.workitemid != '3002-CCP-STV' or s_batch.securitydepartment != 'B-FR-3002')
+			and (workitemitem.workitemid != '3003-CCP-BRV' or s_batch.securitydepartment != 'B-FR-3003')
+			and (workitemitem.workitemid != '3001-FOLDER-VIL' or s_batch.securitydepartment != 'B-FR-3001')
+			and (workitemitem.workitemid != '3002-FOLDER-STV' or s_batch.securitydepartment != 'B-FR-3002')
+			and (workitemitem.workitemid != '3003-FOLDER-BRV' or s_batch.securitydepartment != 'B-FR-3003')
+			or workitemitem.workitemid is null
+		)
+
+
+order by SDIDATA.KEYID1, S_SAMPLE.U_FIRST_CARTON, S_SAMPLE.U_PROCESS_PHASE, SDIDATAITEM.PARAMLISTID, PARAM.PARAMDESC, SDIDATAITEM.CONDITION, SDIDATAITEM.DATASET]]>
+	</queryString>
+	<field name="S_SAMPLEID" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="U_FIRST_CARTON" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="U_PROCESS_PHASE" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="PARAMLISTID" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="PARAMDESC" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="CONDITION" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="DATASET" class="java.math.BigDecimal">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="ENTEREDTEXT" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="DISPLAYUNITS" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="SPEC_TOLERANCE_MIN" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="SPEC_TOLERANCE_MAX" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="SPEC_TM_MIN" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="SPEC_TM_MAX" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="SPECID" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<group name="batch_titre">
+		<groupExpression><![CDATA[$P{batch}]]></groupExpression>
+		<groupHeader>
+			<band height="15" splitType="Stretch">
+				<staticText>
+					<reportElement key="staticText" style="Bledina stat_text" positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="104" height="15" uuid="cb0ce0f2-4320-4787-8f7a-b21c6f211989"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<text><![CDATA[Résultats]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band splitType="Stretch"/>
+		</groupFooter>
+	</group>
+	<group name="batch" isReprintHeaderOnEachPage="true">
+		<groupExpression><![CDATA[$P{batch}]]></groupExpression>
+		<groupHeader>
+			<band height="40" splitType="Stretch">
+				<staticText>
+					<reportElement key="staticText" style="Bledina stat_text" positionType="Float" stretchType="RelativeToTallestObject" x="104" y="15" width="116" height="25" uuid="31bd9aec-bd89-4dd6-b58b-c0a1194ea8df"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<text><![CDATA[Identifiant de l'échantillon]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText" style="Bledina stat_text" positionType="Float" stretchType="RelativeToTallestObject" x="220" y="15" width="69" height="25" uuid="9a28a6fb-01ca-4720-9303-d69d5130edf9"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<text><![CDATA[Phase de process]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText" style="Bledina stat_text" positionType="Float" stretchType="RelativeToTallestObject" x="380" y="15" width="51" height="25" uuid="0281781e-a3a7-4926-90b2-e17f1e245359"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<text><![CDATA[Paramètre]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText" style="Bledina stat_text" positionType="Float" stretchType="RelativeToTallestObject" x="289" y="15" width="91" height="25" uuid="fc2c50f6-51b1-4423-bfe6-57a32ed505fe"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<text><![CDATA[Code Analyse]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText" style="Bledina stat_text" positionType="Float" stretchType="RelativeToTallestObject" x="0" y="15" width="104" height="25" uuid="0b7aa440-a308-4df7-a625-bc7b53ab7130"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<text><![CDATA[N° échantillon ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText" style="Bledina stat_text" positionType="Float" stretchType="RelativeToTallestObject" x="431" y="15" width="71" height="25" uuid="fe875136-0332-4ad3-99b7-029400988d00"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<text><![CDATA[Condition de conformité]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText" style="Bledina stat_text" positionType="Float" stretchType="RelativeToTallestObject" x="560" y="15" width="65" height="25" uuid="cd7fe3c5-0d5a-473f-85c3-31a74d3a73cf"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<text><![CDATA[Résultat]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText" style="Bledina stat_text" positionType="Float" stretchType="RelativeToTallestObject" x="502" y="15" width="58" height="25" uuid="a3fac256-4254-4ae4-b7a7-a6a71c2bee4f"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<text><![CDATA[Instance]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText" style="Bledina stat_text" positionType="Float" stretchType="RelativeToTallestObject" x="662" y="15" width="40" height="25" uuid="5aec78a9-7abb-4f2d-96b9-fa51e5eec7f2"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center"/>
+					<text><![CDATA[Min]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText" style="Bledina stat_text" positionType="Float" stretchType="RelativeToTallestObject" x="702" y="15" width="38" height="25" uuid="449480c7-0fd0-4915-966a-36e5f5f87a78"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center"/>
+					<text><![CDATA[Max]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText" style="Bledina stat_text" positionType="Float" stretchType="RelativeToTallestObject" x="740" y="15" width="39" height="25" uuid="3e0381c6-e3d1-4015-8ff4-769f3491dd41"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center"/>
+					<text><![CDATA[Min]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText" style="Bledina stat_text" positionType="Float" stretchType="RelativeToTallestObject" x="779" y="15" width="38" height="25" uuid="3e185712-cef7-4581-8165-b0e36c4e2bef"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center"/>
+					<text><![CDATA[Max]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText" style="Bledina stat_text" positionType="Float" stretchType="RelativeToTallestObject" x="662" y="0" width="78" height="15" uuid="a43b2757-882f-454a-9f72-5834f821552a"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center"/>
+					<text><![CDATA[Control Limit]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText" style="Bledina stat_text" positionType="Float" stretchType="RelativeToTallestObject" x="740" y="0" width="77" height="15" uuid="5fa70780-23ce-4ae7-ba2d-c6a03aee1dae"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center"/>
+					<text><![CDATA[Released Limit]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText" style="Bledina stat_text" positionType="Float" stretchType="RelativeToTallestObject" x="625" y="15" width="37" height="25" uuid="52fcfdb9-031d-4180-a49d-6e7540fceba1"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<text><![CDATA[Unité]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="15" splitType="Stretch"/>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="15" splitType="Prevent">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" style="Bledina stat_text" positionType="Float" stretchType="RelativeToBandHeight" x="0" y="0" width="104" height="15" isPrintInFirstWholeBand="true" uuid="64356528-b158-4146-857a-f712e896ab82"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement markup="none">
+					<font isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{S_SAMPLEID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" style="Bledina stat_text" positionType="Float" stretchType="RelativeToBandHeight" x="104" y="0" width="116" height="15" isPrintInFirstWholeBand="true" uuid="4ca4b7eb-a36a-4a4e-8473-253392768b9c"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement markup="none">
+					<font isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_FIRST_CARTON}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" style="Bledina stat_text" positionType="Float" stretchType="RelativeToBandHeight" x="380" y="0" width="51" height="15" isPrintInFirstWholeBand="true" uuid="29a157e3-5a88-49a6-b988-a79d32aad668"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement markup="none">
+					<font isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{processor}!=null?
+    $P{processor}.translate($F{PARAMDESC},$P{langue}):
+    $F{PARAMDESC}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" style="Bledina stat_text" positionType="Float" stretchType="RelativeToBandHeight" x="289" y="0" width="91" height="15" isPrintInFirstWholeBand="true" uuid="b2b26d18-3ad6-446d-b791-85612df536ee"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement markup="none">
+					<font isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PARAMLISTID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" style="Bledina stat_text" positionType="Float" stretchType="RelativeToBandHeight" x="220" y="0" width="69" height="15" isPrintInFirstWholeBand="true" uuid="a898f5ff-8b75-4dab-8557-0cec7df83926"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement markup="none">
+					<font isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{processor}!=null?
+    $P{processor}.translate($F{U_PROCESS_PHASE},$P{langue}):
+    $F{U_PROCESS_PHASE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" style="Bledina stat_text" positionType="Float" stretchType="RelativeToBandHeight" x="431" y="0" width="71" height="15" isPrintInFirstWholeBand="true" uuid="e2a08d6c-2f1c-4a3a-9510-b4a8f1904833"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement markup="none">
+					<font isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{CONDITION}.equals("Fail") ? "Non Conforme" :
+($F{CONDITION}.equals("Pass") ? "Conforme" :
+($F{CONDITION}.equals("Tolerance") ? "Conforme Hors Cible" :
+"")))]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" style="Bledina stat_text" positionType="Float" stretchType="RelativeToBandHeight" x="502" y="0" width="58" height="15" isPrintInFirstWholeBand="true" uuid="edcc4c02-4d5d-40ec-b4a4-70cf6099a333"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement markup="none">
+					<font isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{DATASET}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" style="Bledina stat_text" positionType="Float" stretchType="RelativeToBandHeight" x="662" y="0" width="40" height="15" isPrintInFirstWholeBand="true" uuid="476711e3-8436-4271-b7b7-f82ca41a6f4f"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" markup="none">
+					<font isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SPEC_TOLERANCE_MIN}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" style="Bledina stat_text" positionType="Float" stretchType="RelativeToBandHeight" x="702" y="0" width="38" height="15" isPrintInFirstWholeBand="true" uuid="5c942b87-6f56-448c-a393-972364794c2b"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" markup="none">
+					<font isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SPEC_TOLERANCE_MAX}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" style="Bledina stat_text" positionType="Float" stretchType="RelativeToBandHeight" x="740" y="0" width="39" height="15" isPrintInFirstWholeBand="true" uuid="9f2eb90e-b232-4a0c-9953-67303fe1e0b5"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" markup="none">
+					<font isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SPEC_TM_MIN}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" style="Bledina stat_text" positionType="Float" stretchType="RelativeToBandHeight" x="779" y="0" width="38" height="15" isPrintInFirstWholeBand="true" uuid="984f510d-ac4a-4aec-94b4-0908f760032f"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" markup="none">
+					<font isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SPEC_TM_MAX}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" style="Bledina stat_text" positionType="Float" stretchType="RelativeToBandHeight" x="560" y="0" width="65" height="15" isPrintInFirstWholeBand="true" forecolor="#FF3333" uuid="ec6e834a-5905-4ae4-8c6b-45999109875f">
+					<printWhenExpression><![CDATA[new Boolean( $F{CONDITION}.equals("Fail") )]]></printWhenExpression>
+				</reportElement>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement markup="none">
+					<font isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{processor}!=null?
+    $P{processor}.translate($F{ENTEREDTEXT},$P{langue}):
+    $F{ENTEREDTEXT}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" style="Bledina stat_text" positionType="Float" stretchType="RelativeToBandHeight" x="560" y="0" width="65" height="15" isPrintInFirstWholeBand="true" forecolor="#33CC00" uuid="97299f1e-e55d-4854-91a8-0fbc07c7a96f">
+					<printWhenExpression><![CDATA[new Boolean( $F{CONDITION}.equals("Pass") )]]></printWhenExpression>
+				</reportElement>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement markup="none">
+					<font isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{processor}!=null?
+    $P{processor}.translate($F{ENTEREDTEXT},$P{langue}):
+    $F{ENTEREDTEXT}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" style="Bledina stat_text" positionType="Float" stretchType="RelativeToBandHeight" x="560" y="0" width="65" height="15" isPrintInFirstWholeBand="true" forecolor="#FFCC33" uuid="3dcb4acf-1318-472b-a87c-adb249298046">
+					<printWhenExpression><![CDATA[new Boolean( $F{CONDITION}.equals("Tolerance") )]]></printWhenExpression>
+				</reportElement>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement markup="none">
+					<font isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{processor}!=null?
+    $P{processor}.translate($F{ENTEREDTEXT},$P{langue}):
+    $F{ENTEREDTEXT}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" style="Bledina stat_text" positionType="Float" stretchType="RelativeToBandHeight" x="560" y="0" width="65" height="15" isPrintInFirstWholeBand="true" forecolor="#000000" uuid="9c3fad30-dbce-4391-8105-bb1c35bf7e37">
+					<printWhenExpression><![CDATA[new Boolean( $F{CONDITION}==null || (!$F{CONDITION}.equals("Fail") && !$F{CONDITION}.equals("Pass") && !$F{CONDITION}.equals("Tolerance")))]]></printWhenExpression>
+				</reportElement>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement markup="none">
+					<font isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{processor}!=null?
+    $P{processor}.translate($F{ENTEREDTEXT},$P{langue}):
+    $F{ENTEREDTEXT}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" style="Bledina stat_text" positionType="Float" stretchType="RelativeToBandHeight" x="625" y="0" width="37" height="15" isPrintInFirstWholeBand="true" forecolor="#000000" uuid="0f1d9a9e-5219-4fdc-a0a3-bfc41915d745"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement markup="none">
+					<font isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{DISPLAYUNITS}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="15" splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

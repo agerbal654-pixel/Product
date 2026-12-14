@@ -1,0 +1,351 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2022-04-19T11:55:20 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="CALISampleLabel" pageWidth="107" pageHeight="70" columnWidth="107" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="efe0f3fd-f546-4c83-82af-428ec4ef0759">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="ireport.zoom" value="5.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="86"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="DANONEWORLD_DEV"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["./"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_CurrentUser" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[Current Sapphire SYSUSERID]]></parameterDescription>
+		<defaultValueExpression><![CDATA["<currentuser>"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportRoot" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[Root Folder where Report Files are Stored]]></parameterDescription>
+		<defaultValueExpression><![CDATA[".\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[Folder where this Report File is located]]></parameterDescription>
+		<defaultValueExpression><![CDATA["C:\\TEMP"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_SDCID" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[SDCID for this report]]></parameterDescription>
+	</parameter>
+	<parameter name="SAPPHIRE_KEYID1List" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[list of KeyIDs in format 'asdf','asdf',etc or a subselect]]></parameterDescription>
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_KEYID1" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[keyid list in format ID1','ID2',...,'IDn]]></parameterDescription>
+	</parameter>
+	<parameter name="SAPPHIRE_KEYID2" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[keyid list in format ID1','ID2',...,'IDn]]></parameterDescription>
+	</parameter>
+	<parameter name="SAPPHIRE_KEYID3" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[keyid list in format ID1','ID2',...,'IDn]]></parameterDescription>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportID" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[KeyID of the Report SDI]]></parameterDescription>
+		<defaultValueExpression><![CDATA["<Report1>"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportVersion" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[Version Number of the Report SDI]]></parameterDescription>
+		<defaultValueExpression><![CDATA["<1>"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportTitle" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[Title of the Report SDI.  Comes from the Description]]></parameterDescription>
+		<defaultValueExpression><![CDATA["<ReportTitle>"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_DatabaseName" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[Name of the Sapphire Database Connection]]></parameterDescription>
+		<defaultValueExpression><![CDATA["<databaseName>"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sdcid" class="java.lang.String"/>
+	<parameter name="keyid1" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="displaytime" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="datewithouttime" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="studies" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="subjects" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sites" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="visits" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pi" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sampletypes" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="samplestatus" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="consenttype" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="laboratory" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="reconciled" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="markedfordisposal" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="keyid1_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'"+ $P{keyid1}.replaceAll(";","','") +"'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="studies_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'"+ $P{studies}.replaceAll(";","','") +"'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="subjects_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'" + $P{subjects}.replaceAll(";","','") + "'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sites_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'" + $P{sites}.replaceAll(";","','") + "'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="visits_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'" + $P{visits}.replaceAll(";","','") + "'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pi_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'" + $P{pi}.replaceAll(";","','") + "'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sampletypes_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'" + $P{sampletypes}.replaceAll(";","','") + "'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="samplestatus_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'" + $P{samplestatus}.replaceAll(";","','") + "'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="laboratory_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{laboratory}.replaceAll(";","','")]]></defaultValueExpression>
+	</parameter>
+	<parameter name="consenttype_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'"+$P{consenttype}.replaceAll(";","','") + "'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="disposalstartdate" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="disposalenddate" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="additionalfiltre" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT distinct
+s_sample.S_SAMPLEID
+,s_sample.SAMPLETYPEID
+,s_clinicalevent.clinicaleventdesc as CLINICALEVENTDESC
+,s_sample.u_subjectid as U_SUBJECTID ,
+u_studyspltype.colorlabel as COLORLABEL
+
+
+FROM S_SAMPLE
+left join u_studyspltype on u_studyspltype.sampletypeid=s_sample.SAMPLETYPEID and u_studyspltype.S_STUDYID = s_sample.SSTUDYID
+join s_clinicalevent on s_clinicalevent.s_clinicaleventid = s_sample.u_visitid
+join S_STUDYSITE  On S_STUDYSITE.S_STUDYSITEid = s_sample.u_studysiteid
+join department  On department.departmentid = S_STUDYSITE.departmentid
+
+WHERE
+(s_sample.SSTUDYID IN ($P!{studies_sql}) OR isnull(Len($P{studies}), 0) = 0)
+AND (s_sample.S_SAMPLEID IN ($P!{keyid1_sql}) OR isnull(Len($P{keyid1}), 0) = 0)
+AND (s_sample.U_SUBJECTID IN ($P!{subjects_sql}) OR isnull(Len($P{subjects}), 0) = 0)
+AND (department.departmentid IN ($P!{sites_sql}) OR isnull(Len($P{sites}), 0) = 0)
+AND (s_sample.U_VISITID IN ($P!{visits_sql}) OR isnull(Len($P{visits}), 0) = 0)
+AND (department.U_CONTACT IN ($P!{pi_sql}) OR isnull(Len($P{pi}), 0) = 0)
+AND (s_sample.SAMPLETYPEID IN ($P!{sampletypes_sql}) OR isnull(Len($P{sampletypes}), 0) = 0)
+AND (s_sample.u_cali_status IN ($P!{samplestatus_sql}) OR isnull(Len($P{samplestatus}), 0) = 0)
+AND (s_sample.u_laboratory=$P{laboratory} or isnull(Len($P{laboratory}), 0) = 0)
+AND (s_sample.u_preparation_status=$P{reconciled} or isnull(Len($P{reconciled}), 0) = 0)
+and (s_sample.disposalstatus=$P{markedfordisposal} or isnull(Len($P{markedfordisposal}), 0) = 0)
+
+
+
+and (s_sample.u_consenttype1 in ($P!{consenttype_sql}) or
+     s_sample.u_consenttype2 in ($P!{consenttype_sql}) or
+     s_sample.u_consenttype3 in ($P!{consenttype_sql}) or
+     isnull(Len($P{consenttype}), 0) = 0          )
+
+
+and (
+   cast(s_sample.u_expirationdt as date) >  $P{disposalstartdate} 
+     or isnull(Len( $P{disposalstartdate} ), 0) = 0 )
+
+   
+
+and (
+  cast(s_sample.u_expirationdt as date)  < 
+  $P{disposalenddate}  or isnull(Len($P{disposalenddate}), 0) = 0 )
+
+and ($P!{additionalfiltre})
+
+Order by 1]]>
+	</queryString>
+	<field name="S_SAMPLEID" class="java.lang.String"/>
+	<field name="SAMPLETYPEID" class="java.lang.String"/>
+	<field name="CLINICALEVENTDESC" class="java.lang.String"/>
+	<field name="U_SUBJECTID" class="java.lang.String"/>
+	<field name="COLORLABEL" class="java.lang.String"/>
+	<detail>
+		<band height="70">
+			<staticText>
+				<reportElement x="1" y="15" width="90" height="15" uuid="d4e703a3-3b25-43dc-bbd4-c7a8b74ae4b6">
+					<printWhenExpression><![CDATA[new Boolean( $P{displaytime}.equals("Y") )]]></printWhenExpression>
+				</reportElement>
+				<textElement verticalAlignment="Bottom">
+					<font fontName="Arial" size="5" pdfFontName="arial.ttf"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Time
+..................................................]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1" y="1" width="90" height="14" isPrintWhenDetailOverflows="true" uuid="30167948-8848-4142-a584-657aa892f2ab">
+					<printWhenExpression><![CDATA[new Boolean( (($P{displaytime} == null
+                    || $P{displaytime}.equals( "" )
+                    || $P{displaytime}.equals( "''" ))
+                    && $P{datewithouttime}.equals("Y"))
+                || $P{displaytime}.equals("Y")
+                || $P{datewithouttime}.equals("Y") )]]></printWhenExpression>
+				</reportElement>
+				<textElement verticalAlignment="Bottom">
+					<font fontName="Arial" size="5" pdfFontName="arial.ttf"/>
+				</textElement>
+				<text><![CDATA[Date
+............./............/.......................]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="65" y="30" width="41" height="20" uuid="d33ae233-204b-49ff-b369-735e90f9b109"/>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="6" pdfFontName="arial.ttf"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{CLINICALEVENTDESC}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="1" y="50" width="105" height="20" uuid="c0d7df49-e938-45ed-988d-64f46b8dbebb"/>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="9" pdfFontName="arial.ttf"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_SUBJECTID}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Opaque" x="1" y="30" width="64" height="20" uuid="ee6d2e8a-c39b-4c7e-a39a-9718f641def8">
+					<printWhenExpression><![CDATA[$F{COLORLABEL} == null || $F{COLORLABEL}.equalsIgnoreCase("") || $F{COLORLABEL}.equals("White") || $F{COLORLABEL}.equals("Transparent")]]></printWhenExpression>
+				</reportElement>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="6" pdfFontName="arial.ttf"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SAMPLETYPEID}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Opaque" x="1" y="30" width="64" height="20" backcolor="#00FF00" uuid="981cae84-475e-4416-9a5e-c903a568a342">
+					<printWhenExpression><![CDATA[$F{COLORLABEL}.equals( "Green")]]></printWhenExpression>
+				</reportElement>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="6" pdfFontName="arial.ttf"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SAMPLETYPEID}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Opaque" x="1" y="30" width="64" height="20" backcolor="#FF0000" uuid="61a2d49e-1090-45bc-8828-ef6ef22b37a3">
+					<printWhenExpression><![CDATA[$F{COLORLABEL}.equals( "Red")]]></printWhenExpression>
+				</reportElement>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="6" pdfFontName="arial.ttf"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SAMPLETYPEID}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Opaque" x="1" y="30" width="64" height="20" backcolor="#FFFF00" uuid="a3f4d2d0-3e47-4d54-a41d-86274a22401f">
+					<printWhenExpression><![CDATA[$F{COLORLABEL}.equals( "Yellow" )]]></printWhenExpression>
+				</reportElement>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="6" pdfFontName="arial.ttf"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SAMPLETYPEID}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Opaque" x="1" y="30" width="64" height="20" backcolor="#FF00FF" uuid="6e8ef1b4-ecb4-492e-b133-75ab17670f0e">
+					<printWhenExpression><![CDATA[$F{COLORLABEL}.equals( "Purple")]]></printWhenExpression>
+				</reportElement>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="6" pdfFontName="arial.ttf"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SAMPLETYPEID}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Opaque" x="1" y="30" width="64" height="20" backcolor="#FFC800" uuid="8fab5645-f37d-47dc-9a61-79fe79b09dfa">
+					<printWhenExpression><![CDATA[$F{COLORLABEL}.equals( "Orange" )]]></printWhenExpression>
+				</reportElement>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="6" pdfFontName="arial.ttf"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SAMPLETYPEID}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Opaque" x="1" y="30" width="64" height="20" backcolor="#CCCCCC" uuid="fff1d774-d18a-46cc-a53f-4f5e72d2f677">
+					<printWhenExpression><![CDATA[$F{COLORLABEL}.equals( "Grey" )]]></printWhenExpression>
+				</reportElement>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="6" pdfFontName="arial.ttf"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SAMPLETYPEID}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Opaque" x="0" y="30" width="64" height="20" backcolor="#0000CC" uuid="a5f14dc1-9b0e-44bd-b06a-df586106e2ea">
+					<printWhenExpression><![CDATA[$F{COLORLABEL}.equals( "Blue" )]]></printWhenExpression>
+				</reportElement>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="6" pdfFontName="arial.ttf"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SAMPLETYPEID}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Opaque" x="0" y="30" width="64" height="20" backcolor="#FF99CC" uuid="12ad4df2-b4b3-4693-b2ac-360557894ea4">
+					<printWhenExpression><![CDATA[$F{COLORLABEL}.equals( "Pink" )]]></printWhenExpression>
+				</reportElement>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="6" pdfFontName="arial.ttf"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SAMPLETYPEID}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Opaque" x="1" y="30" width="64" height="20" backcolor="#CC6600" uuid="ec7d0446-2d21-4507-ae29-93d489b396f7">
+					<printWhenExpression><![CDATA[$F{COLORLABEL}.equals( "Amber" )]]></printWhenExpression>
+				</reportElement>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="6" pdfFontName="arial.ttf"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SAMPLETYPEID}]]></textFieldExpression>
+			</textField>
+			<componentElement>
+				<reportElement x="91" y="2" width="14" height="14" uuid="d9396ee6-416c-45a2-93e9-d25a416f6641"/>
+				<jr:DataMatrix xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" textPosition="bottom">
+					<jr:codeExpression><![CDATA[$F{S_SAMPLEID}]]></jr:codeExpression>
+				</jr:DataMatrix>
+			</componentElement>
+		</band>
+	</detail>
+</jasperReport>

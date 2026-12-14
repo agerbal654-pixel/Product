@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="UTF-8"  ?>
+<!-- Created with iReport - A designer for JasperReports -->
+<!DOCTYPE jasperReport PUBLIC "//JasperReports//DTD Report Design//EN" "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
+<jasperReport
+		 name="EnvironmentMonitoringReport_SR"
+		 columnCount="1"
+		 printOrder="Vertical"
+		 orientation="Landscape"
+		 pageWidth="1417"
+		 pageHeight="842"
+		 columnWidth="1417"
+		 columnSpacing="0"
+		 leftMargin="0"
+		 rightMargin="0"
+		 topMargin="0"
+		 bottomMargin="0"
+		 whenNoDataType="NoPages"
+		 isTitleNewPage="false"
+		 isSummaryNewPage="false"
+		 isIgnorePagination="true">
+	<property name="ireport.scriptlethandling" value="0" />
+	<property name="ireport.encoding" value="UTF-8" />
+	<import value="java.util.*" />
+	<import value="net.sf.jasperreports.engine.*" />
+	<import value="net.sf.jasperreports.engine.data.*" />
+
+	<parameter name="startDate" isForPrompting="true" class="java.util.Date">
+		<defaultValueExpression ><![CDATA[new java.util.Date()]]></defaultValueExpression>
+	</parameter>
+	<parameter name="endDate" isForPrompting="true" class="java.util.Date">
+		<defaultValueExpression ><![CDATA[new java.util.Date()]]></defaultValueExpression>
+	</parameter>
+	<parameter name="location1" isForPrompting="true" class="java.lang.String">
+		<defaultValueExpression ><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="analysisVersion" isForPrompting="true" class="java.lang.String">
+		<parameterDescription><![CDATA[Description of the analysis code selected ]]></parameterDescription>
+	</parameter>
+	<parameter name="analysisVariant" isForPrompting="true" class="java.lang.String">
+		<parameterDescription><![CDATA[Description of the analysis code selected ]]></parameterDescription>
+	</parameter>
+	<parameter name="analysisId" isForPrompting="true" class="java.lang.String"/>
+	<queryString><![CDATA[SELECT count(distinct ech.s_sampleid) AS sample_count
+  , oos.nb_oos
+            
+FROM paramlist ana
+
+--Jointure sdidata   
+JOIN sdidata sdid
+  ON sdid.sdcid = 'Sample'
+  AND sdid.PARAMLISTID = ana.paramlistid
+  AND sdid.PARAMLISTVERSIONID = ana.PARAMLISTVERSIONID
+  AND sdid.VARIANTID = ana.VARIANTID 
+
+--Jointure s_sample
+JOIN s_sample ech
+  ON ech.s_sampleid = sdid.keyid1
+    
+--Jointure SamplePoint 
+JOIN s_samplepoint sp
+  ON sp.s_samplepointid = ech.samplepointid
+
+LEFT JOIN SDIDATAITEMSPEC sdidis ON sdidis.keyid1 = sdid.keyid1
+  AND sdidis.keyid2 = sdid.keyid2
+  AND sdidis.keyid3 = sdid.keyid3
+  AND sdidis.paramlistid = sdid.paramlistid
+  AND sdidis.paramlistversionid = sdid.paramlistversionid 
+  AND sdidis.variantid = sdid.variantid
+  AND sdidis.dataset = sdid.dataset
+
+JOIN 
+  (SELECT distinct count(ech.s_sampleid) as nb_oos
+   
+   FROM paramlist ana
+            
+   --Jointure sdidata   
+   JOIN sdidata sdid
+     ON sdid.sdcid = 'Sample'
+     AND sdid.PARAMLISTID = ana.paramlistid
+     AND sdid.PARAMLISTVERSIONID = ana.PARAMLISTVERSIONID
+     AND sdid.VARIANTID = ana.VARIANTID 
+            
+   --Jointure s_sample
+   JOIN s_sample ech
+     ON ech.s_sampleid = sdid.keyid1
+                
+   --Jointure SamplePoint 
+   JOIN s_samplepoint sp
+     ON sp.s_samplepointid = ech.samplepointid
+
+   --Jointure SDIDATAITEMSPEC             
+   JOIN SDIDATAITEMSPEC sdidis 
+     ON sdidis.keyid1 = sdid.keyid1
+     AND sdidis.keyid2 = sdid.keyid2
+     AND sdidis.keyid3 = sdid.keyid3
+     AND sdidis.paramlistid = sdid.paramlistid
+     AND sdidis.paramlistversionid = sdid.paramlistversionid
+     AND sdidis.variantid = sdid.variantid
+     AND sdidis.dataset = sdid.dataset
+               
+   WHERE ana.paramlistid = $P{analysisId}
+     AND ana.paramlistversionid = $P{analysisVersion}
+     AND ana.variantid = $P{analysisVariant}
+     AND sdidis.condition = 'Fail'  
+     AND sp.u_location1 = $P{location1}
+     AND ech.u_sampling_dt BETWEEN $P{startDate} AND $P{endDate}
+) oos
+
+  ON ana.paramlistid = $P{analysisId}
+  AND ana.paramlistversionid = $P{analysisVersion}
+  AND ana.variantid = $P{analysisVariant}
+  AND sp.u_location1 = $P{location1}
+  AND ech.u_sampling_dt BETWEEN $P{startDate} AND $P{endDate}
+
+WHERE ana.paramlistid = $P{analysisId}
+  AND ana.paramlistversionid = $P{analysisVersion}
+  AND ana.variantid = $P{analysisVariant}
+  AND ech.u_sampling_dt BETWEEN $P{startDate} AND $P{endDate}
+  AND sp.u_location1 = $P{location1}
+
+GROUP BY oos.nb_oos]]></queryString>
+
+	<field name="SAMPLE_COUNT" class="java.math.BigDecimal"/>
+	<field name="NB_OOS" class="java.math.BigDecimal"/>
+
+		<background>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</background>
+		<title>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</title>
+		<pageHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageHeader>
+		<columnHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnHeader>
+		<detail>
+			<band height="33"  isSplitAllowed="true" >
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="0"
+						y="0"
+						width="200"
+						height="33"
+						backcolor="#00B0F0"
+						key="staticText-7"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid"/>
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Total]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="200"
+						y="0"
+						width="200"
+						height="18"
+						backcolor="#00B0F0"
+						key="staticText-8"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid"/>
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Sample count]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="400"
+						y="0"
+						width="300"
+						height="18"
+						backcolor="#00B0F0"
+						key="staticText-9"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid"/>
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<text><![CDATA[OOS Sample]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="700"
+						y="0"
+						width="220"
+						height="18"
+						backcolor="#00B0F0"
+						key="staticText-10"/>
+					<box>					<pen lineWidth="0.5" lineStyle="Solid"/>
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<text><![CDATA[OOS Rate %]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="200"
+						y="18"
+						width="200"
+						height="15"
+						key="textField"/>
+					<box>					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font fontName="Arial" size="12"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{SAMPLE_COUNT}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="400"
+						y="18"
+						width="300"
+						height="15"
+						key="textField-1"/>
+					<box>					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font fontName="Arial" size="12"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{NB_OOS}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="700"
+						y="18"
+						width="220"
+						height="15"
+						key="textField-2"/>
+					<box>					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+</box>
+					<textElement textAlignment="Center">
+						<font fontName="Arial" size="12"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{NB_OOS}.compareTo(new java.math.BigDecimal(0)) == 1
+	? $F{NB_OOS}.multiply(new java.math.BigDecimal(100)).divide($F{SAMPLE_COUNT}, 2, RoundingMode.HALF_UP).toPlainString() + " %"
+	: new java.math.BigDecimal(0).toPlainString() + " %"]]></textFieldExpression>
+				</textField>
+			</band>
+		</detail>
+		<columnFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnFooter>
+		<pageFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageFooter>
+		<summary>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</summary>
+</jasperReport>

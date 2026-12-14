@@ -1,0 +1,546 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2022-01-25T19:04:33 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ELN_IncidentReportList" language="groovy" pageWidth="842" pageHeight="595" orientation="Landscape" whenNoDataType="AllSectionsNoDetail" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="cfe70f81-c747-4716-be93-761284f437a4">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<parameter name="date_debut" class="java.util.Date">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="date_fin" class="java.util.Date"/>
+	<parameter name="site" class="java.lang.String">
+		<defaultValueExpression><![CDATA["2101-CHEM-001-INS"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\Users\\ndescamps\\workspace\\DanoneReports\\DANONEWORLD\\EAGLE_ELN_IncidentReportList"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object">
+		<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select s0.INCIDENTID, s0.CREATEDATE, s0.CREATEBY, s0.U_ORIGIN, s0.INCIDENTDESC,
+s0.U_INCIDENTDESCRIPTION, s0.SEVERITY, s0.INCIDENTSTATUS, s0.ASSIGNEDTO, 
+s0.U_LINKSDCID, s0.U_LINKKEYID1, s0.U_CATEGORYID, s0.U_DPTAGSTID, s0.U_DECISIONRK,
+s0.U_RECOMMENDATION, s0.U_DECISIONDT, s0.U_DECISIONBY, s0.u_erp_code, s0.U_ERPCODEID, 
+s0.ERPCODEDESC, s0.ASSIGNEDTO_name, s0.CREATEBY_name, s0.S_BATCHID, s0.u_workorderid,
+s0.actionplandesc,
+
+STUFF((SELECT ',' + s1.SSCCNUMBER from
+
+(select 
+            I.INCIDENTID, CONVERT(VARCHAR(10), I.CREATEDT, 103) + ' ' + CONVERT(VARCHAR(8), I.CREATEDT, 108) as CREATEDATE, I.CREATEBY, 
+            I.U_ORIGIN, I.INCIDENTDESC,
+            I.explanation AS U_INCIDENTDESCRIPTION, I.SEVERITY, I.INCIDENTSTATUS,
+            wo.ASSIGNEDTO, I.U_LINKSDCID, I.U_LINKKEYID1, I.U_CATEGORYID,
+            I.U_DPTAGSTID, I.U_DECISIONRK, I.U_RECOMMENDATION, I.U_DECISIONDT, I.U_DECISIONBY,
+            b.u_erp_code, ERP.U_ERPNUMBER AS U_ERPCODEID, ERP.ERPCODEDESC, 
+            SU.SYSUSERDESC ASSIGNEDTO_name, SU_.SYSUSERDESC CREATEBY_name, b.S_BATCHID,b.u_workorderid
+            ,SUBSTRING(i.u_incidentdescription, CHARINDEX('-', i.u_incidentdescription, 1)+1, LEN(i.u_incidentdescription)) actionplandesc
+			,u_pallet.SSCCNUMBER
+
+from incident i
+            left join workorder wo
+                on WO.SOURCESDCID = 'LV_Incdt'
+                and WO.SOURCEKEYID1 = I.INCIDENTID
+            left join s_batch b
+                on i.U_LINKSDCID = 'Batch'
+                and i.U_LINKKEYID1 = b.S_BATCHID
+            
+            left join incidentu_pallet on incidentu_pallet.incidentid = i.incidentid
+            left join u_pallet on u_pallet.u_palletid = incidentu_pallet.u_palletid
+            
+            left join u_erpcode erp
+                on ERP.U_SDCID = 'Product'
+                and ERP.U_KEYID1 = B.PRODUCTID
+                and ERP.u_status = 'Active'
+                and ERP.u_departmentid = $P{site}
+            
+            left join sysuser su
+                on SU.SYSUSERID = wo.ASSIGNEDTO
+            left join sysuser su_
+                on SU_.SYSUSERID = I.CREATEBY
+                
+where
+            cast(I.CREATEDT as date) >= $P{date_debut} and cast(I.CREATEDT as date) <= $P{date_fin}
+            and I.DEPARTMENTID = $P{site}
+) s1
+
+
+where 
+	s0.INCIDENTID = s1.INCIDENTID 
+and s0.CREATEDATE = s1.CREATEDATE
+and s0.CREATEBY = s1.CREATEBY
+and s0.U_ORIGIN = s1.U_ORIGIN
+and s0.INCIDENTDESC = s1.INCIDENTDESC
+and s0.U_INCIDENTDESCRIPTION = s1.U_INCIDENTDESCRIPTION
+and s0.SEVERITY = s1.SEVERITY
+and s0.INCIDENTSTATUS = s1.INCIDENTSTATUS
+and s0.ASSIGNEDTO = s1.ASSIGNEDTO
+and s0.U_LINKSDCID = s1.U_LINKSDCID
+and s0.U_LINKKEYID1 = s1.U_LINKKEYID1
+and s0.U_CATEGORYID = s1.U_CATEGORYID
+and s0.U_DPTAGSTID = s1.U_DPTAGSTID
+and s0.U_DECISIONRK = s1.U_DECISIONRK
+and s0.U_RECOMMENDATION = s1.U_RECOMMENDATION
+and s0.U_DECISIONDT = s1.U_DECISIONDT
+and s0.U_DECISIONBY = s1.U_DECISIONBY
+and s0.u_erp_code = s1.u_erp_code
+and s0.U_ERPCODEID = s1.U_ERPCODEID
+and s0.ERPCODEDESC = s1.ERPCODEDESC
+and s0.ASSIGNEDTO_name = s1.ASSIGNEDTO_name
+and s0.CREATEBY_name = s1.CREATEBY_name
+and s0.S_BATCHID = s1.S_BATCHID
+and s0.u_workorderid = s1.u_workorderid
+and s0.actionplandesc = s1.actionplandesc
+
+
+FOR XML PATH ('')), 1, LEN(','), '') as SSCCNUMBER
+from
+
+(select 
+            I.INCIDENTID, CONVERT(VARCHAR(10), I.CREATEDT, 103) + ' ' + CONVERT(VARCHAR(8), I.CREATEDT, 108) as CREATEDATE, I.CREATEBY, 
+            I.U_ORIGIN, I.INCIDENTDESC,
+            I.explanation AS U_INCIDENTDESCRIPTION, I.SEVERITY, I.INCIDENTSTATUS,
+            wo.ASSIGNEDTO, I.U_LINKSDCID, I.U_LINKKEYID1, I.U_CATEGORYID,
+            I.U_DPTAGSTID, I.U_DECISIONRK, I.U_RECOMMENDATION, I.U_DECISIONDT, I.U_DECISIONBY,
+            b.u_erp_code, ERP.U_ERPNUMBER AS U_ERPCODEID, ERP.ERPCODEDESC, 
+            SU.SYSUSERDESC ASSIGNEDTO_name, SU_.SYSUSERDESC CREATEBY_name, b.S_BATCHID,b.u_workorderid
+            ,SUBSTRING(i.u_incidentdescription, CHARINDEX('-', i.u_incidentdescription, 1)+1, LEN(i.u_incidentdescription)) actionplandesc
+			,u_pallet.SSCCNUMBER
+
+from incident i
+            left join workorder wo
+                on WO.SOURCESDCID = 'LV_Incdt'
+                and WO.SOURCEKEYID1 = I.INCIDENTID
+            left join s_batch b
+                on i.U_LINKSDCID = 'Batch'
+                and i.U_LINKKEYID1 = b.S_BATCHID
+            
+            left join incidentu_pallet on incidentu_pallet.incidentid = i.incidentid
+            left join u_pallet on u_pallet.u_palletid = incidentu_pallet.u_palletid
+            
+            left join u_erpcode erp
+                on ERP.U_SDCID = 'Product'
+                and ERP.U_KEYID1 = B.PRODUCTID
+                and ERP.u_status = 'Active'
+                and ERP.u_departmentid = $P{site}
+            
+            left join sysuser su
+                on SU.SYSUSERID = wo.ASSIGNEDTO
+            left join sysuser su_
+                on SU_.SYSUSERID = I.CREATEBY
+                
+where
+            cast(I.CREATEDT as date) >= $P{date_debut} and cast(I.CREATEDT as date) <= $P{date_fin}
+            and I.DEPARTMENTID = $P{site}
+) s0
+
+group by 
+
+
+s0.INCIDENTID, s0.CREATEDATE, s0.CREATEBY, s0.U_ORIGIN, s0.INCIDENTDESC,
+s0.U_INCIDENTDESCRIPTION, s0.SEVERITY, s0.INCIDENTSTATUS,
+s0.ASSIGNEDTO, s0.U_LINKSDCID, s0.U_LINKKEYID1, s0.U_CATEGORYID,
+s0.U_DPTAGSTID, s0.U_DECISIONRK, s0.U_RECOMMENDATION, s0.U_DECISIONDT, s0.U_DECISIONBY,
+s0.u_erp_code, s0.U_ERPCODEID, s0.ERPCODEDESC, s0.ASSIGNEDTO_name 
+,s0.CREATEBY_name , s0.S_BATCHID,s0.u_workorderid,s0.actionplandesc
+
+order by s0.CREATEDATE
+]]>
+	</queryString>
+	<field name="INCIDENTID" class="java.lang.String"/>
+	<field name="CREATEDATE" class="java.lang.String"/>
+	<field name="CREATEBY" class="java.lang.String"/>
+	<field name="U_ORIGIN" class="java.lang.String"/>
+	<field name="INCIDENTDESC" class="java.lang.String"/>
+	<field name="U_INCIDENTDESCRIPTION" class="java.lang.String"/>
+	<field name="SEVERITY" class="java.lang.String"/>
+	<field name="INCIDENTSTATUS" class="java.lang.String"/>
+	<field name="ASSIGNEDTO" class="java.lang.String"/>
+	<field name="U_LINKSDCID" class="java.lang.String"/>
+	<field name="U_LINKKEYID1" class="java.lang.String"/>
+	<field name="U_CATEGORYID" class="java.lang.String"/>
+	<field name="U_DPTAGSTID" class="java.lang.String"/>
+	<field name="U_DECISIONRK" class="java.lang.String"/>
+	<field name="U_RECOMMENDATION" class="java.lang.String"/>
+	<field name="U_DECISIONDT" class="java.sql.Timestamp"/>
+	<field name="U_DECISIONBY" class="java.lang.String"/>
+	<field name="u_erp_code" class="java.lang.String"/>
+	<field name="U_ERPCODEID" class="java.lang.String"/>
+	<field name="ERPCODEDESC" class="java.lang.String"/>
+	<field name="ASSIGNEDTO_name" class="java.lang.String"/>
+	<field name="CREATEBY_name" class="java.lang.String"/>
+	<field name="S_BATCHID" class="java.lang.String"/>
+	<field name="u_workorderid" class="java.lang.String"/>
+	<field name="actionplandesc" class="java.lang.String"/>
+	<field name="SSCCNUMBER" class="java.lang.String"/>
+	<group name="incident">
+		<groupExpression><![CDATA[$F{INCIDENTID}]]></groupExpression>
+		<groupHeader>
+			<band height="20">
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Opaque" x="0" y="0" width="78" height="20" forecolor="#000000" backcolor="#D3A79A" uuid="8f4a4273-b10f-43e6-9921-3d1689ccba8a"/>
+					<box>
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Incident N°"]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Opaque" x="78" y="0" width="88" height="20" forecolor="#000000" backcolor="#D3A79A" uuid="20087b75-2169-431b-9699-db68e9ba1b4d"/>
+					<box>
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Raised Date"]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Opaque" x="166" y="0" width="88" height="20" forecolor="#000000" backcolor="#D3A79A" uuid="848bbe39-dff6-4aed-80b4-9b57ef2b6131"/>
+					<box>
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Raised By"]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Opaque" x="254" y="0" width="88" height="20" forecolor="#000000" backcolor="#D3A79A" uuid="4b804169-1043-4f68-bc94-b20f96ec7148"/>
+					<box>
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Origin"]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Opaque" x="342" y="0" width="196" height="20" forecolor="#000000" backcolor="#D3A79A" uuid="f68d77aa-ec1b-4a47-b0c8-47473291f897"/>
+					<box>
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Incident Description"]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Opaque" x="611" y="0" width="88" height="20" forecolor="#000000" backcolor="#D3A79A" uuid="084b60c8-d545-4695-b813-66f97ac623a5"/>
+					<box>
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Status"]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Opaque" x="699" y="0" width="103" height="20" forecolor="#000000" backcolor="#D3A79A" uuid="0c0f476a-1539-43ec-b264-dceb80dc975e"/>
+					<box>
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["WO Assigned to"]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Opaque" x="538" y="0" width="73" height="20" forecolor="#000000" backcolor="#D3A79A" uuid="7f354402-fa9a-4fca-ac00-b20cf06e7458"/>
+					<box>
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Severity"]]></textFieldExpression>
+				</textField>
+			</band>
+			<band height="40">
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="0" y="0" width="78" height="40" backcolor="#F5E9E9" uuid="fdb23ec1-9aff-4601-b1ea-a882fdfccf40"/>
+					<box topPadding="2" leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="1.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{INCIDENTID}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy HH:mm" isBlankWhenNull="true">
+					<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="78" y="0" width="88" height="40" backcolor="#F5E9E9" uuid="9c615141-9afb-48aa-bb17-10a2f580d357"/>
+					<box topPadding="2" leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{CREATEDATE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="254" y="0" width="88" height="40" backcolor="#F5E9E9" uuid="42fce44a-9408-444c-b8ce-6a608c0a083b"/>
+					<box topPadding="2" leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{U_ORIGIN}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="166" y="0" width="88" height="40" backcolor="#F5E9E9" uuid="b3b2da3c-a546-453d-840a-833bb90e5d75"/>
+					<box topPadding="2" leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{CREATEBY_name}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="611" y="0" width="88" height="40" backcolor="#F5E9E9" uuid="f25a9b37-587b-4e31-b7ca-26a0f1415c8c"/>
+					<box topPadding="2" leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{INCIDENTSTATUS}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="342" y="0" width="196" height="40" backcolor="#F5E9E9" uuid="b870b172-bcec-4035-a5a1-08e233d6969b"/>
+					<box topPadding="2" leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{U_INCIDENTDESCRIPTION}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+					<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="538" y="0" width="73" height="40" backcolor="#F5E9E9" uuid="aa94ccdb-ec32-4f2d-abab-d5b3a01487a6"/>
+					<box topPadding="2" leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{SEVERITY}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="699" y="0" width="103" height="40" backcolor="#F5E9E9" uuid="c9a47f2b-2632-4588-b18d-b48f860aaaeb"/>
+					<box topPadding="2" leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{ASSIGNEDTO_name}]]></textFieldExpression>
+				</textField>
+			</band>
+			<band height="40">
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="611" y="0" width="191" height="40" backcolor="#F5E9E9" uuid="e688858d-1c27-4139-9d0c-492c93e06ac6"/>
+					<box topPadding="2" leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{u_workorderid}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="0" y="0" width="78" height="40" backcolor="#F5E9E9" uuid="660adfac-dddd-41b8-85df-0e24016021fd"/>
+					<box topPadding="2" leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="1.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Recipe"]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="538" y="0" width="73" height="40" backcolor="#F5E9E9" uuid="ff3df3ab-5865-448c-908e-a04788741166"/>
+					<box topPadding="2" leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Production Order Number"]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="78" y="0" width="264" height="40" backcolor="#F5E9E9" uuid="91dcde45-2816-4f26-9e70-67e75a18b8fc"/>
+					<box topPadding="2" leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{ERPCODEDESC}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="342" y="0" width="73" height="40" backcolor="#F5E9E9" uuid="66188282-eb16-4efd-8196-e7a23482c2e6"/>
+					<box topPadding="2" leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA["CAPA Description"]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="415" y="0" width="123" height="40" backcolor="#F5E9E9" uuid="37a79131-b9bc-4cd6-8c75-ffcb6ca7f899"/>
+					<box topPadding="2" leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{actionplandesc}]]></textFieldExpression>
+				</textField>
+			</band>
+			<band height="36">
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="0" y="0" width="78" height="36" backcolor="#F5E9E9" uuid="5fae4758-bf33-4d34-90b6-e533bab38b3a"/>
+					<box topPadding="2" leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="1.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA["ERP Recipe Code"]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="78" y="0" width="264" height="36" backcolor="#F5E9E9" uuid="be999cdd-3c65-4d31-aab2-11ed5270d468"/>
+					<box topPadding="2" leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{U_ERPCODEID}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="342" y="0" width="73" height="36" backcolor="#F5E9E9" uuid="c7580a4d-9571-4b39-bc9c-08a69df56518"/>
+					<box topPadding="2" leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA["SSCCs"]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="415" y="0" width="387" height="36" isPrintWhenDetailOverflows="true" backcolor="#F5E9E9" uuid="c2754753-a3a3-4b24-9bab-dcf432eb4011"/>
+					<box topPadding="2" leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{SSCCNUMBER}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band splitType="Stretch"/>
+	</detail>
+</jasperReport>

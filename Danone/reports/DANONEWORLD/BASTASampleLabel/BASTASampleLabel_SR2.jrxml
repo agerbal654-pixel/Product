@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-09-08T15:38:19 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="BASTASampleLabel" pageWidth="158" pageHeight="107" columnWidth="158" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" whenResourceMissingType="Error" uuid="c0ea430c-1514-4e9b-8888-46de19d89e9c">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="DanoneWorld Dev MSS"/>
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="ireport.zoom" value="3.4522712143931042"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="study" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="study_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'" + $P{study}.replaceAll("%3B", "','").replaceAll(";","','") + "'"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT distinct
+    st.studyid as SL_CODE,
+	st.studydesc AS PRODUCT_NAME,
+    st.CONDITIONLABEL,
+    st.TRACKITEMID,
+    ST.U_PROJECTCODE AS PROJECT_CODE,
+    St.containertypeid AS CONTAINER,
+	st.U_PRODUCTIONNBER as PROD_NR,
+    st.S_MANUFACTUREDT as PROD_DATE,
+    st.U_BESTBEFOREDT as BBD,
+    ad.FIRSTNAME,
+    ad.MIDDLENAME,
+    ad.LASTNAME
+FROM v_stabilitystudy ST
+LEFT JOIN address ad
+    ON ad.addressid = st.U_PRODUCTDEVELOPER
+    and ad.addresstype = 'Pilot'
+WHERE st.studyid in ($P!{study_sql})
+ORDER BY st.CONDITIONLABEL, st.trackitemid]]>
+	</queryString>
+	<field name="SL_CODE" class="java.lang.String"/>
+	<field name="PRODUCT_NAME" class="java.lang.String"/>
+	<field name="CONDITIONLABEL" class="java.lang.String"/>
+	<field name="TRACKITEMID" class="java.lang.String"/>
+	<field name="PROJECT_CODE" class="java.lang.String"/>
+	<field name="CONTAINER" class="java.lang.String"/>
+	<field name="PROD_NR" class="java.lang.String"/>
+	<field name="PROD_DATE" class="java.sql.Timestamp"/>
+	<field name="BBD" class="java.sql.Timestamp"/>
+	<field name="FIRSTNAME" class="java.lang.String"/>
+	<field name="MIDDLENAME" class="java.lang.String"/>
+	<field name="LASTNAME" class="java.lang.String"/>
+	<detail>
+		<band height="105" splitType="Stretch">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="17" width="158" height="12" backcolor="#FFFFFF" uuid="e7d154cc-4692-4f54-85a4-4002487e7ca6"/>
+				<box leftPadding="3"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA["SL code/Batch code: " + ($F{SL_CODE} == null ? "" : $F{SL_CODE})]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="29" width="158" height="12" backcolor="#FFFFFF" uuid="e764c5bd-f6b0-4999-88b3-8c87c6ca903e"/>
+				<box leftPadding="3"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Product Name: " + ($F{PRODUCT_NAME} == null ? "" : $F{PRODUCT_NAME})]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="41" width="158" height="12" backcolor="#FFFFFF" uuid="75e5d2cd-d57b-4f56-9f1e-005b3306e03a"/>
+				<box leftPadding="3"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Project Code: " + ($F{PROJECT_CODE} == null ? "" : $F{PROJECT_CODE})]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="53" width="158" height="12" backcolor="#FFFFFF" uuid="8f1bbb83-9cd2-48ae-8b09-a94f90d2f46e"/>
+				<box leftPadding="3"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Prod Nr.: " + ($F{PROD_NR} == null ? "" : $F{PROD_NR})]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="65" width="158" height="12" backcolor="#FFFFFF" uuid="cc38f66f-c5f8-4b13-9587-3f3cfa7b23f4"/>
+				<box leftPadding="3"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Prod Date: " + ($F{PROD_DATE} == null ? "" : new SimpleDateFormat("dd/MM/yyyy").format($F{PROD_DATE}))
+ + " BBD: " + ($F{BBD} == null ? "" : new SimpleDateFormat("dd/MM/yyyy").format($F{BBD}))]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="77" width="158" height="12" backcolor="#FFFFFF" uuid="7d18555b-2122-4530-8b90-63493515a53e"/>
+				<box leftPadding="3"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Product Developer: "
++ ($F{FIRSTNAME} == null ? "" : $F{FIRSTNAME}) + " "
++ ($F{LASTNAME} == null ? "" : $F{LASTNAME})]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

@@ -1,0 +1,138 @@
+// template routine Java
+package routines;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map.Entry;
+import sapphire.SapphireException;
+import sapphire.accessor.ActionProcessor;
+import sapphire.accessor.ConnectionProcessor;
+import sapphire.accessor.QueryProcessor;
+import sapphire.action.*;
+import sapphire.util.ActionBlock;
+
+public class sapphireApi {
+
+	/**
+	 * createConnection: not return value, only create the connection to
+	 * Sapphire.
+	 * 
+	 * 
+	 * {talendTypes} String
+	 * 
+	 * {Category} SapphireAPI
+	 * 
+	 * {param} string("sRakFileName") input: The rak file for the connection.
+	 * {param} string("sUserId") input: The user for the connection.
+	 * {param} string("sUserPass") input: The password for the connection.
+	 * 
+	 * {example} createConnection(sRakFileName,sUserId,sUserPas.
+	 */
+	public static Object[] createConnection(String sRakFileName,
+			String sUserId, String sUserPass) {
+		//System.out.println(sRakFileName);
+		ConnectionProcessor cp = null;
+		String connectionid = null;
+		QueryProcessor qp = null;
+		ActionProcessor ap = null;
+
+		try {
+			System.out.println("***** CUST_INFO : Ouverture de la connexion");
+			File rakFile = new File(sRakFileName);
+			cp = new ConnectionProcessor(rakFile);
+			connectionid = cp.getConnectionid(sUserId, sUserPass);
+
+			if (connectionid == null || connectionid.length() == 0) {
+				System.out
+						.println("***** CUST_INFO : Erreur lors de l'ouverture de la connexion");
+				System.exit(1);
+			}
+			//System.out.println("***** Id de la connexion: " + connectionid);
+			System.out.println("***** Creation des processors ");
+			// Declaration des processeurs
+			ap = new ActionProcessor(new File(sRakFileName), connectionid);
+			qp = new QueryProcessor(new File(sRakFileName), connectionid);
+			System.out.println("***** Creation des processors ok");
+
+		} catch (SapphireException e) {
+			e.printStackTrace();
+			//System.out.println("***** SapphireException: " + e.getMessage());
+			System.exit(1);
+
+		} catch (Exception e) {
+			//System.out.println("***** Exception: " + e.getMessage());
+			e.printStackTrace();
+			System.exit(1);
+		}
+		Object[] obj = new Object[3];
+		obj[0]=cp;
+		obj[1]=ap;
+		obj[2]=qp;
+		
+		return obj;
+	}
+
+	public static void closeConnection(ConnectionProcessor cp) {
+		if (cp != null) {
+			String connectionid = cp.getConnectionid();
+			cp.clearConnection(connectionid);
+			System.out.println("***** Fermeture de la connection");
+		}
+	}
+
+	public static void addSDI(ConnectionProcessor cp,ActionProcessor ap, String sRakFileName,
+			String sdcid, HashMap<String, String> properties) {
+		System.out.println("Sdcid:"+sdcid);
+		try {
+			ActionBlock ab = new ActionBlock();
+			ab.setAction("create" + sdcid, "AddSDI", "1");
+			ab.setActionProperty("create" + sdcid, "sdcid", sdcid);
+			for (Entry<String, String> currentEntry : properties.entrySet()) {
+				String key = currentEntry.getKey();
+				String value = currentEntry.getValue();
+				ab.setActionProperty("create" + sdcid, key, value);
+			}
+			ap.processActionBlock(ab);
+			System.out.println("inserted key: "+ab.getActionProperty("create"+sdcid,"newkeyid1"));
+		} catch (Exception e) {
+			System.out.println(e.getMessage());
+			
+			e.printStackTrace(System.err);
+			e.printStackTrace(System.out);
+		}
+	}
+	public static void getData(String requete,QueryProcessor qp){
+		
+		sapphire.util.DataSet ds = qp.getSqlDataSet(requete);
+        String[] columns = ds.getColumns();
+        for (int i = 0; i < ds.getRowCount(); i++) {
+        	for(int j=0;j<columns.length;j++){
+        		
+        	}
+        }
+		
+	}
+	
+	public static void editSDI(ConnectionProcessor cp,ActionProcessor ap, String sRakFileName,
+			String sdcid, HashMap<String, String> properties,String keyid1) {
+		System.out.println("Sdcid:"+sdcid);
+		try {
+			ActionBlock ab = new ActionBlock();
+			ab.setAction("edit" + sdcid, "EditSDI", "1");
+			ab.setActionProperty("edit" + sdcid, "sdcid", sdcid);
+			ab.setActionProperty("edit" + sdcid, "keyid1", keyid1);
+			for (Entry<String, String> currentEntry : properties.entrySet()) {
+				String key = currentEntry.getKey();
+				String value = currentEntry.getValue();
+				ab.setActionProperty("create" + sdcid, key, value);
+			}
+			ap.processActionBlock(ab);
+
+		} catch (Exception e) {
+			System.out.println(e.getMessage());
+			e.printStackTrace();
+		}
+	}	
+
+}

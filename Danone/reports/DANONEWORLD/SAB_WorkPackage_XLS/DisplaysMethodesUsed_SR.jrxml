@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-09-23T18:44:45 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="DisplaysMethodesUsed_SR" pageWidth="600" pageHeight="842" whenNoDataType="NoPages" columnWidth="600" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="2a117431-e480-4ab2-ad1e-f76a99fabd1e">
+	<property name="ireport.scriptlethandling" value="0"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<parameter name="param1" class="java.lang.String">
+		<parameterDescription><![CDATA[Request]]></parameterDescription>
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT DISTINCT ana.paramlistdesc as "PARAMLISTDESC"
+  
+FROM paramlist ana
+
+--jointure sdidata   
+JOIN sdidata sdid
+    ON ana.paramlistid = sdid.PARAMLISTID
+    AND ana.PARAMLISTVERSIONID = sdid.PARAMLISTVERSIONID
+    AND ana.VARIANTID = sdid.VARIANTID
+
+--jointure s_sample
+JOIN s_sample ech
+    ON ech.s_sampleid = sdid.keyid1
+    
+--jointure s_request   
+JOIN s_request req
+    ON req.s_requestid = ech.requestid
+
+WHERE req.s_requestid  = $P{param1}]]>
+	</queryString>
+	<field name="PARAMLISTDESC" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band height="24" splitType="Stretch">
+			<staticText>
+				<reportElement key="staticText-1" x="3" y="3" width="525" height="17" uuid="f4f342e4-f7dc-41a5-8a59-cbc1fedeecee"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement>
+					<font fontName="Times New Roman" size="12" isBold="true" pdfFontName="arialbd.ttf" isPdfEmbedded="false"/>
+				</textElement>
+				<text><![CDATA[Methods used for the samples analysed :]]></text>
+			</staticText>
+			<line>
+				<reportElement key="line-3" x="0" y="1" width="1" height="23" uuid="1785da26-1dc0-41d7-9e34-e62e3b7bbc42"/>
+			</line>
+			<line>
+				<reportElement key="line-5" x="535" y="1" width="1" height="22" uuid="32a7ee6d-4a49-4fca-895a-60e4be178899"/>
+			</line>
+			<line>
+				<reportElement key="line-7" x="0" y="1" width="535" height="1" uuid="7ebda0ba-41c2-4e0b-8295-71fb14c51c4c"/>
+			</line>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="23" splitType="Stretch">
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField-1" x="3" y="4" width="288" height="14" uuid="f7070e82-a530-4774-bb3a-ab4ca2f18839"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement>
+					<font fontName="Times New Roman" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PARAMLISTDESC}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement key="line-4" x="0" y="0" width="1" height="22" uuid="d6666f9e-2690-4668-9378-2df62f6508af"/>
+			</line>
+			<line>
+				<reportElement key="line-6" x="535" y="-1" width="1" height="23" uuid="ece7fa09-1816-4071-92af-ce21380d5e25"/>
+			</line>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="2" splitType="Stretch">
+			<line>
+				<reportElement key="line-2" x="0" y="-1" width="535" height="1" uuid="ce47c58a-71ce-4076-a36d-df429f556f2f"/>
+			</line>
+		</band>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

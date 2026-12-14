@@ -1,0 +1,490 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-11-01T17:48:54 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ELN_COA_AMF" pageWidth="595" pageHeight="842" whenNoDataType="AllSectionsNoDetail" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="e9e35d8c-f2ad-41e8-92ab-d8c6f4418d7a">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<parameter name="SAPPHIRE_CurrentUser" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="param1" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pallet_list" class="java.lang.String">
+		<defaultValueExpression><![CDATA[$P{param1}]]></defaultValueExpression>
+	</parameter>
+	<parameter name="param1_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'" + $P{param1}.replaceAll("%3B", "','").replaceAll(";","','") + "'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["./"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select distinct
+GETDATE() DATE_JOUR,
+s_batch.s_batchid as "S_BATCHID"
+,s_batch.productid AS "PRODUCTID"
+,S_BATCH.U_COARK
+,address.address1 AS "ADDRESS1"
+,address.address2 AS "ADDRESS2"
+,address.address3 AS "ADDRESS3"
+,address.postalcode AS "POSTALCODE"
+,address.city AS "CITY"
+,address.country AS "COUNTRY"
+,address.email AS "EMAIL"
+,address.phone AS "PHONE"
+,address.email
+-- CBU for conditional footer
+,department.U_PARENT_DEPARTMENT
+,issuedby.sysuserdesc AS "SYSUSERDESC"
+,issuedby.U_POSITION AS "ISSUEDBY_POSITION"
+,s_batch.u_suppliercoanumber AS "U_SUPPLIERCOANNUMBER"
+,Authorizedby.sysuserdesc AS "AUTHORIZEDBY"
+,Authorizedby.sysuserid AS "SIGNATURE"
+,Authorizedby.U_POSITION AS "AUTHORIZEDBY_POSITION"
+,getdate() AS "SYSDATE"
+,isPallet.isPallet AS "ISPALLET"
+
+from s_batch
+join department
+	on s_batch.securitydepartment = department.departmentid
+
+left join sysuser Authorizedby on Authorizedby.sysuserid = department.u_contact
+
+left join sdiaddress on sdiaddress.sdcid = 'Department'
+and sdiaddress.keyid1  = department.departmentid
+and sdiaddress.addresstype = 'Contact'
+
+left join address on address.addressid = sdiaddress.addressid
+and address.addresstype = sdiaddress.addresstype
+
+left join sysuser issuedby
+	on issuedby.sysuserid = $P{SAPPHIRE_CurrentUser}
+
+left join u_pallet
+	on u_pallet.batchid = s_batch.s_batchid
+
+left join (
+select case when count(*) > 0 then 'Y' else 'N' end isPallet
+from u_pallet where U_PALLET.U_PALLETID in ($P!{param1_sql})
+) isPallet on 1=1
+
+
+where (s_batch.s_batchid in ($P!{param1_sql})
+		or U_PALLET.U_PALLETID in ($P!{param1_sql}))
+and sdiaddress.functiondt = (select min (sdia.functiondt) from sdiaddress sdia
+							where sdia.sdcid = sdiaddress.sdcid
+							and sdia.keyid1 = sdiaddress.keyid1 and sdia.addresstype = 'Contact')]]>
+	</queryString>
+	<field name="DATE_JOUR" class="java.sql.Timestamp"/>
+	<field name="S_BATCHID" class="java.lang.String"/>
+	<field name="PRODUCTID" class="java.lang.String"/>
+	<field name="U_COARK" class="java.lang.String"/>
+	<field name="ADDRESS1" class="java.lang.String"/>
+	<field name="ADDRESS2" class="java.lang.String"/>
+	<field name="ADDRESS3" class="java.lang.String"/>
+	<field name="POSTALCODE" class="java.lang.String"/>
+	<field name="CITY" class="java.lang.String"/>
+	<field name="COUNTRY" class="java.lang.String"/>
+	<field name="EMAIL" class="java.lang.String"/>
+	<field name="PHONE" class="java.lang.String"/>
+	<field name="email" class="java.lang.String"/>
+	<field name="U_PARENT_DEPARTMENT" class="java.lang.String"/>
+	<field name="SYSUSERDESC" class="java.lang.String"/>
+	<field name="ISSUEDBY_POSITION" class="java.lang.String"/>
+	<field name="U_SUPPLIERCOANNUMBER" class="java.lang.String"/>
+	<field name="AUTHORIZEDBY" class="java.lang.String"/>
+	<field name="SIGNATURE" class="java.lang.String"/>
+	<field name="AUTHORIZEDBY_POSITION" class="java.lang.String"/>
+	<field name="SYSDATE" class="java.sql.Timestamp"/>
+	<field name="ISPALLET" class="java.lang.String"/>
+	<group name="batch" isStartNewPage="true">
+		<groupExpression><![CDATA[$F{S_BATCHID}]]></groupExpression>
+		<groupHeader>
+			<band height="220">
+				<staticText>
+					<reportElement x="192" y="24" width="240" height="25" uuid="34896fcf-80cb-4fa3-b77f-2af52f720842"/>
+					<box>
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="1.5"/>
+						<bottomPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" size="14" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[AMF Certificate of Analysis]]></text>
+				</staticText>
+				<textField>
+					<reportElement stretchType="RelativeToBandHeight" x="192" y="59" width="240" height="89" uuid="ac4c700f-c999-4405-b7c0-f70bb34f4642"/>
+					<box>
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="1.5"/>
+						<bottomPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+						<font fontName="Arial" size="10" isBold="false" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($F{ADDRESS1} == null ? "" : $F{ADDRESS1} + "\n")
+ + ($F{ADDRESS2} == null ? "" : $F{ADDRESS2} + "\n")
+ + ($F{ADDRESS3} == null ? "" : $F{ADDRESS3} + "\n")
+ + ($F{POSTALCODE} == null ? "" : $F{POSTALCODE} + "\n")
+ + ($F{CITY} == null ? "" : $F{CITY} + " ")
+ + ($F{COUNTRY} == null ? "" : $F{COUNTRY})]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement positionType="Float" x="192" y="148" width="240" height="20" uuid="7c880ed1-5d65-4617-8ab4-71af03a0473b"/>
+					<box leftPadding="2">
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="1.5"/>
+						<bottomPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement verticalAlignment="Middle" markup="none">
+						<font fontName="Arial" size="10" isBold="false" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Phone N°: "  + ($F{PHONE}==null?"":$F{PHONE})]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement positionType="Float" x="192" y="168" width="240" height="20" uuid="d7564a3c-78db-409a-bce4-816f1034a0b3"/>
+					<box leftPadding="2">
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="1.5"/>
+						<bottomPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement verticalAlignment="Middle" markup="none">
+						<font fontName="Arial" size="10" isBold="false" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Email: " + ($F{EMAIL}==null? "" : $F{EMAIL})]]></textFieldExpression>
+				</textField>
+				<image onErrorType="Blank">
+					<reportElement key="image" x="439" y="23" width="136" height="121" uuid="78f129b7-0b61-4f81-b67a-41ea0c9ba850"/>
+					<imageExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/../images/"+$F{U_PARENT_DEPARTMENT}+".png"]]></imageExpression>
+				</image>
+				<image onErrorType="Blank">
+					<reportElement key="image" x="1" y="3" width="137" height="102" uuid="aeb5846c-3cd8-4540-a82b-7dea4e29c017"/>
+					<imageExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/../images/ELN_NO_SIGNATURE.png"]]></imageExpression>
+				</image>
+				<textField>
+					<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="73" y="128" width="109" height="20" uuid="407ecf7d-c284-43a3-ae7a-c2f93e778e0a"/>
+					<box leftPadding="2">
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement verticalAlignment="Middle" markup="none">
+						<font fontName="Arial" size="10" isBold="false" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($F{ISSUEDBY_POSITION} == null ? "" : $F{ISSUEDBY_POSITION})]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement positionType="FixRelativeToBottom" stretchType="RelativeToBandHeight" x="0" y="188" width="73" height="20" uuid="657664f9-3c67-410e-bb64-8a9a5d5ef16c"/>
+					<box leftPadding="2">
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="1.5"/>
+						<bottomPen lineWidth="1.5"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement verticalAlignment="Middle" markup="none">
+						<font fontName="Arial" size="10" isBold="false" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["COA Ref N° : "]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="0" y="128" width="73" height="20" uuid="29db8bc1-b0f0-4127-963d-138c6a4a3d48"/>
+					<box leftPadding="2">
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="1.5"/>
+						<bottomPen lineWidth="1.5"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement verticalAlignment="Middle" markup="none">
+						<font fontName="Arial" size="10" isBold="false" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Position : "]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="0" y="148" width="73" height="20" uuid="f72cc0b5-991e-40bb-b1ef-384f6babb95e"/>
+					<box leftPadding="2">
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="1.5"/>
+						<bottomPen lineWidth="1.5"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement verticalAlignment="Middle" markup="none">
+						<font fontName="Arial" size="10" isBold="false" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Issued Date : "]]></textFieldExpression>
+				</textField>
+				<textField pattern="dd/MM/yyyy HH:mm" isBlankWhenNull="false">
+					<reportElement key="textField-17" positionType="FixRelativeToBottom" stretchType="RelativeToBandHeight" x="73" y="188" width="109" height="20" uuid="eca8de18-8e11-42cc-9a21-40660877b2cf"/>
+					<box>
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Arial" size="11" isBold="false" pdfFontName="arial.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2(new Date(), (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></textFieldExpression>
+				</textField>
+				<textField pattern="dd/MM/yyyy">
+					<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="73" y="148" width="109" height="20" uuid="ab2051fe-c73c-400f-884b-20c9e70cfba1"/>
+					<box leftPadding="2">
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement verticalAlignment="Middle" markup="none">
+						<font fontName="Arial" size="10" isBold="false" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2(new Date(), (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true">
+					<reportElement stretchType="RelativeToBandHeight" x="73" y="108" width="109" height="20" uuid="4903ae5d-3344-4c27-860b-0f3c66b00509"/>
+					<box leftPadding="2">
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement verticalAlignment="Middle" markup="none">
+						<font fontName="Arial" size="10" isBold="false" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($F{SYSUSERDESC} == null ? "" : $F{SYSUSERDESC})]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true">
+					<reportElement stretchType="RelativeToBandHeight" x="0" y="108" width="73" height="20" uuid="bfbddcee-4f38-4e45-8a25-105f20b2e196"/>
+					<box leftPadding="2">
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="1.5"/>
+						<bottomPen lineWidth="1.5"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement verticalAlignment="Middle" markup="none">
+						<font fontName="Arial" size="10" isBold="false" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Issued By : "]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="300">
+				<textField>
+					<reportElement x="0" y="10" width="555" height="104" uuid="b290b4d8-7b41-4ecf-9334-2d8496636a89"/>
+					<box topPadding="2" leftPadding="2">
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="1.5"/>
+						<bottomPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement verticalAlignment="Top" markup="none">
+						<font fontName="Arial" size="10" isBold="false" pdfFontName="arial.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Comments: " + ($F{U_COARK} == null ? "" : $F{U_COARK})]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true">
+					<reportElement x="0" y="203" width="52" height="20" uuid="326651e9-f1f6-4984-8483-61929d4189de"/>
+					<box leftPadding="2"/>
+					<textElement textAlignment="Justified" verticalAlignment="Middle" markup="none">
+						<font fontName="Arial" size="10" isBold="false" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Date : "]]></textFieldExpression>
+				</textField>
+				<image hAlign="Center" isUsingCache="true" onErrorType="Blank">
+					<reportElement key="image-1" x="421" y="200" width="134" height="90" uuid="e3f92ecb-0df7-4dff-93fa-9c7fa41a5c5c"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid"/>
+					</box>
+					<imageExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/../images/signatures/"+$F{SIGNATURE}+".jpg"]]></imageExpression>
+				</image>
+				<textField isStretchWithOverflow="true">
+					<reportElement x="173" y="203" width="244" height="20" uuid="c678ae6a-b620-4813-8ff3-2e6a6afdd3e8"/>
+					<box leftPadding="2"/>
+					<textElement textAlignment="Justified" verticalAlignment="Middle" markup="none">
+						<font fontName="Arial" size="10" isBold="false" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Validated by the Quality Manager"]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement x="173" y="224" width="244" height="20" uuid="c4922b96-ae15-406a-9e94-4a717fa5686a"/>
+					<box leftPadding="2"/>
+					<textElement textAlignment="Justified" verticalAlignment="Middle" markup="none">
+						<font fontName="Arial" size="10" isBold="false" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{AUTHORIZEDBY}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true">
+					<reportElement x="0" y="114" width="555" height="77" uuid="d2cfc963-7177-4bac-ac57-7d210b9f83d5">
+						<printWhenExpression><![CDATA[$F{U_PARENT_DEPARTMENT}.contains("B-NZ")]]></printWhenExpression>
+					</reportElement>
+					<box leftPadding="2">
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="0.0"/>
+						<bottomPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement verticalAlignment="Middle" markup="none">
+						<font fontName="Arial" size="10" isBold="false" pdfFontName="arial.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Danone Nutricia New Zealand Ltd hereby certifies that the product supplied against this certificate was manufactured in New Zealand against the signed Danone Nutricia specification, and samples have been examined and subjected to laboratory analysis. This product has been manufactured and tested in premises registered under statutory requirements by the Ministry for Primary Industries. All premises are subject to regular audits to ensure compliance with the conditions of registration."]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true">
+					<reportElement x="0" y="114" width="555" height="77" uuid="3aca03d5-e57f-43ff-a17d-36da57417b78">
+						<printWhenExpression><![CDATA[$F{U_PARENT_DEPARTMENT}.contains("B-FR")]]></printWhenExpression>
+					</reportElement>
+					<box leftPadding="2">
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="0.0"/>
+						<bottomPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+						<font fontName="Arial" size="10" isBold="false" pdfFontName="arial.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Product in compliance with analytical specifications." +"\n\n" + "Produit conforme à nos spécifications analytiques."]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true">
+					<reportElement x="0" y="114" width="555" height="77" uuid="7103b32b-971a-42ca-8f4d-79af89d7c1c2">
+						<printWhenExpression><![CDATA[$F{U_PARENT_DEPARTMENT}.contains("B-ID")]]></printWhenExpression>
+					</reportElement>
+					<box leftPadding="2">
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="0.0"/>
+						<bottomPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement textAlignment="Justified" verticalAlignment="Middle" markup="none">
+						<font fontName="Arial" size="10" isBold="false" pdfFontName="arial.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Food Safety Monitoring Program" +"\n\n" + "Base Powder Contaminant & Residue Monitoring is carried out in accordance with DELN QFS Base Powder Monitoring Plan RC-PLA-003."]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true">
+					<reportElement x="0" y="114" width="555" height="77" uuid="4bcb7bd6-a2ab-4518-8edc-aef4e9d15832">
+						<printWhenExpression><![CDATA[$F{U_PARENT_DEPARTMENT}.contains("B-IR")]]></printWhenExpression>
+					</reportElement>
+					<box leftPadding="2">
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="0.0"/>
+						<bottomPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement textAlignment="Justified" verticalAlignment="Middle" markup="none">
+						<font fontName="Arial" size="10" isBold="false" pdfFontName="arial.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Food Safety Monitoring Program" +"\n\n" + "Base Powder Contaminant & Residue Monitoring is carried out in accordance with DELN QFS Base Powder Monitoring Plan RC-PLA-003."]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true">
+					<reportElement x="0" y="114" width="555" height="77" uuid="7dce7aa9-6814-4ced-9c8f-5054493e28a3">
+						<printWhenExpression><![CDATA[$F{U_PARENT_DEPARTMENT}.contains("B-NL")]]></printWhenExpression>
+					</reportElement>
+					<box leftPadding="2">
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="0.0"/>
+						<bottomPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement textAlignment="Justified" verticalAlignment="Middle" markup="none">
+						<font fontName="Arial" size="10" isBold="false" pdfFontName="arial.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Food Safety Monitoring Program" +"\n\n" + "Base Powder Contaminant & Residue Monitoring is carried out in accordance with DELN QFS Base Powder Monitoring Plan RC-PLA-003."]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy">
+					<reportElement x="52" y="203" width="109" height="20" uuid="6adec06b-f038-4ad9-8102-8c7005f805d0"/>
+					<box leftPadding="2"/>
+					<textElement textAlignment="Justified" verticalAlignment="Middle" markup="none">
+						<font fontName="Arial" size="10" isBold="false" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2(new Date(), (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band splitType="Stretch">
+			<subreport>
+				<reportElement isPrintRepeatedValues="false" x="0" y="0" width="182" height="0" uuid="dc9c4a8a-9f89-4b8d-8bd5-61866c3aff6d"/>
+				<subreportParameter name="batchid">
+					<subreportParameterExpression><![CDATA[$F{S_BATCHID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="SAPPHIRE_ReportPath">
+					<subreportParameterExpression><![CDATA[$P{SAPPHIRE_ReportPath}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pallet_list">
+					<subreportParameterExpression><![CDATA[$P{pallet_list}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="ispallet">
+					<subreportParameterExpression><![CDATA[$F{ISPALLET}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath}+ "/ELN_COA_AMF_SR_Pallet.jasper"]]></subreportExpression>
+			</subreport>
+			<subreport>
+				<reportElement x="192" y="0" width="363" height="0" uuid="65ac4b7b-6ab6-492d-acb8-753d2253462a"/>
+				<subreportParameter name="batchid">
+					<subreportParameterExpression><![CDATA[$F{S_BATCHID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="SAPPHIRE_ReportPath">
+					<subreportParameterExpression><![CDATA[$P{SAPPHIRE_ReportPath}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pallet_list">
+					<subreportParameterExpression><![CDATA[$P{pallet_list}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="ispallet">
+					<subreportParameterExpression><![CDATA[$F{ISPALLET}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath}+ "/ELN_COA_AMF_SR2.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="10"/>
+	</detail>
+	<pageFooter>
+		<band height="30" splitType="Stretch">
+			<textField>
+				<reportElement x="435" y="10" width="80" height="20" uuid="e3a9348e-b900-4075-b657-94863dd17c51"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Page "+$V{PAGE_NUMBER}+" of"]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report">
+				<reportElement x="515" y="10" width="40" height="20" uuid="07df48dd-6bb2-4d20-ac39-c03990045ab2"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[" " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+</jasperReport>

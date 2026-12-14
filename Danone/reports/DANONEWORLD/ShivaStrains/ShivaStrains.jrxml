@@ -1,0 +1,686 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-11-24T13:02:33 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ShivaStrains" language="groovy" pageWidth="4200" pageHeight="555" orientation="Landscape" columnWidth="4200" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" isIgnorePagination="true" uuid="2c8e3833-0287-4017-a010-d714e9ad7bd2">
+	<property name="ireport.zoom" value="1.098075000000002"/>
+	<property name="ireport.x" value="3912"/>
+	<property name="ireport.y" value="0"/>
+	<property name="net.sf.jasperreports.export.xls.white.page.background" value="false"/>
+	<property name="net.sf.jasperreports.print.keep.full.text" value="true"/>
+	<property name="net.sf.jasperreports.export.xls.wrap.text" value="true"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<parameter name="keyid1" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="keyid1_list" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{keyid1}.replaceAll( "%3B", "','" ).replaceAll( ";", "','" )]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select
+	distinct u_strainid,
+	strainstatus,
+	strain_category,
+	straintype,
+	u_strain.genus,
+	u_genus.genusdesc,
+	u_strain.species,
+	u_species.speciesdesc,
+	u_strain.subspecies,
+	u_subspecies.subspeciesdesc,
+	FORMAT(antdate, 'dd/MM/yy HH:mm:ss') antdate,
+	FORMAT(coldate, 'dd/MM/yy HH:mm:ss') coldate,
+	feature,
+  FORMAT(lastculturedate, 'dd/MM/yy HH:mm:ss') lastculturedate,
+	parentstrain,
+	' ' cncm,
+	intellectproperty,
+	research_center,
+	iprisklevelid,
+	u_iprisklevel.ipriskleveldesc,
+	class_risk,
+	origintype,
+	publicationcode,
+	benchmark,
+	benchmark_ref,
+	benchmark_company,
+	manufacturer,
+  strainproductdesc,
+	gpindustriel,
+
+	origincountry,
+	region,
+	town,
+	village,
+	collector,
+	collectioname,
+	refcollection,
+	refcolannexe,
+	isolmedium,
+	mediumtype,
+	culturemedium,
+	u_culturemedium.culturemediumdesc,
+	temperature,
+	atmosphere,
+	incubtime,
+	nitro_storage,
+	u_strain.notes,
+	risklevelreason
+from
+	u_strain left join u_genus on
+	u_strain.genus = u_genus.u_genusid  left  join u_species on
+	 u_species.u_speciesid = u_strain.species left  join u_subspecies on
+	  u_strain.subspecies = u_subspecies.u_subspeciesid  left join u_iprisklevel on
+	u_iprisklevel.u_iprisklevelid = u_strain.iprisklevelid  left join u_culturemedium on
+	 u_culturemedium.u_culturemediumid = u_strain.culturemedium
+
+where u_strain.u_strainid  in ( '$P!{keyid1_list}' )]]>
+	</queryString>
+	<field name="U_STRAINID" class="java.lang.String"/>
+	<field name="STRAINSTATUS" class="java.lang.String"/>
+	<field name="STRAIN_CATEGORY" class="java.lang.String"/>
+	<field name="STRAINTYPE" class="java.lang.String"/>
+	<field name="GENUS" class="java.lang.String"/>
+	<field name="GENUSDESC" class="java.lang.String"/>
+	<field name="SPECIES" class="java.lang.String"/>
+	<field name="SPECIESDESC" class="java.lang.String"/>
+	<field name="SUBSPECIES" class="java.lang.String"/>
+	<field name="SUBSPECIESDESC" class="java.lang.String"/>
+	<field name="ANTDATE" class="java.lang.String"/>
+	<field name="COLDATE" class="java.lang.String"/>
+	<field name="FEATURE" class="java.lang.String"/>
+	<field name="LASTCULTUREDATE" class="java.lang.String"/>
+	<field name="PARENTSTRAIN" class="java.lang.String"/>
+	<field name="CNCM" class="java.lang.String"/>
+	<field name="INTELLECTPROPERTY" class="java.lang.String"/>
+	<field name="RESEARCH_CENTER" class="java.lang.String"/>
+	<field name="IPRISKLEVELID" class="java.lang.String"/>
+	<field name="IPRISKLEVELDESC" class="java.lang.String"/>
+	<field name="CLASS_RISK" class="java.lang.String"/>
+	<field name="ORIGINTYPE" class="java.lang.String"/>
+	<field name="PUBLICATIONCODE" class="java.lang.String"/>
+	<field name="BENCHMARK" class="java.lang.String"/>
+	<field name="BENCHMARK_REF" class="java.lang.String"/>
+	<field name="BENCHMARK_COMPANY" class="java.lang.String"/>
+	<field name="MANUFACTURER" class="java.lang.String"/>
+	<field name="STRAINPRODUCTDESC" class="java.lang.String"/>
+	<field name="GPINDUSTRIEL" class="java.lang.String"/>
+	<field name="ORIGINCOUNTRY" class="java.lang.String"/>
+	<field name="REGION" class="java.lang.String"/>
+	<field name="TOWN" class="java.lang.String"/>
+	<field name="VILLAGE" class="java.lang.String"/>
+	<field name="COLLECTOR" class="java.lang.String"/>
+	<field name="COLLECTIONAME" class="java.lang.String"/>
+	<field name="REFCOLLECTION" class="java.lang.String"/>
+	<field name="REFCOLANNEXE" class="java.lang.String"/>
+	<field name="ISOLMEDIUM" class="java.lang.String"/>
+	<field name="MEDIUMTYPE" class="java.lang.String"/>
+	<field name="CULTUREMEDIUM" class="java.lang.String"/>
+	<field name="CULTUREMEDIUMDESC" class="java.lang.String"/>
+	<field name="TEMPERATURE" class="java.math.BigDecimal"/>
+	<field name="ATMOSPHERE" class="java.lang.String"/>
+	<field name="INCUBTIME" class="java.math.BigDecimal"/>
+	<field name="NITRO_STORAGE" class="java.lang.String"/>
+	<field name="NOTES" class="java.lang.String"/>
+	<field name="RISKLEVELREASON" class="java.lang.String"/>
+	<columnHeader>
+		<band height="43" splitType="Stretch">
+			<staticText>
+				<reportElement x="0" y="0" width="80" height="43" uuid="2f26768f-4c6c-4947-9817-ebdbbc2bb96e"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Strain ID ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="80" y="0" width="80" height="43" uuid="0cbb3322-1222-4101-83e0-ee645bce9b8c"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Status]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="160" y="0" width="80" height="43" uuid="1e07cf0c-3367-4aee-87ea-ff47e85f184f"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Category]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="240" y="0" width="80" height="43" uuid="1db1d7a7-e3e3-4e41-b299-ab73feb56b28"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Strain type]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="320" y="0" width="80" height="43" uuid="46ff938d-0003-4bbb-96bb-7e3cafb888aa"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Genus ID]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="400" y="0" width="50" height="43" uuid="2222a713-0b72-4d79-88c3-26725c567889"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Genus name]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="450" y="0" width="56" height="43" uuid="0f412cbd-99d4-4299-a36f-e7fd35a4eb42"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Species ID]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="506" y="0" width="80" height="43" uuid="8a550bbe-4028-43f1-b02c-f7fc69893b38"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Species name ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="586" y="0" width="82" height="43" uuid="015ffe95-ec41-499f-b6f5-cf9fbc863211"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Subspecies ID]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="668" y="0" width="121" height="43" uuid="48c80e5a-4a8d-4115-9ba0-2e1b1cf1085c"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Subspecies name ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="789" y="0" width="80" height="43" uuid="6d8d101d-840f-4b0b-b463-5c1faf5ee8d2"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Anteriority date]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="869" y="0" width="80" height="43" uuid="e9389d18-bd4e-4034-a052-c3c645981240"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Collection entry date ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1431" y="0" width="121" height="43" uuid="e1a3f56d-7915-401e-8981-1da66fe6b4ce"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[IP Risk level ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1029" y="0" width="80" height="43" uuid="39a73a94-7285-40d8-939d-4ea0dd873059"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Last culture date]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1269" y="0" width="80" height="43" uuid="747f8650-5fad-4794-818b-c5b3b286a7d5"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Research center]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="949" y="0" width="80" height="43" uuid="9517246e-ed3d-4a0e-a98a-eb15a4b33a69"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Feature]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1189" y="0" width="80" height="43" uuid="8e4622d1-76f7-48f3-aa85-65900a4a59b7"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Intellectual property ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1349" y="0" width="82" height="43" uuid="e37745ef-313d-4ca3-a7e6-31d50c85b1ab"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[IP Risk level ID ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1109" y="0" width="80" height="43" uuid="e859caa7-891a-46e7-ae9b-3630a9985104"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Parental strain ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1552" y="0" width="329" height="43" uuid="fd5653ff-ea5a-46c0-9999-2e4137bb87bb"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[IP Risk level reason ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="2188" y="0" width="63" height="43" uuid="a9f661be-388e-4755-b9a6-983792525618"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Benchmark ref ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="2910" y="0" width="80" height="43" uuid="45dcc3ba-1fcf-468c-ab9e-b8fa4aa8a672"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Collector]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="2251" y="0" width="56" height="43" uuid="2824f831-6144-4b26-9da8-cd02796caffb"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Benchmark company]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="3176" y="0" width="80" height="43" uuid="16441fac-0e0f-40c4-9d09-cf75f4910e75"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Isolation medium ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1881" y="0" width="80" height="43" uuid="97014a7c-e832-47a3-8279-aee4f1823b71"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Class risk]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="3418" y="0" width="121" height="43" uuid="5243f1e4-986c-4ae8-8305-c516a18a8aba"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Culture medium name ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="2041" y="0" width="80" height="43" uuid="e699ba1f-5e94-48c1-8e2c-e9f35dff1762"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Publication Code ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="2549" y="0" width="121" height="43" uuid="57f2b46a-8504-44c7-88f8-edcc2e78da5a"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Origin country]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="2387" y="0" width="80" height="43" uuid="b1eed89f-20d3-4601-ab5e-25655f2bcc79"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Industrial group ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="2750" y="0" width="80" height="43" uuid="05ad5585-cd86-4057-a263-788b773cbf66"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Town]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="3120" y="0" width="56" height="43" uuid="b427c68f-766e-49bb-8324-d4f663847dd1"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Other ext. ref. collection ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1961" y="0" width="80" height="43" uuid="e7e32037-1bf2-4cfc-b36c-a53946d1bf21"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Origin type]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="3070" y="0" width="50" height="43" uuid="639760b8-b08e-4169-a073-e9fd9d09c132"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Ext. ref. collection]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="2307" y="0" width="80" height="43" uuid="ecf7f11f-e23f-4df0-ba65-0fd30fcafb9d"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Manufacturer ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="3336" y="0" width="82" height="43" uuid="7f08bdef-5866-4711-8f29-9119e804f263"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Culture medium ID ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="2830" y="0" width="80" height="43" uuid="25ceaa0f-80e0-4537-92a9-84128d24643b"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Village]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="3256" y="0" width="80" height="43" uuid="a5b75d3f-2bab-46d5-99f6-3efa908ccb46"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Medium type]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="2990" y="0" width="80" height="43" uuid="129fe8d4-e011-4b67-acde-d3cdc1a6796b"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Collection name ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="2467" y="0" width="82" height="43" uuid="ca8c349b-ed2e-44e2-96e2-286484df77ac"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Product name ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="2670" y="0" width="80" height="43" uuid="f877c7ac-d972-47b9-8a81-cae20652d69d"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Region]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="2121" y="0" width="67" height="43" uuid="71d8ec05-5dce-42f1-aaa1-fe9fdafcac91"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Benchmark]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="3675" y="0" width="80" height="43" uuid="7e581ef8-435d-4faa-aa48-2586177ab9cc"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Incubation time]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="3606" y="0" width="69" height="43" uuid="ab94f25f-5df7-4fc4-88fc-aecfa6452420"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Atmosphere]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="3539" y="0" width="67" height="43" uuid="4add1012-11ee-42dc-9406-d753dfa59b89"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Temperature (°C) ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="3837" y="0" width="362" height="43" uuid="cbcaeb8c-9f7b-4e54-b95e-3f3f42ba8947"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Notes]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="3755" y="0" width="82" height="43" uuid="935a95c4-cf1a-4af9-a885-06c2f39e4810"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[N2 storage]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="25" splitType="Stretch">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="0" y="0" width="80" height="25" uuid="9d290a18-5b12-4ca0-8f2c-5509572fcfdc"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{U_STRAINID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="80" y="0" width="80" height="25" uuid="f86fdd1c-e6ae-4852-bb18-b2bc88787e05"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{STRAINSTATUS}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="160" y="0" width="80" height="25" uuid="bb496983-b758-4bb9-84fe-78f8692ccc65"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{STRAIN_CATEGORY}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="240" y="0" width="80" height="25" uuid="a1c69c8f-f138-487a-8b1e-dd18529541c0"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{STRAINTYPE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="320" y="0" width="80" height="25" uuid="ecafc1cf-e9b8-4725-9fe2-23c5b6adb0ee"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{GENUS}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="400" y="0" width="50" height="25" uuid="12dc7e01-e4ab-425b-a970-ae23fd01c3a9"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{GENUSDESC}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="450" y="0" width="56" height="25" uuid="07727f35-5756-4396-b0b2-6e7d81165e5a"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{SPECIES}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="506" y="0" width="80" height="25" uuid="39d45ed2-f8f0-4ef3-9358-cce83d2217f6"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{SPECIESDESC}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="586" y="0" width="82" height="25" uuid="b3aa7133-3994-46c1-ba99-51727ee9bf3c"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{SUBSPECIES}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="668" y="0" width="121" height="25" uuid="efb8ecd5-ffaa-42c3-9e2a-5908e7990ab7"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{SUBSPECIESDESC}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="1349" y="0" width="82" height="25" uuid="8b7e6634-2b48-4244-bead-4679388729bd"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{IPRISKLEVELID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="949" y="0" width="80" height="25" uuid="00d04b2d-73e5-418e-994e-0555fa60b532"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{FEATURE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="869" y="0" width="80" height="25" uuid="0d2117f1-05c6-4fb5-b076-fe71cdcb08c8"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{COLDATE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="1431" y="0" width="121" height="25" uuid="a850a52a-00ee-4677-bfbc-11ac32816f7c"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{IPRISKLEVELDESC}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="1189" y="0" width="80" height="25" uuid="d9256c80-5b7d-4fe8-8230-6d8b03bc39ee"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{INTELLECTPROPERTY}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="1029" y="0" width="80" height="25" uuid="c1333174-2a35-4203-bd77-c16c32c459e8"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{LASTCULTUREDATE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="1269" y="0" width="80" height="25" uuid="33668758-5dc1-4111-9a7e-4cd8e3a88e01"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{RESEARCH_CENTER}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="1109" y="0" width="80" height="25" uuid="f586bcdc-7e67-4db6-8ec5-065d5686a715"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{PARENTSTRAIN}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="1881" y="0" width="80" height="25" uuid="8b9121f0-61e4-496b-aa04-9ee1e1a111c0"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{CLASS_RISK}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="2188" y="0" width="63" height="25" uuid="25c02543-7f1a-4f55-9209-799648e4e81d"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{BENCHMARK_REF}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="2251" y="0" width="56" height="25" uuid="f9af55f5-e428-4e6a-a681-c9c2405208be"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{BENCHMARK_COMPANY}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="2387" y="0" width="80" height="25" uuid="45121b75-5c16-4b83-b2ec-f3bbb3b10806"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{GPINDUSTRIEL}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="1961" y="0" width="80" height="25" uuid="05641036-7013-458b-a42d-117ee770d21f"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{ORIGINTYPE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="2467" y="0" width="82" height="25" uuid="66bf311d-d678-49e7-ba77-95d53ff56ea9"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{STRAINPRODUCTDESC}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="2307" y="0" width="80" height="25" uuid="9043e065-a009-43dd-8d69-5de7e589000c"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{MANUFACTURER}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="2121" y="0" width="67" height="25" uuid="1ff5450c-c2ac-44b5-b387-2682078ce793"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{BENCHMARK}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="2549" y="0" width="121" height="25" uuid="f6f280c3-b24d-4b39-88e8-94b1e355ff5d"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{ORIGINCOUNTRY}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="2750" y="0" width="80" height="25" uuid="7a53775f-9b52-4ffe-ba9f-e318dc6d4106"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{TOWN}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="2670" y="0" width="80" height="25" uuid="0b613562-269b-4f5d-be80-63ddf292d36a"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{REGION}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="1552" y="0" width="329" height="25" uuid="9121a71b-a435-4025-9c4d-3531eaebebaa"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{RISKLEVELREASON}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="2041" y="0" width="80" height="25" uuid="143dbc38-a3e8-4f84-a721-fe19900a57f7"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{PUBLICATIONCODE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="3606" y="0" width="69" height="25" uuid="d76ff45a-ddd3-4215-90eb-4a02fc638d3c"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{ATMOSPHERE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="3539" y="0" width="67" height="25" uuid="5bbb584c-be17-4cb3-b8af-3a3d177e543e"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{TEMPERATURE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="3336" y="0" width="82" height="25" uuid="554305f2-c5e4-4bbe-a1a9-6ebe402dd033"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{CULTUREMEDIUM}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="3418" y="0" width="121" height="25" uuid="fd2ba289-e48a-40c0-8bc5-bd17c085c78d"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{CULTUREMEDIUMDESC}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="2830" y="0" width="80" height="25" uuid="16039e02-5126-4ce8-824a-07d2c092c765"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{VILLAGE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="2990" y="0" width="80" height="25" uuid="db85925a-b331-4887-9ce1-810d4ec58993"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{COLLECTIONAME}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="3256" y="0" width="80" height="25" uuid="58af873c-f617-493f-b2de-0b05b9f66e3d"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{MEDIUMTYPE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="3675" y="0" width="80" height="25" uuid="2383e116-724b-4244-afb0-5f46b11fe9b2"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{INCUBTIME}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="3070" y="0" width="50" height="25" uuid="bbde9bda-6cc2-44fd-bfe0-5b4d241b2f5d"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{REFCOLANNEXE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="3755" y="0" width="82" height="25" uuid="3b22ef97-2b72-4d8f-b101-9f2aaf0c3dd8"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{NITRO_STORAGE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="3176" y="0" width="80" height="25" uuid="ebabaef8-f976-4410-a078-d1008e644608"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{ISOLMEDIUM}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="2910" y="0" width="80" height="25" uuid="7a2cb736-cd2e-43e6-a2be-ddd97261f535"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{COLLECTOR}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="3120" y="0" width="56" height="25" uuid="0dd72e8b-a6c7-4f47-b668-b294dfc0b452"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{REFCOLANNEXE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="3837" y="0" width="362" height="25" uuid="c01b732a-12f6-45b1-b6da-73f66149c099"/>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{NOTES}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="789" y="0" width="80" height="25" uuid="14897c35-60e7-4330-bc23-0f5d124fdd28"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{ANTDATE}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-08-20T15:07:45 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="PilotRequestLabelReport" pageWidth="595" pageHeight="421" orientation="Landscape" columnWidth="595" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="a3def920-5b12-4106-ba94-456fafbbf828">
+	<property name="ireport.zoom" value="1.2100000000000002"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="u_expetrialid" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:/Users/splims.Romus/Desktop/projects/danone/DANONEWORLD/MARGUERITE_PilotRequest"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select
+address.firstname
+,address.lastname
+,address.address1
+,address.address2
+,address.address3
+,address.postalcode
+,address.city
+,address.state
+,address.country
+,refvalue.refvaluedesc
+from u_expetrial
+Left Join address On address.addressid = case when CHARINDEX('|',u_expetrial.CONTACTID) = 0 then u_expetrial.CONTACTID else SUBSTRING(u_expetrial.CONTACTID,1,CHARINDEX('|',u_expetrial.CONTACTID)-1)end
+                  And address.addresstype = case when CHARINDEX('|',u_expetrial.CONTACTID) = 0 then 'Pilot' else SUBSTRING(u_expetrial.CONTACTID,1,CHARINDEX('|',u_expetrial.CONTACTID)+1) end
+
+Left Join refvalue On refvalue.refvalueid = address.country  and refvalue.reftypeid = 'Country'
+
+where u_expetrial.u_expetrialid = $P{u_expetrialid}]]>
+	</queryString>
+	<field name="FIRSTNAME" class="java.lang.String"/>
+	<field name="LASTNAME" class="java.lang.String"/>
+	<field name="ADDRESS1" class="java.lang.String"/>
+	<field name="ADDRESS2" class="java.lang.String"/>
+	<field name="ADDRESS3" class="java.lang.String"/>
+	<field name="POSTALCODE" class="java.lang.String"/>
+	<field name="CITY" class="java.lang.String"/>
+	<field name="STATE" class="java.lang.String"/>
+	<field name="COUNTRY" class="java.lang.String"/>
+	<field name="REFVALUEDESC" class="java.lang.String"/>
+	<detail>
+		<band height="421">
+			<staticText>
+				<reportElement x="0" y="98" width="100" height="40" uuid="6c12a814-baa2-4d36-9032-227376e78e53"/>
+				<box leftPadding="6" rightPadding="2"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="16" isBold="true" pdfFontName="calibrib.ttf"/>
+				</textElement>
+				<text><![CDATA[Recipient :]]></text>
+			</staticText>
+			<staticText>
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="0" y="353" width="100" height="40" uuid="96247467-789a-4d4d-9b7f-32975e0d4f81"/>
+				<box leftPadding="6" rightPadding="2"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="16" isBold="false" pdfFontName="calibri.ttf"/>
+				</textElement>
+				<text><![CDATA[Country :]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="100" y="98" width="495" height="40" uuid="f2bbab47-8b11-42d8-b14d-ac50ee6452bb"/>
+				<box leftPadding="6" rightPadding="2"/>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Calibri" size="16" isBold="true" pdfFontName="calibrib.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{FIRSTNAME} == null ? ($F{LASTNAME} == null ? "" : $F{LASTNAME}) :
+($F{LASTNAME} == null ? $F{FIRSTNAME} : $F{FIRSTNAME}+" "+$F{LASTNAME})]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement positionType="Float" x="100" y="138" width="495" height="40" uuid="8706c578-3375-4a5d-b44d-c098435d5ab0"/>
+				<box leftPadding="6" rightPadding="2"/>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Calibri" size="16" isBold="true" pdfFontName="calibrib.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ADDRESS1}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="100" y="353" width="495" height="40" uuid="c567714f-2be8-432c-bef6-fa692685a425"/>
+				<box leftPadding="6" rightPadding="2"/>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Calibri" size="16" isBold="false" pdfFontName="calibri.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{REFVALUEDESC} == null ? $F{COUNTRY} : $F{REFVALUEDESC}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement positionType="Float" x="100" y="178" width="495" height="40" uuid="b69c3adb-4fab-4db4-be54-8f16f14e66a3"/>
+				<box leftPadding="6" rightPadding="2"/>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Calibri" size="16" isBold="true" pdfFontName="calibrib.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ADDRESS2}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement positionType="Float" x="100" y="218" width="495" height="40" uuid="784f25c8-6fe6-4272-aa9d-bdce555dc3d9"/>
+				<box leftPadding="6" rightPadding="2"/>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Calibri" size="16" isBold="true" pdfFontName="calibrib.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ADDRESS3}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement positionType="Float" x="100" y="258" width="495" height="40" uuid="7915975b-2d9c-4a24-95f9-b15881eac7fa"/>
+				<box leftPadding="6" rightPadding="2"/>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Calibri" size="16" isBold="true" pdfFontName="calibrib.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{POSTALCODE} == null ? ($F{CITY} == null ? "" : $F{CITY}) :
+($F{CITY} == null ? $F{POSTALCODE} : $F{POSTALCODE}+" "+$F{CITY})]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement positionType="Float" x="100" y="298" width="495" height="40" uuid="b9d13b9f-0760-412a-a28d-60cb4e18da63"/>
+				<box leftPadding="6" rightPadding="2"/>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Calibri" size="16" isBold="true" pdfFontName="calibrib.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{STATE}]]></textFieldExpression>
+			</textField>
+			<image onErrorType="Blank">
+				<reportElement x="455" y="1" width="140" height="96" uuid="8fcdc8a7-9240-4e31-b851-1d953dc05834"/>
+				<imageExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/../images/logodrpc.png"]]></imageExpression>
+			</image>
+		</band>
+	</detail>
+</jasperReport>

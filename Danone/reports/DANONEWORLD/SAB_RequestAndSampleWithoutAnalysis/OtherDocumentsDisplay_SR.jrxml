@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"  ?>
+<!-- Created with iReport - A designer for JasperReports -->
+<!DOCTYPE jasperReport PUBLIC "//JasperReports//DTD Report Design//EN" "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
+<jasperReport
+		 name="OtherDocumentsDisplay_SR"
+		 columnCount="1"
+		 printOrder="Vertical"
+		 orientation="Portrait"
+		 pageWidth="535"
+		 pageHeight="842"
+		 columnWidth="535"
+		 columnSpacing="0"
+		 leftMargin="0"
+		 rightMargin="0"
+		 topMargin="0"
+		 bottomMargin="0"
+		 whenNoDataType="NoPages"
+		 scriptletClass="sapphire.report.JasperReportScriptlet"
+		 isTitleNewPage="true"
+		 isSummaryNewPage="false">
+	<property name="ireport.scriptlethandling" value="2" />
+	<property name="ireport.encoding" value="UTF-8" />
+	<import value="java.util.*" />
+	<import value="net.sf.jasperreports.engine.*" />
+	<import value="net.sf.jasperreports.engine.data.*" />
+
+	<parameter name="request" isForPrompting="true" class="java.lang.String">
+		<parameterDescription><![CDATA[request]]></parameterDescription>
+		<defaultValueExpression ><![CDATA["RQ-1009-000001"]]></defaultValueExpression>
+	</parameter>
+	<queryString><![CDATA[select sdiatt.ATTACHMENTDESC,
+sdiatt.filename, 
+smp.s_sampleid
+from sdiattachment sdiatt
+JOIN s_sample smp 
+  ON sdiatt.keyid1 = smp.s_sampleid 
+  AND sdiatt.sdcid = 'Sample' 
+AND smp.requestid = $P{request}
+ORDER BY keyid1]]></queryString>
+
+	<field name="ATTACHMENTDESC" class="java.lang.String"/>
+	<field name="FILENAME" class="java.lang.String"/>
+	<field name="S_SAMPLEID" class="java.lang.String"/>
+
+		<background>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</background>
+		<title>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</title>
+		<pageHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageHeader>
+		<columnHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnHeader>
+		<detail>
+			<band height="307"  isSplitAllowed="true" >
+				<image  scaleImage="RetainShape" hAlign="Center" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="0"
+						y="17"
+						width="535"
+						height="282"
+						key="image-1">
+							<printWhenExpression><![CDATA[new Boolean( $F{FILENAME}.endsWith("jpg") || $F{FILENAME}.endsWith("JPG") || 
+             $F{FILENAME}.endsWith("jpeg") || $F{FILENAME}.endsWith("JPEG") || 
+             $F{FILENAME}.endsWith("bmp") || $F{FILENAME}.endsWith("BMP") || 
+             $F{FILENAME}.endsWith("gif") || $F{FILENAME}.endsWith("GIF") ||
+             $F{FILENAME}.endsWith("png") || $F{FILENAME}.endsWith("PNG") )]]></printWhenExpression>
+						</reportElement>
+					<box>					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+</box>
+					<graphicElement stretchType="NoStretch"/>
+					<imageExpression class="java.lang.String"><![CDATA[$F{FILENAME}]]></imageExpression>
+				</image>
+				<break>
+					<reportElement
+						x="0"
+						y="8"
+						width="535"
+						height="0"
+						key="element-1"/>
+				</break>
+			</band>
+		</detail>
+		<columnFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnFooter>
+		<pageFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageFooter>
+		<summary>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</summary>
+</jasperReport>

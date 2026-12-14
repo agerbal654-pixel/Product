@@ -1,0 +1,980 @@
+<?xml version="1.0" ?>
+
+<!--
+Purpose: This script is used to export Configuration for Target application.
+Last Rev Date: The 4th of April 2023
+-->
+
+<project name="Configuration Transfer" default="1. CONFIGURATION_EXPORT" basedir=".">
+	<description>Configuration Transfer for ${project.category}</description>
+
+	<property file="buildSource.properties"/>
+
+	<target name="1. CVS FILES CHECKOUT" description="">
+
+		<!-- ##########  CVS CHECKOUT START  ##########-->
+		<ant antfile="./buildCVS.xml" inheritRefs="true"/>
+		<!-- ##########  CVS CHECKOUT COMPLETE  ##########-->
+
+		<!-- ########## JAVA SOURCE COMPILATION START  ##########-->
+		<ant antfile="./buildCompile.xml" inheritRefs="true"/>
+		<!-- ########## JAVA SOURCE COMPILATION COMPLETE  ##########-->
+
+    </target>
+
+	<!--  ##### FILE HANDLING COMPLETE######### -->
+
+	<target name="2. CONFIGURATION EXPORTS">	
+
+		<!-- ########## CONFIGURATION TRANSFER START ##########  -->
+
+		<echo message="...........CONFIGURATION TRANSFER START .................."/>
+		<echo message="Deleting existing configuration folders/files from ${project.target}/configuration"/>
+		<mkdir dir="${project.target}/configuration"/>
+		<delete>
+			<fileset dir="${project.target}/configuration/">
+				<include name="CONFIGEXPORT_WEBPAGE_${project.category}.zip"/>
+				<include name="CONFIGEXPORT_SDC_${project.category}.zip"/>
+				<include name="CONFIGEXPORT_SDCCONTENT_${project.category}.zip"/>
+			</fileset>
+		</delete>
+		<!--<delete file="${project.target}/configuration/*.zip" failonerror="false"/>-->
+		<mkdir dir="${project.target}/configuration"/>
+
+
+		<!--   EXPORT WEB PAGES  -->
+		<exportXML dir="${config.export.dir}" zipfile="${config.export.dir}/CONFIGEXPORT_WEBPAGE_${project.category}.zip">
+			<connection dbms="${sapphire.db.dbms}" jndiname="${sapphire.db.jndiname}"/>
+
+			<sdi sdcid="WebPage" categoryid="${project.category}"
+				 exportdetails="true" exportfkdetails="false" exportsdidetails="true" exportroles="true"
+				 exportcategories="true"
+				 primaryforceupdate="true" primaryforcenullupdate="true" detailforceupdate="true"
+				 detailforcenullupdate="false"
+				 syncdatamodel="false" excludeauditcolumns="true" flushdetails="Y" flushcategories="true"
+				 flushroles="true"/>
+		</exportXML>
+
+		<!--  EXPORT LIST OF SDCs -->
+		<exportXML dir="${config.export.dir}" zipfile="${config.export.dir}/CONFIGEXPORT_SDC_${project.category}.zip">
+			<connection dbms="${sapphire.db.dbms}" jndiname="${sapphire.db.jndiname}"/>
+
+			<!-- Export RefTypes  -->
+			<!-- Moved the 1st of April 2022 to solve issue with RefTypes used in Detail tables (not automatically exported) -->
+			<sdi sdcid="RefType" categoryid="${project.category}"
+				 exportdetails="true" exportfkdetails="false" exportsdidetails="false" exportroles="true"
+				 exportcategories="true"
+				 primaryforceupdate="true" primaryforcenullupdate="true" detailforceupdate="true"
+				 detailforcenullupdate="true"
+				 syncdatamodel="false" excludeauditcolumns="true" flushdetails="false" flushcategories="true"
+				 flushroles="true"/>
+
+			<sdc categoryid="${project.category}" file="sdclist.xml">
+				<column columnid="*" forceupdate="true"/>
+			</sdc>
+
+			<!-- Export table category for SDC  -->
+			<table file="sdccategory.xml" tableid="category"
+				   from="category"
+				   where="sdcid='SDC' and categoryid='${project.category}'">
+				<column columnid="*" forceupdate="true"/>
+			</table>
+
+			<!-- Export table categoryitem for SDC  -->
+			<table file="sdccategoryitem.xml" tableid="categoryitem"
+				   from="categoryitem"
+				   where="sdcid='SDC' and categoryid='${project.category}'">
+				<column columnid="*" forceupdate="true"/>
+			</table>
+
+			<!-- Export table sdcjobtypesecurity for SDC  -->
+			<table file="sdcjobtypesecurity.xml" tableid="sdcjobtypesecurity"
+				   from="sdcjobtypesecurity"
+				   where="exists(select 1 from categoryitem c where c.categoryid='${project.category}' and  c.sdcid='LV_JobType' and c.keyid1=sdcjobtypesecurity.jobtypeid )">
+				<column columnid="*" forceupdate="true"/>
+			</table>
+
+			<!-- Export syscolumn table -->
+			<!-- This is required to capture searchableflag column for adhoc query- SDC import does not update if syscolumn.searchableflag is not null -->
+			<table file="syscolumn.xml" tableid="syscolumn"
+				   from="syscolumn"
+				   where="tableid in (select tableid from sdc where sdcid in (select keyid1 from categoryitem where sdcid='SDC' and categoryid='${project.category}'))">
+				<column columnid="*" forceupdate="true"/>
+			</table>
+
+			<!-- Export syscolumnproperty table -->
+			<table file="syscolumnproperty.xml" tableid="syscolumnproperty"
+				   from="syscolumnproperty"
+				   where="tableid in (select tableid from sdc where sdcid in (select keyid1 from categoryitem where sdcid='SDC' and categoryid='${project.category}'))">
+				<column columnid="*" forceupdate="true"/>
+			</table>
+
+		</exportXML>
+
+
+		<!--   EXPORT SDC CONTENTS  -->
+		<exportXML dir="${config.export.dir}" zipfile="${config.export.dir}/CONFIGEXPORT_SDCCONTENT_${project.category}.zip">
+			<connection dbms="${sapphire.db.dbms}" jndiname="${sapphire.db.jndiname}"/>
+
+			<!-- Export all categories - exclude categoryitem table as these items will be transfered with SDIs (extra categories included to allow import) -->
+			<sdi sdcid="Category"
+				 queryfrom="category"
+				 querywhere="sdcid!='SDC' and categoryid='${project.category}'"
+				 queryorderby=""
+				 exportdetails="false" exportfkdetails="false" exportsdidetails="false" exportroles="false"
+				 exportcategories="false"
+				 primaryforceupdate="true" primaryforcenullupdate="true" detailforceupdate="true"
+				 detailforcenullupdate="true"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+				 
+			<!-- Export Expression  -->
+            <sdi sdcid="ExpressionSDC" categoryid="${project.category}"
+                 exportdetails="true" exportfkdetails="false" exportsdidetails="false" exportroles="true"
+                 exportcategories="true"
+                 primaryforceupdate="true" primaryforcenullupdate="true" detailforceupdate="true"
+                 detailforcenullupdate="true"
+                 syncdatamodel="false" excludeauditcolumns="true" flushdetails="Y" flushcategories="true"/>	 
+
+				 
+			<!-- There is a bug in 8.4.x for QueueSelectorStep - resulting export gets corrupted if exported using sdi tag  -->	 
+			<sdi sdcid="PropertyTree"
+				 querywhere="(propertytreeid not in ('QueueSelectorStep') and exists (select null from categoryitem where sdcid='PropertyTree' and keyid1=propertytree.propertytreeid and categoryid='${project.category}'))"			
+				 exportdetails="true" exportfkdetails="false" exportsdidetails="true" exportroles="true"
+				 exportcategories="true"
+				 primaryforceupdate="true" primaryforcenullupdate="false" detailforceupdate="true"
+				 detailforcenullupdate="false"
+				 syncdatamodel="false" excludeauditcolumns="true">
+				<column columnid="*" forceupdate="true"/>
+				<column columnid="valuetree" forceupdate="true" file="valuetree\[propertytreeid]_valuetree.xml"/>
+				<column columnid="definitiontree" forceupdate="true"/>
+			</sdi>
+			
+			
+			<propertytree propertytreeid="QueueSelectorStep" exists="merge" notexists="add">                                          
+				<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+			
+			<propertytree propertytreeid="maint" exists="merge" notexists="add">                                          
+				<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+			
+			<propertytree propertytreeid="list" exists="merge" notexists="add">                                          
+				<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+			
+			<propertytree propertytreeid="advancedtoolbar" exists="merge" notexists="add">                                          
+				<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+			
+			<propertytree propertytreeid="GUIPolicy" exists="merge" notexists="add">                                          
+				<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+			
+			<propertytree propertytreeid="DateFormatPolicy" exists="merge" notexists="add">                                          
+				<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+			
+			<propertytree propertytreeid="DataEntryPolicy" exists="merge" notexists="add">                                          
+				<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+			
+			<propertytree propertytreeid="Prompt" exists="merge" notexists="add">                                          
+				<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+			
+			<propertytree propertytreeid="SecurityPolicy" exists="merge" notexists="add">                                          
+				<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+		
+			<propertytree propertytreeid="gwtdataentrygrid" exists="merge" notexists="add">                                          
+				<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+			
+			<propertytree propertytreeid="planitemmanager" exists="merge" notexists="add">                                          
+				<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+			
+			<propertytree propertytreeid="attachment" exists="merge" notexists="add">                                          
+				<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add"/>
+			</propertytree>
+
+			<propertytree propertytreeid="sdclinkmaint" exists="merge" notexists="add">                                          
+				<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+			
+			<propertytree propertytreeid="detailmaint" exists="merge" notexists="add">                                          
+				<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+			
+			<propertytree propertytreeid="sqlview" exists="merge" notexists="add">                                          
+				<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+			
+			<propertytree propertytreeid="DataEntry" exists="merge" notexists="add">                                          
+				<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+			
+			<propertytree propertytreeid="DataEntryByQuery" exists="merge" notexists="add">                                          
+				<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+			
+			<propertytree propertytreeid="sdidetailmaint" exists="merge" notexists="add">                                          
+				<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+
+			<propertytree propertytreeid="NavigatorPolicy" exists="merge" notexists="add">                                          
+				<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+                                               
+			<!-- Added the 2nd of NOV 2020  -->
+			
+			<propertytree propertytreeid="auditdetails" exists="merge" notexists="add">
+				<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+			
+			<propertytree propertytreeid="AdvancedCreateSDI" exists="merge" notexists="add">                                          
+				<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+
+			<propertytree propertytreeid="AdvancedPullSample" exists="merge" notexists="add">                                          
+				<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+			
+			<!-- Added the 17th of NOV 2020 -->
+			
+			<propertytree propertytreeid="templateselector" exists="merge" notexists="add">                                          
+				<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+
+			<!-- Added the 18th of NOV 2020 -->
+			
+			<propertytree propertytreeid="linkedsdimaint" exists="merge" notexists="add">                                          
+				<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+			
+			<!-- Added the 23rd of NOV 2020 -->
+			
+			<propertytree propertytreeid="advancedsearch" exists="merge" notexists="add">                                          
+				<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+
+			<!-- Added the 24th of NOV 2020 -->
+
+			<propertytree propertytreeid="qcbatchitemmaint" exists="merge" notexists="add">                                          
+				<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+
+			<propertytree propertytreeid="TrackItemManagement" exists="merge" notexists="add">                                          
+				<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+
+			<!-- Added the 4th of DEC 2020 -->
+			
+			<propertytree propertytreeid="MaintenanceList" exists="merge" notexists="add">                                          
+               <node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+
+			<!-- Added the 6th of JAN 2021 -->
+			
+			<propertytree propertytreeid="manytomany" exists="merge" notexists="add">                                          
+				<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+
+			<!-- Added the 5th of MARCH 2021 -->
+			
+			<propertytree propertytreeid="sdinotes" exists="merge" notexists="add">                                          
+               <node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>  
+
+			<propertytree propertytreeid="dataprovider" exists="merge" notexists="add">                                          
+               <node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+
+			<!-- Added the 18th of March 2021 (FR) -->
+			<propertytree propertytreeid="CopyDownPolicy" exists="merge" notexists="add">                                          
+                <node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+
+			<!-- Added the 31st of May 2021 (FR) -->
+			<propertytree propertytreeid="ChildSamplePolicy" exists="merge" notexists="add">                                         
+				<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+
+			<!-- Added the 3rd of August 2021 (TM) -->
+			<propertytree propertytreeid="Generic" exists="merge" notexists="add">                                          
+               <node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+
+			<!-- Added the 3rd of August 2021 (TM) -->
+			<propertytree propertytreeid="GenericBlank" exists="merge" notexists="add">                                          
+               <node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+			
+			<!-- Added the 3rd of August 2021 (TM) -->
+			<propertytree propertytreeid="GenericPopup" exists="merge" notexists="add">                                          
+               <node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+
+			<!-- Added the 22nd of November 2021 (RA) -->
+			<propertytree propertytreeid="SamplingPlanPolicy" exists="merge" notexists="add">                                          
+               <node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+
+			<!-- Added the 25nd of March 2022 (FR) -->
+            <propertytree propertytreeid="MaintenanceForm" exists="merge" notexists="add">                                          
+            	<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+            </propertytree>
+
+			<!-- Added the 11st of May 2022 (DD) -->
+			<propertytree propertytreeid="BatchSamplePolicy" exists="merge" notexists="add">                                          
+               <node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+            </propertytree>
+
+            <!-- Modified the 13rd of May 2022 (AM) -->
+            <propertytree propertytreeid="dataentrylist" exists="merge" notexists="add">                                          
+                <node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+            </propertytree>
+
+            <!-- Modified the 20th of July 2022 (PSD) -->
+			<propertytree propertytreeid="promptrenderer" exists="merge" notexists="add">
+                <node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+            </propertytree>
+
+            <!-- Modified the 16th of August 2022 (GS) -->
+			<propertytree propertytreeid="dynamicmultimaint" exists="merge" notexists="add">
+                <node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+            </propertytree>
+
+			<!-- Modified the 30th of August 2022 (FR) -->
+			<propertytree propertytreeid="arrayloadtransfer" exists="merge" notexists="add">
+                <node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+
+			<!-- Modified the 6th of Octobre 2022 (DD) -->
+			<propertytree propertytreeid="maintattribute" exists="merge" notexists="add">
+                <node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+			<propertytree propertytreeid="category" exists="merge" notexists="add">
+                <node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+
+   			<!-- Modified the 10th of Octobre 2022 (JS) -->
+			<propertytree propertytreeid="genealogyviewer" exists="merge" notexists="add">
+            	<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+
+			<!-- Added the 30 of November 2022 (FR) -->
+			<propertytree propertytreeid="SearchPolicy" exists="merge" notexists="add">                                          
+            	<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+
+			<!-- Added the 17th of Jan 2023 (FR) -->
+			<propertytree propertytreeid="ELNPolicy" exists="merge" notexists="add">                                          
+                <node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+
+			<!-- Added by SM the 27th of JAN 2023  -->
+			<propertytree propertytreeid="CreateSDI" exists="merge" notexists="add">                                          
+				<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+
+			<!-- Added the 17th of March 2023 (FR) -->
+			<propertytree propertytreeid="ConfigReportPolicy" exists="merge" notexists="add">                                          
+				<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+
+			<!-- Added by JD the 13th of MARCH 2023  -->
+			<!--
+			<propertytree propertytreeid="DetailMaintStellarElement" exists="merge" notexists="add">
+            	<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+			-->
+
+			<!-- Added the 3rd of May 2023 (TD) -->
+			<propertytree propertytreeid="studyplanconditions" exists="merge" notexists="add">                                          
+      			<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+			
+			<!-- Export Actions  -->
+			<sdi sdcid="Action" categoryid="${project.category}"
+				 exportdetails="true" exportfkdetails="false" exportsdidetails="false" exportroles="true"
+				 exportcategories="true"
+				 primaryforceupdate="true" primaryforcenullupdate="true" detailforceupdate="true"
+				 detailforcenullupdate="true"
+				 syncdatamodel="false" excludeauditcolumns="true" flushdetails="Y" flushcategories="true"/>
+
+			<!-- Export Tasks  -->
+			<sdi sdcid="Task" categoryid="${project.category}"
+				 exportdetails="true" exportfkdetails="false" exportsdidetails="true" exportroles="true"
+				 exportcategories="true"
+				 primaryforceupdate="true" primaryforcenullupdate="false" detailforceupdate="true"
+				 detailforcenullupdate="false"
+				 syncdatamodel="false" excludeauditcolumns="true" flushdetails="Y" flushcategories="true"/>
+				 
+			<!-- Export Queries  -->
+			<sdi sdcid="Query" categoryid="${project.category}"
+				 exportdetails="true" exportfkdetails="false" exportsdidetails="false" exportroles="true"
+				 exportcategories="true"
+				 primaryforceupdate="true" primaryforcenullupdate="true" detailforceupdate="true"
+				 detailforcenullupdate="true"
+				 syncdatamodel="false" excludeauditcolumns="true" flushdetails="Y" flushcategories="true"/>
+
+			<!-- Export Reports -->
+			<sdi sdcid="Report" categoryid="${project.category}"
+				 exportdetails="true" exportfkdetails="false" exportsdidetails="false" exportroles="false"
+				 exportcategories="true"
+				 primaryforceupdate="true" primaryforcenullupdate="true" detailforceupdate="true"
+				 detailforcenullupdate="true"
+				 syncdatamodel="false" excludeauditcolumns="true" flushdetails="Y" flushcategories="true"/>
+
+			<!-- Modified the 18th of March 2021 (JD) -->
+			<!-- Export EventPlan -->
+			<sdi sdcid="LV_EventPlan" categoryid="${project.category}"
+				 exportdetails="true" exportfkdetails="false" exportsdidetails="true" exportroles="false"
+				 exportcategories="true"
+				 primaryforceupdate="true" primaryforcenullupdate="true" detailforceupdate="true"
+				 detailforcenullupdate="true"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+
+			<!-- Export eForm  -->
+			<sdi sdcid="LV_Form" categoryid="${project.category}"
+				 exportdetails="true" exportfkdetails="false" exportsdidetails="false" exportroles="false"
+				 exportcategories="true"
+				 primaryforceupdate="true" primaryforcenullupdate="false" detailforceupdate="true"
+				 detailforcenullupdate="false"
+				 syncdatamodel="false" excludeauditcolumns="true"
+				 flushcategories="true"/>
+
+			<!-- Export FormLet  -->
+			<sdi sdcid="LV_Formlet" categoryid="${project.category}"
+				 exportdetails="true" exportfkdetails="false" exportsdidetails="true" exportroles="true"
+				 exportcategories="true"
+				 primaryforceupdate="true" primaryforcenullupdate="false" detailforceupdate="true"
+				 detailforcenullupdate="false"
+				 syncdatamodel="false" excludeauditcolumns="true"
+				 flushcategories="true"/>
+
+            <!-- Export Workflows  -->
+			<sdi sdcid="LV_TaskDef" categoryid="${project.category}"
+				 exportdetails="true" exportfkdetails="false" exportsdidetails="true" exportroles="true"
+				 exportcategories="true"
+				 primaryforceupdate="true" primaryforcenullupdate="false" detailforceupdate="true"
+				 detailforcenullupdate="false"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+
+			<sdi sdcid="LV_WorkflowDef" categoryid="${project.category}"
+				 exportdetails="true" exportfkdetails="false" exportsdidetails="true" exportroles="true"
+				 exportcategories="true"
+				 primaryforceupdate="true" primaryforcenullupdate="false" detailforceupdate="true"
+				 detailforcenullupdate="false"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+
+			<!--Export Approval Type-->
+			<sdi sdcid="ApprovalType" categoryid="${project.category}"
+				 exportdetails="true" exportfkdetails="false" exportsdidetails="false" exportroles="false"
+				 exportcategories="true" primaryforceupdate="true" primaryforcenullupdate="false"
+				 detailforceupdate="true" detailforcenullupdate="false"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+
+			<!--Export LimitType -->
+			<sdi sdcid="LimitType" categoryid="${project.category}"
+				 exportdetails="true" exportfkdetails="true" exportsdidetails="true" exportroles="true"
+				 exportcategories="true" primaryforceupdate="true" primaryforcenullupdate="false"
+				 detailforceupdate="true" detailforcenullupdate="false"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+
+			<!--Export LimitRule -->
+			<sdi sdcid="LimitRule" categoryid="${project.category}"
+				 exportdetails="true" exportfkdetails="true" exportsdidetails="true" exportroles="true"
+				 exportcategories="true" primaryforceupdate="true" primaryforcenullupdate="false"
+				 detailforceupdate="true" detailforcenullupdate="false"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+
+			<!--Export DFD-->
+			<sdi sdcid="LV_DataFileDef" categoryid="${project.category}"
+				 exportdetails="true" exportfkdetails="false" exportsdidetails="false" exportroles="false"
+				 exportcategories="true"
+				 primaryforceupdate="true" primaryforcenullupdate="true" detailforceupdate="true"
+				 detailforcenullupdate="true"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+
+			<!--Export LV_MessageType-->
+			<sdi sdcid="LV_MessageType" categoryid="${project.category}"
+				 exportdetails="true" exportfkdetails="false" exportsdidetails="false" exportroles="false"
+				 exportcategories="true"
+				 primaryforceupdate="true" primaryforcenullupdate="true" detailforceupdate="true"
+				 detailforcenullupdate="true"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+
+			<!--Export Label Method-->
+			<sdi sdcid="LV_LabelMethod" categoryid="${project.category}"
+				 exportdetails="true" exportfkdetails="false" exportsdidetails="true" exportroles="true"
+				 exportcategories="true"
+				 primaryforceupdate="true" primaryforcenullupdate="false" detailforceupdate="true"
+				 detailforcenullupdate="false"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+
+
+			<!-- GizmoType - MenuGizmo Node -->
+<!--
+			<propertytree propertytreeid="menugizmo" exists="merge" notexists="add">
+				<node nodeid="LabAdmin Custom" includeancestors="false" includedescendants="true" exists="replace"  notexists="add"/>
+				<node nodeid="SystemAdmin Custom" includeancestors="false" includedescendants="true" exists="replace" notexists="add"/>
+				<node nodeid="MenuDefined Custom" includeancestors="false" includedescendants="true" exists="replace" notexists="add"/>
+				<node nodeid="Detail Enabled Custom" includeancestors="false" includedescendants="true" exists="replace" notexists="add"/>
+				<node nodeid="Sample Custom" includeancestors="false" includedescendants="true" exists="replace"notexists="add"/>
+			</propertytree>
+-->
+			<!-- Group Sidebar Gizmo Node -->
+<!--
+			<propertytree propertytreeid="groupgizmo" exists="merge" notexists="add">
+				<node nodeid="Sidebar Custom" includeancestors="false" includedescendants="false" exists="replace" notexists="add"/>
+			</propertytree>
+-->
+			<!--Export Gizmo-->
+			<sdi sdcid="LV_GizmoDef" categoryid="${project.category}"
+				 exportdetails="true" flushdetails="true"
+				 exportfkdetails="false" exportsecuritydetails="true"
+				 exportsdidetails="true" flushsdidetails="true"
+				 flushsdi="false" flushchildsdi="false"
+				 exportroles="true" flushroles="true"
+				 exportcategories="true" flushcategories="true"
+				 primaryforceupdate="true" primaryforcenullupdate="true" detailforceupdate="true"
+				 detailforcenullupdate="true"
+				 syncdatamodel="false" excludeauditcolumns="true">
+				<column columnid="gizmodefid" forceupdate="true" forcenullupdate="true" excluded="false"/>
+				<column columnid="gizmodefdesc" forceupdate="true" forcenullupdate="true" excluded="false"/>
+				<column columnid="propertytreeid" forceupdate="true" forcenullupdate="true" excluded="false"/>
+				<column columnid="extendnodeid" forceupdate="true" forcenullupdate="true" excluded="false"/>
+				<column columnid="valuetree" forceupdate="true" forcenullupdate="true"
+						file="[tableid]\[rowkey]_[columnid].xml" excluded="false"/>
+				<column columnid="usersequence" forceupdate="true" forcenullupdate="true" excluded="false"/>
+				<column columnid="notes" forceupdate="true" forcenullupdate="true" excluded="false"/>
+				<column columnid="templateflag" forceupdate="true" forcenullupdate="true" excluded="false"/>
+				<column columnid="activeflag" forceupdate="true" forcenullupdate="true" excluded="false"/>
+				<column columnid="productvaluetree" forceupdate="true" forcenullupdate="true"
+						file="[tableid]\[rowkey]_[columnid].xml" excluded="false"/>
+				<column columnid="compcode" forceupdate="true" forcenullupdate="true" excluded="false"/>
+			</sdi>
+
+			<!-- Moved after LV_GizmoDef export the 6th of April 2023 -->
+			<propertytree propertytreeid="menugizmo" exists="merge" notexists="add">                                          
+				<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+			
+			<!-- Moved after LV_GizmoDef export the 6th of April 2023 -->
+			<propertytree propertytreeid="urlgizmo" exists="merge" notexists="add">                                          
+				<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+			
+			<!-- Moved after LV_GizmoDef export the 6th of April 2023 -->
+			<propertytree propertytreeid="groupgizmo" exists="merge" notexists="add">
+				<node categoryid="${project.category}" includeancestors="false" includedescendants="false" exists="replace" notexists="add" />
+			</propertytree>
+
+			<!-- Export profile properties  -->
+			<table file="profileproperty.xml" tableid="profileproperty"
+				   from="profileproperty"
+				   where="profileid = 'System' and (sysuserid='(system)' and propertyid like 'customrulesjavapackage%')">
+				<column columnid="*" forceupdate="true"/>
+			</table>
+
+			<!-- Export sysconfig jsdebug properties  -->
+			<table file="sysconfig.xml" tableid="sysconfig"
+				   from="sysconfig"
+				   where="propertyid = 'jsdebug'">
+				<column columnid="*" forceupdate="true"/>
+				<column columnid="propertyvalue" forceupdate="true" value="N"/>
+			</table>
+
+			<!-- Export Editor Style -->
+			<sdi sdcid="LV_EditorStyle" categoryid="${project.category}" exportdetails="Y" flushdetails="N"
+				 exportfkdetails="N"
+				 exportsecuritydetails="N" exportsdidetails="Y" flushsdi="N" flushsdidetails="N" flushchildsdi="N"
+				 exportroles="true"
+				 flushroles="false" exportcategories="true" flushcategories="false" primaryforceupdate="Y"
+				 primaryforcenullupdate="N"
+				 detailforceupdate="Y" detailforcenullupdate="N" syncdatamodel="N" excludeauditcolumns="true">
+				<column columnid="editorstyleid" forceupdate="true" forcenullupdate="false" excluded="false"/>
+				<column columnid="editorstyledesc" forceupdate="true" forcenullupdate="false" excluded="false"/>
+				<column columnid="editordefinition" forceupdate="true" forcenullupdate="false"
+						file="[tableid]\[rowkey]_[columnid].xml" excluded="false"/>
+				<column columnid="activeflag" forceupdate="true" forcenullupdate="false" excluded="false"/>
+				<column columnid="datatype" forceupdate="true" forcenullupdate="false" excluded="false"/>
+				<column columnid="editorstyletypeflag" forceupdate="true" forcenullupdate="false" excluded="false"/>
+				<column columnid="usersequence" forceupdate="true" forcenullupdate="false" excluded="false"/>
+				<column columnid="notes" forceupdate="true" forcenullupdate="false" excluded="false"/>
+				<column columnid="templateflag" forceupdate="true" forcenullupdate="false" excluded="false"/>
+				<sdidetail detailid="sdialias" extendedwhere=""/>
+				<sdidetail detailid="sdiapproval" extendedwhere=""/>
+				<sdidetail detailid="sdiapprovalstep" extendedwhere=""/>
+				<sdidetail detailid="sdiattribute" extendedwhere=""/>
+				<sdidetail detailid="sdiformrule" extendedwhere=""/>
+				<sdidetail detailid="sdiworkflowrule" extendedwhere=""/>
+				<sdidetail detailid="sdinote" extendedwhere=""/>
+				<sdidetail detailid="sdiaddress" extendedwhere=""/>
+			</sdi>
+
+
+			<!-- ##########################################  -->
+			<!--   EXPORT PROJECT SPECIFIC MASTER DATA   -->
+			<!-- ##########################################  -->
+
+
+			<!-- Export Roles -->
+			<sdi sdcid="Role" categoryid="${project.category}"
+				 exportdetails="false" exportfkdetails="false" exportsdidetails="false" exportroles="false"
+				 exportcategories="true"
+				 primaryforceupdate="true" primaryforcenullupdate="false" detailforceupdate="true"
+				 detailforcenullupdate="false"
+				 syncdatamodel="false" excludeauditcolumns="true"
+				 flushcategories="true"/>
+
+			<!-- Export JobTypes -->
+			<sdi sdcid="LV_JobType" categoryid="${project.category}"
+				 exportdetails="false" exportfkdetails="false" exportsdidetails="false" exportroles="false"
+				 exportcategories="true"
+				 primaryforceupdate="true" primaryforcenullupdate="false" detailforceupdate="true"
+				 detailforcenullupdate="false"
+				 syncdatamodel="false" excludeauditcolumns="true"
+				 flushcategories="true"/>
+
+			<!-- Export Roles-Jobtype many to many table-->
+			<table file="jobtyperole.xml" tableid="jobtyperole" from="jobtyperole"
+				   where="jobtypeid in (select  j.jobtypeid from jobtype j where j.jobtypeid in (select keyid1 from categoryitem where sdcid='LV_JobType' and categoryid='${project.category}' ))">
+				<column columnid="*"/>
+			</table>
+
+			<!-- Export Department -->
+			<sdi sdcid="Department" categoryid="${project.category}"
+				 exportdetails="false" exportfkdetails="false" exportsdidetails="false" exportroles="false"
+				 exportcategories="true"
+				 primaryforceupdate="true" primaryforcenullupdate="false" detailforceupdate="true"
+				 detailforcenullupdate="false"
+				 syncdatamodel="false" excludeauditcolumns="true"
+				 flushcategories="true"/>
+
+			<!-- Export LV_ArrayType -->
+			<sdi sdcid="LV_ArrayType" categoryid="${project.category}"
+				 exportdetails="true" exportfkdetails="true" exportsdidetails="true" exportroles="true"
+				 exportcategories="true"
+				 primaryforceupdate="true" primaryforcenullupdate="false" detailforceupdate="true"
+				 detailforcenullupdate="false"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+
+			<!-- Export LV_ArrayLayout -->
+			<sdi sdcid="LV_ArrayLayout" categoryid="${project.category}"
+				 exportdetails="true" exportfkdetails="true" exportsdidetails="true" exportroles="true"
+				 exportcategories="true"
+				 primaryforceupdate="true" primaryforcenullupdate="false" detailforceupdate="true"
+				 detailforcenullupdate="false"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+
+			<!-- Export LV_ArrayMethod -->
+			<sdi sdcid="LV_ArrayMethod" categoryid="${project.category}"
+				 exportdetails="true" exportfkdetails="true" exportsdidetails="true" exportroles="true"
+				 exportcategories="true"
+				 primaryforceupdate="true" primaryforcenullupdate="false" detailforceupdate="true"
+				 detailforcenullupdate="false"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+
+			<!-- Export LV_ArrayTransferMethod -->
+			<sdi sdcid="LV_ArrayTransferMethod" categoryid="${project.category}"
+				 exportdetails="true" exportfkdetails="true"
+				 exportsdidetails="true" exportroles="true" exportcategories="true" primaryforceupdate="true"
+				 primaryforcenullupdate="false" detailforceupdate="true" detailforcenullupdate="false"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+
+			<!-- Export Translation-->
+			<!--
+			<table file="language.xml" tableid="language"
+				   from="language"
+				   forceupdate="true"/>
+			<table file="transmaster.xml" tableid="transmaster"
+				   from="transmaster"
+				   forceupdate="true"/>
+			<table file="translanguage.xml" tableid="translanguage"
+				   from="translanguage"
+				   forceupdate="true"/>
+			-->
+			
+			<!-- Export Param-->
+			<sdi sdcid="Param" categoryid="${project.category}"
+				 exportdetails="true" exportfkdetails="false"
+				 exportsdidetails="false" exportroles="true" exportcategories="true" primaryforceupdate="true"
+				 primaryforcenullupdate="true" detailforceupdate="true" detailforcenullupdate="true"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+
+			<!-- Export ParamList-->
+			<sdi sdcid="ParamList" categoryid="${project.category}"
+				 exportdetails="true" exportfkdetails="false"
+				 exportsdidetails="false" exportroles="false" exportcategories="true" primaryforceupdate="true"
+				 primaryforcenullupdate="false" detailforceupdate="true" detailforcenullupdate="true"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+
+			<!-- Export TestMethod-->
+			<sdi sdcid="WorkItem" categoryid="${project.category}"
+				 exportdetails="true" exportfkdetails="false"
+				 exportsdidetails="false" exportroles="false" exportcategories="true" primaryforceupdate="true"
+				 primaryforcenullupdate="false" detailforceupdate="true" detailforcenullupdate="false"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+
+			<!-- Export Specification-->
+			<sdi sdcid="SpecSDC" categoryid="${project.category}"
+				 exportdetails="true" exportfkdetails="false"
+				 exportsdidetails="false" exportroles="false" exportcategories="true" primaryforceupdate="true"
+				 primaryforcenullupdate="false" detailforceupdate="true" detailforcenullupdate="false"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+
+			<!-- Export Units  -->
+			<sdi sdcid="Units" categoryid="${project.category}"
+				 exportdetails="true" exportfkdetails="false"
+				 exportsdidetails="false" exportroles="false" exportcategories="true" primaryforceupdate="true"
+				 primaryforcenullupdate="false" detailforceupdate="true" detailforcenullupdate="false"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+
+			<!-- Export SampleType -->
+			<sdi sdcid="SampleType" categoryid="${project.category}"
+				 exportdetails="false" exportfkdetails="false"
+				 exportsdidetails="false" exportroles="false" exportcategories="true" primaryforceupdate="true"
+				 primaryforcenullupdate="true" detailforceupdate="true" detailforcenullupdate="true"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+
+			<!-- Export SamplePoint -->
+			<sdi sdcid="SamplePoint" categoryid="${project.category}"
+				 exportdetails="false" exportfkdetails="false"
+				 exportsdidetails="false" exportroles="false" exportcategories="true" primaryforceupdate="true"
+				 primaryforcenullupdate="true" detailforceupdate="true" detailforcenullupdate="true"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+
+			<!-- Export Location -->
+			<sdi sdcid="Location" categoryid="${project.category}"
+				 exportdetails="false" exportfkdetails="false"
+				 exportsdidetails="false" exportroles="false" exportcategories="true" primaryforceupdate="true"
+				 primaryforcenullupdate="true" detailforceupdate="true" detailforcenullupdate="true"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+
+			<!-- Export ProdStage -->
+			<sdi sdcid="LV_ProductStage" categoryid="${project.category}"
+				 exportdetails="false" exportfkdetails="false"
+				 exportsdidetails="false" exportroles="false" exportcategories="true" primaryforceupdate="true"
+				 primaryforcenullupdate="true" detailforceupdate="true" detailforcenullupdate="true"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+
+			<!-- Export SamplingPlan -->
+			<sdi sdcid="LV_SamplingPlan" categoryid="${project.category}"
+				 exportdetails="false" exportfkdetails="false"
+				 exportsdidetails="false" exportroles="false" exportcategories="true" primaryforceupdate="true"
+				 primaryforcenullupdate="true" detailforceupdate="true" detailforcenullupdate="true"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+
+			<!-- Export Product -->
+			<sdi sdcid="Product" categoryid="${project.category}"
+				 exportdetails="false" exportfkdetails="false"
+				 exportsdidetails="false" exportroles="false" exportcategories="true" primaryforceupdate="true"
+				 primaryforcenullupdate="true" detailforceupdate="true" detailforcenullupdate="true"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+
+			<!-- Export ProdVariant -->
+			<sdi sdcid="LV_ProdVariant" categoryid="${project.category}"
+				 exportdetails="false" exportfkdetails="false"
+				 exportsdidetails="false" exportroles="false" exportcategories="true" primaryforceupdate="true"
+				 primaryforcenullupdate="true" detailforceupdate="true" detailforcenullupdate="true"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+
+			<!-- Export InstrumentType -->
+			<sdi sdcid="LV_InstrumentType" categoryid="${project.category}"
+				 exportdetails="true" exportfkdetails="false"
+				 exportsdidetails="false" exportroles="false" exportcategories="true" primaryforceupdate="true"
+				 primaryforcenullupdate="true" detailforceupdate="true" detailforcenullupdate="true"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+
+			<!-- Export Instrument:: Applicable only for LV Connect -->
+			<sdi sdcid="Instrument" categoryid="${project.category}"
+				 exportdetails="false" exportfkdetails="false"
+				 exportsdidetails="false" exportroles="false" exportcategories="true" primaryforceupdate="true"
+				 primaryforcenullupdate="true" detailforceupdate="true" detailforcenullupdate="true"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+
+			<!-- Export InstrumentModel -->
+			<sdi sdcid="LV_InstrumentModel" categoryid="${project.category}"
+				 exportdetails="true" exportfkdetails="false"
+				 exportsdidetails="false" exportroles="false" exportcategories="true" primaryforceupdate="true"
+				 primaryforcenullupdate="true" detailforceupdate="true" detailforcenullupdate="true"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+
+			<!-- ##########################################  -->
+			<!--   EXPORT BIO-BANKING MASTER DATA   -->
+			<!-- ##########################################  -->
+
+			<!-- Export Tissue -->
+			<sdi sdcid="LV_Tissue" categoryid="${project.category}"
+				 exportdetails="false" exportfkdetails="false" exportsdidetails="false" exportroles="false"
+				 exportcategories="true"
+				 primaryforceupdate="true" primaryforcenullupdate="true" detailforceupdate="true"
+				 detailforcenullupdate="true"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+
+			<!-- Export PrepType -->
+			<sdi sdcid="LV_PrepType" categoryid="${project.category}"
+				 exportdetails="false" exportfkdetails="false" exportsdidetails="false" exportroles="false"
+				 exportcategories="true"
+				 primaryforceupdate="true" primaryforcenullupdate="true" detailforceupdate="true"
+				 detailforcenullupdate="true"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+
+			<!-- Export PrepTypeSampleTypeMap -->
+			<table file="s_preptypesampletypemap.xml" tableid="s_preptypesampletypemap" from="s_preptypesampletypemap"
+				   where="s_preptypeid in (select p.s_preptypeid from s_preptype p where p.s_preptypeid in (select keyid1 from categoryitem where sdcid='LV_PrepType' and categoryid='${project.category}' ))
+					   and sourcesampletypeid in (select sst.s_sampletypeid from s_sampletype sst where sst.s_sampletypeid in (select keyid1 from categoryitem where sdcid='SampleType' and categoryid='${project.category}' ))
+					   and destsampletypeid in (select dst.s_sampletypeid from s_sampletype dst where dst.s_sampletypeid in (select keyid1 from categoryitem where sdcid='SampleType' and categoryid='${project.category}' ))">
+				<column columnid="*"/>
+			</table>
+
+			<!-- Export Microscopic Diagnosis  -->
+			<sdi sdcid="LV_Disease" categoryid="${project.category}"
+				 exportdetails="false" exportfkdetails="false" exportsdidetails="false" exportroles="false"
+				 exportcategories="true"
+				 primaryforceupdate="true" primaryforcenullupdate="true" detailforceupdate="true"
+				 detailforcenullupdate="true"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+
+			<!-- Export Clinical Diagnosis -->
+			<sdi sdcid="LV_ClinicalDiag" categoryid="${project.category}"
+				 exportdetails="false" exportfkdetails="false" exportsdidetails="false" exportroles="false"
+				 exportcategories="true"
+				 primaryforceupdate="true" primaryforcenullupdate="true" detailforceupdate="true"
+				 detailforcenullupdate="true"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+
+			<!-- Export Metastasis -->
+			<sdi sdcid="LV_Metastasis" categoryid="${project.category}"
+				 exportdetails="false" exportfkdetails="false" exportsdidetails="false" exportroles="false"
+				 exportcategories="true"
+				 primaryforceupdate="true" primaryforcenullupdate="true" detailforceupdate="true"
+				 detailforcenullupdate="true"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+			
+			<!-- Export Collection Method -->
+			<sdi sdcid="LV_CollectMeth" categoryid="${project.category}"
+				 exportdetails="false" exportfkdetails="false" exportsdidetails="false" exportroles="false"
+				 exportcategories="true"
+				 primaryforceupdate="true" primaryforcenullupdate="true" detailforceupdate="true"
+				 detailforcenullupdate="true"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+
+			<!-- Export SampleType-Collection Method Map -->
+			<table file="s_sampletypecollectmethodmap.xml" tableid="s_sampletypecollectmethodmap"
+				   from="s_sampletypecollectmethodmap"
+				   where="s_sampletypeid in (select s.s_sampletypeid from s_sampletype s where s.s_sampletypeid in (select keyid1 from categoryitem where sdcid='SampleType' and categoryid='${project.category}' ))
+					   and s_collectmethodid in (select cm.s_collectmethodid from s_collectmethod cm where cm.s_collectmethodid in (select keyid1 from categoryitem where sdcid='LV_CollectMeth' and categoryid='${project.category}' ))">
+				<column columnid="*"/>
+			</table>
+
+			<!-- Export Container Type -->
+			<sdi sdcid="ContainerType" categoryid="${project.category}"
+				 exportdetails="false" exportfkdetails="false" exportsdidetails="false" exportroles="false"
+				 exportcategories="true"
+				 primaryforceupdate="true" primaryforcenullupdate="true" detailforceupdate="true"
+				 detailforcenullupdate="true"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+
+			<!-- Export SampleType-Container Type Map -->
+			<table file="s_sampletypecontainertype.xml" tableid="s_sampletypecontainertype"
+				   from="s_sampletypecontainertype"
+				   where="s_sampletypeid in (select s.s_sampletypeid from s_sampletype s where s.s_sampletypeid in (select keyid1 from categoryitem where sdcid='SampleType' and categoryid='${project.category}' ))
+					   and containertypeid in (select c.containertypeid from containertype c where c.containertypeid in (select keyid1 from categoryitem where sdcid='ContainerType' and categoryid='${project.category}' ))">
+				<column columnid="*"/>
+			</table>
+
+			<!-- Export Study Templates -->
+			<sdi sdcid="Study"
+				 querywhere="s_studyid in (select keyid1 from categoryitem where sdcid='Study' and categoryid='${project.category}') and templateflag = 'Y'"
+				 exportdetails="false" exportfkdetails="false" exportsdidetails="false" exportroles="false"
+				 exportcategories="true"
+				 primaryforceupdate="true" primaryforcenullupdate="false" detailforceupdate="true"
+				 detailforcenullupdate="false"
+				 syncdatamodel="false" excludeauditcolumns="true"/>
+
+			<!-- Export Shipping Location -->
+			<table file="shippinglocation.xml" tableid="department" from="department"
+				   where="(externalflag='Y' and exists (select null from categoryitem c where c.sdcid='Department' and c.keyid1=department.departmentid and categoryid='${project.category}' ))">
+				<column columnid="*"/>
+			</table>
+
+		</exportXML>
+
+	</target>
+
+	<target name="2.1 CONFIGURATION LIMSCI EXPORTS (OPTION)">	
+
+		<!-- ########## CONFIGURATION LIMSCI TRANSFER START ##########  -->
+
+		<echo message="...........CONFIGURATION LIMSCI TRANSFER START .................."/>
+		<echo message="Deleting existing configuration folders/files from ${project.target}/configuration"/>
+		<mkdir dir="${project.target}/configuration"/>
+
+		<!--   EXPORT LIMSCI  -->
+		<exportXML dir="${config.export.dir}" zipfile="${config.export.dir}/CONFIGEXPORT_LIMSCI_${project.category}.zip">
+			<connection dbms="${sapphire.db.dbms}" jndiname="${sapphire.db.jndiname}"/>
+
+            <sdi sdcid="InstDriver" categoryid="${project.category}"
+                 exportdetails="false" exportfkdetails="false"
+                 exportsdidetails="false" exportroles="false" exportcategories="true" primaryforceupdate="true"
+                 primaryforcenullupdate="true" detailforceupdate="false" detailforcenullupdate="true"
+                 syncdatamodel="false" excludeauditcolumns="true"/>
+            <sdi sdcid="InstProtocol" categoryid="${project.category}"
+                 exportdetails="false" exportfkdetails="false"
+                 exportsdidetails="false" exportroles="false" exportcategories="true" primaryforceupdate="true"
+                 primaryforcenullupdate="true" detailforceupdate="false" detailforcenullupdate="true"
+                 syncdatamodel="false" excludeauditcolumns="true"/>
+		</exportXML>
+
+	</target>
+
+	<target name="2.2 CONFIGURATION SDMS EXPORTS (OPTION)">	
+
+		<!-- ########## CONFIGURATION SDMS TRANSFER START ##########  -->
+
+		<echo message="...........CONFIGURATION SDMS TRANSFER START .................."/>
+		<echo message="Deleting existing configuration folders/files from ${project.target}/configuration"/>
+		<mkdir dir="${project.target}/configuration"/>
+
+		<!--   EXPORT SDMS  -->
+		<exportXML dir="${config.export.dir}" zipfile="${config.export.dir}/CONFIGEXPORT_SDMS_${project.category}.zip">
+			<connection dbms="${sapphire.db.dbms}" jndiname="${sapphire.db.jndiname}"/>
+
+            <sdi sdcid="LV_AttachmentHandler" categoryid="${project.category}"
+                 exportdetails="false" exportfkdetails="false"
+                 exportsdidetails="false" exportroles="false" exportcategories="true" primaryforceupdate="true"
+                 primaryforcenullupdate="true" detailforceupdate="false" detailforcenullupdate="true"
+                 syncdatamodel="false" excludeauditcolumns="true"/>
+
+		</exportXML>
+
+	</target>
+
+	<target name="3. ## GO TO LV CONSOLE TO CREATE INSTALLER FILE  ##"/>
+
+	<target name="4. CREATE DELIVERY ZIP">
+
+		<!-- ZIP THE ENTIRE DELIVERY (exclude system files)-->
+		<tstamp>
+			<format property="datestamp" pattern="yyyyMMdd_HHmm"/>
+		</tstamp>
+		
+		<!-- ########## DELETE SOURCE CODE START  ##########-->
+		<ant antfile="./deleteSource.xml" inheritRefs="true"/>
+		<!-- ########## DELETE SOURCE CODE START COMPLETE  ##########-->
+
+
+		<zip basedir="../"
+			 destfile="${project.build.zipfolder}/Delivery_${datestamp}_${cvs.project}.zip"
+			 includes="${project.build.delivery}/**/*"	
+			 excludes = "${project.build.delivery}/**/~*"
+		/>
+		
+
+	</target>
+
+</project>

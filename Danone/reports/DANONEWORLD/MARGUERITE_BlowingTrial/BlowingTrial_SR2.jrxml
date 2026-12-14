@@ -1,0 +1,390 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="InjectionTrial_SR2" pageWidth="555" pageHeight="842" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet">
+	<property name="ireport.zoom" value="1.2100000000000002"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="blowingtrial" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select
+u_blowingtrial.u_blowingtrialid
+,u_blowingtrial.status blowingtrial_status
+,u_blowingtrial.blowingtrialdesc
+,u_blowingtrial.createdt blowingtrial_createdt
+,u_blowingtrial.BLOWINGMACHINE
+,u_blowingtrial.BRIMFULLVOLUME
+,u_blowingtrial.COLOR
+,u_blowingtrial.BRIMFULLVOLUMECONTROL
+,u_blowingtrial.HYGIENECONDITION BLO_HYGIENECONDITION
+,u_blowingtrial.FILLINGLEVEL BLO_FILLINGLEVEL
+,u_blowingtrial.AUTOCONTROL
+,u_blowingtrial.INTERNALEXTERNAL
+,u_blowingtrial.BATCHNUMBER
+,u_blowingtrial.EXTERNALSUPPLIER
+,u_blowingtrial.PREFORMAVAILABLE
+,u_blowingtrial.QUANTITYTOBLOW
+,u_blowingtrial.PALLETTEST
+,u_blowingtrial.BOTTLETRIAL
+,u_blowingtrial.CLOSEDBOTTLE
+,u_blowingtrial.EXPEDITION
+,u_blowingtrial.RPETFLAG
+,u_blowingtrial.RPETCOMMENT
+,u_blowingtrial.ADDITIVESFLAG
+,u_blowingtrial.ADDITIVESCOMMENT
+,u_blowingtrial.PARTICULARFLAG
+,u_blowingtrial.PARTICULARCOMMENT
+,u_blowingtrial.MULTILAYERFLAG
+,u_blowingtrial.MULTILAYERCOMMENT
+,u_blowingtrial.LINKEDPILOTREQUEST1 BLO_LINKEDPILOTREQUEST1
+,u_blowingtrial.LINKEDPILOTREQUEST2 BLO_LINKEDPILOTREQUEST2
+,u_blowingtrial.LINKEDPILOTREQUEST3 BLO_LINKEDPILOTREQUEST3
+,u_blowingtrial.notes blow_notes
+
+from u_blowingtrial
+
+
+where u_blowingtrialid = $P{blowingtrial}]]>
+	</queryString>
+	<field name="U_BLOWINGTRIALID" class="java.lang.String"/>
+	<field name="BLOWINGTRIAL_STATUS" class="java.lang.String"/>
+	<field name="BLOWINGTRIALDESC" class="java.lang.String"/>
+	<field name="BLOWINGTRIAL_CREATEDT" class="java.sql.Timestamp"/>
+	<field name="BLOWINGMACHINE" class="java.lang.String"/>
+	<field name="BRIMFULLVOLUME" class="java.math.BigDecimal"/>
+	<field name="COLOR" class="java.lang.String"/>
+	<field name="BRIMFULLVOLUMECONTROL" class="java.lang.String"/>
+	<field name="BLO_HYGIENECONDITION" class="java.lang.String"/>
+	<field name="BLO_FILLINGLEVEL" class="java.math.BigDecimal"/>
+	<field name="AUTOCONTROL" class="java.lang.String"/>
+	<field name="INTERNALEXTERNAL" class="java.lang.String"/>
+	<field name="BATCHNUMBER" class="java.lang.String"/>
+	<field name="EXTERNALSUPPLIER" class="java.lang.String"/>
+	<field name="PREFORMAVAILABLE" class="java.lang.String"/>
+	<field name="QUANTITYTOBLOW" class="java.math.BigDecimal"/>
+	<field name="PALLETTEST" class="java.math.BigDecimal"/>
+	<field name="BOTTLETRIAL" class="java.math.BigDecimal"/>
+	<field name="CLOSEDBOTTLE" class="java.math.BigDecimal"/>
+	<field name="EXPEDITION" class="java.math.BigDecimal"/>
+	<field name="RPETFLAG" class="java.lang.String"/>
+	<field name="RPETCOMMENT" class="java.lang.String"/>
+	<field name="ADDITIVESFLAG" class="java.lang.String"/>
+	<field name="ADDITIVESCOMMENT" class="java.lang.String"/>
+	<field name="PARTICULARFLAG" class="java.lang.String"/>
+	<field name="PARTICULARCOMMENT" class="java.lang.String"/>
+	<field name="MULTILAYERFLAG" class="java.lang.String"/>
+	<field name="MULTILAYERCOMMENT" class="java.lang.String"/>
+	<field name="BLO_LINKEDPILOTREQUEST1" class="java.lang.String"/>
+	<field name="BLO_LINKEDPILOTREQUEST2" class="java.lang.String"/>
+	<field name="BLO_LINKEDPILOTREQUEST3" class="java.lang.String"/>
+	<field name="BLOW_NOTES" class="java.lang.String"/>
+	<group name="virtual" isReprintHeaderOnEachPage="true">
+		<groupExpression><![CDATA[""]]></groupExpression>
+		<groupHeader>
+			<band height="219">
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="110" y="109" width="175" height="20" backcolor="#FFFFFF"/>
+					<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5" lineStyle="Solid"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle" markup="none">
+						<font fontName="Calibri" size="10" isBold="false" pdfFontName="calibri.ttf"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{PARTICULARFLAG}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement mode="Transparent" x="0" y="109" width="110" height="20" backcolor="#FFFFFF"/>
+					<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5" lineStyle="Solid"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Calibri" size="10" isBold="true" pdfFontName="calibrib.ttf"/>
+					</textElement>
+					<text><![CDATA[IV Particular]]></text>
+				</staticText>
+				<textField pattern="" isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="405" y="179" width="150" height="20" backcolor="#FFFFFF"/>
+					<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5" lineStyle="Solid"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle" markup="none">
+						<font fontName="Calibri" size="10" isBold="false" pdfFontName="calibri.ttf"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{BLO_LINKEDPILOTREQUEST3}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement mode="Transparent" x="285" y="59" width="120" height="50" backcolor="#FFFFFF"/>
+					<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5" lineStyle="Solid"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Calibri" size="10" isBold="true" pdfFontName="calibrib.ttf"/>
+					</textElement>
+					<text><![CDATA[Additives Comments]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="285" y="129" width="120" height="50" backcolor="#FFFFFF"/>
+					<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5" lineStyle="Solid"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Calibri" size="10" isBold="true" pdfFontName="calibrib.ttf"/>
+					</textElement>
+					<text><![CDATA[Multilayer Comments]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="0" y="59" width="110" height="50" backcolor="#FFFFFF"/>
+					<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5" lineStyle="Solid"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Calibri" size="10" isBold="true" pdfFontName="calibrib.ttf"/>
+					</textElement>
+					<text><![CDATA[RPET Comment]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="110" y="129" width="175" height="50" backcolor="#FFFFFF"/>
+					<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5" lineStyle="Solid"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle" markup="none">
+						<font fontName="Calibri" size="10" isBold="false" pdfFontName="calibri.ttf"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{PARTICULARCOMMENT}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="110" y="59" width="175" height="50" backcolor="#FFFFFF"/>
+					<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5" lineStyle="Solid"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle" markup="none">
+						<font fontName="Calibri" size="10" isBold="false" pdfFontName="calibri.ttf"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{RPETCOMMENT}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement mode="Transparent" x="0" y="39" width="110" height="20" backcolor="#FFFFFF"/>
+					<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5" lineStyle="Solid"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Calibri" size="10" isBold="true" pdfFontName="calibrib.ttf"/>
+					</textElement>
+					<text><![CDATA[RPET]]></text>
+				</staticText>
+				<textField pattern="" isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="110" y="199" width="445" height="20" backcolor="#FFFFFF"/>
+					<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5" lineStyle="Solid"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle" markup="none">
+						<font fontName="Calibri" size="10" isBold="false" pdfFontName="calibri.ttf"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{BLO_LINKEDPILOTREQUEST2}]]></textFieldExpression>
+				</textField>
+				<textField pattern="" isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="405" y="39" width="150" height="20" backcolor="#FFFFFF"/>
+					<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5" lineStyle="Solid"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle" markup="none">
+						<font fontName="Calibri" size="10" isBold="false" pdfFontName="calibri.ttf"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{ADDITIVESFLAG}]]></textFieldExpression>
+				</textField>
+				<textField pattern="" isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="110" y="179" width="175" height="20" backcolor="#FFFFFF"/>
+					<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5" lineStyle="Solid"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle" markup="none">
+						<font fontName="Calibri" size="10" isBold="false" pdfFontName="calibri.ttf"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{BLO_LINKEDPILOTREQUEST1}]]></textFieldExpression>
+				</textField>
+				<textField pattern="" isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="405" y="109" width="150" height="20" backcolor="#FFFFFF"/>
+					<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5" lineStyle="Solid"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle" markup="none">
+						<font fontName="Calibri" size="10" isBold="false" pdfFontName="calibri.ttf"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{MULTILAYERFLAG}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement mode="Transparent" x="0" y="179" width="110" height="20" backcolor="#FFFFFF"/>
+					<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5" lineStyle="Solid"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Calibri" size="10" isBold="true" pdfFontName="calibrib.ttf"/>
+					</textElement>
+					<text><![CDATA[Linked Pilot Request 1]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="285" y="179" width="120" height="20" backcolor="#FFFFFF"/>
+					<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5" lineStyle="Solid"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Calibri" size="10" isBold="true" pdfFontName="calibrib.ttf"/>
+					</textElement>
+					<text><![CDATA[Linked Pilot Request 3]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="0" y="19" width="555" height="20" backcolor="#CEDDF0"/>
+					<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5" lineStyle="Solid"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Top">
+						<font fontName="Calibri" size="14" isBold="true" pdfFontName="calibrib.ttf"/>
+					</textElement>
+					<text><![CDATA[Blowing Particularities]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="405" y="59" width="150" height="50" backcolor="#FFFFFF"/>
+					<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5" lineStyle="Solid"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle" markup="none">
+						<font fontName="Calibri" size="10" isBold="false" pdfFontName="calibri.ttf"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{ADDITIVESCOMMENT}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement mode="Transparent" x="0" y="129" width="110" height="50" backcolor="#FFFFFF"/>
+					<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5" lineStyle="Solid"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Calibri" size="10" isBold="true" pdfFontName="calibrib.ttf"/>
+					</textElement>
+					<text><![CDATA[IV Particular Comments]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="110" y="39" width="175" height="20" backcolor="#FFFFFF"/>
+					<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5" lineStyle="Solid"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle" markup="none">
+						<font fontName="Calibri" size="10" isBold="false" pdfFontName="calibri.ttf"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{RPETFLAG}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement mode="Transparent" x="0" y="199" width="110" height="20" backcolor="#FFFFFF"/>
+					<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5" lineStyle="Solid"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Calibri" size="10" isBold="true" pdfFontName="calibrib.ttf"/>
+					</textElement>
+					<text><![CDATA[Linked Pilot Request 2]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="285" y="39" width="120" height="20" backcolor="#FFFFFF"/>
+					<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5" lineStyle="Solid"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Calibri" size="10" isBold="true" pdfFontName="calibrib.ttf"/>
+					</textElement>
+					<text><![CDATA[Additives]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="285" y="109" width="120" height="20" backcolor="#FFFFFF"/>
+					<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5" lineStyle="Solid"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Calibri" size="10" isBold="true" pdfFontName="calibrib.ttf"/>
+					</textElement>
+					<text><![CDATA[Multilayer]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="405" y="129" width="150" height="50" backcolor="#FFFFFF"/>
+					<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+						<topPen lineWidth="0.5" lineStyle="Solid"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle" markup="none">
+						<font fontName="Calibri" size="10" isBold="false" pdfFontName="calibri.ttf"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{MULTILAYERCOMMENT}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+</jasperReport>

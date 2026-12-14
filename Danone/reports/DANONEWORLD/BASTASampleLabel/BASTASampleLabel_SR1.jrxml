@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2022-03-28T12:52:47 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="BASTASampleLabel" pageWidth="158" pageHeight="107" columnWidth="158" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" whenResourceMissingType="Error" uuid="c0ea430c-1514-4e9b-8888-46de19d89e9c">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="ireport.zoom" value="4.594972986357222"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="sample" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sample_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'" + $P{sample}.replaceAll("%3B", "','").replaceAll(";","','") + "'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[Folder where this Report File is located]]></parameterDescription>
+		<defaultValueExpression><![CDATA["./"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT distinct t.linkkeyid1 sample, case when t.u_nbcontainer is null then isnull(t.u_nbcontainer, 1) -- Migration to MSS
+when t.u_nbcontainer = 0 then 1 -- Migration to MSS
+when t.u_nbcontainer = 0.5 then 1 else t.u_nbcontainer end nb, t.u_nbcontainer, -- Migration to MSS
+sp.CONDITIONLABEL, t.currentstorageunitid, W.WORKORDERID
+FROM s_sample sp
+LEFT JOIN STUDY ST
+ON st.studyid = sp.studyid
+LEFT JOIN address ad
+ON ad.addressid = st.U_PRODUCTDEVELOPER
+AND ad.addresstype = 'Pilot'
+LEFT JOIN WORKORDER W
+ON sp.workorderid = w.workorderid
+LEFT JOIN trackitem t
+ON t.linksdcid = 'Sample'
+and t.linkkeyid1 = sp.s_sampleid
+WHERE sp.s_sampleid IN  ($P!{sample_sql})
+ORDER BY sp.CONDITIONLABEL, t.currentstorageunitid, W.WORKORDERID,  t.u_nbcontainer, t.linkkeyid1]]>
+	</queryString>
+	<field name="SAMPLE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="SAMPLE"/>
+	</field>
+	<field name="NB" class="java.lang.Integer">
+		<property name="com.jaspersoft.studio.field.label" value="NB"/>
+	</field>
+	<detail>
+		<band height="107" splitType="Stretch">
+			<subreport>
+				<reportElement x="0" y="0" width="158" height="107" uuid="f3ce6d82-9836-4db2-a2ae-a546c7e3018d"/>
+				<subreportParameter name="SAPPHIRE_ReportPath">
+					<subreportParameterExpression><![CDATA[$P{SAPPHIRE_ReportPath}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="sample_sql">
+					<subreportParameterExpression><![CDATA[$P{sample_sql}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="nb">
+					<subreportParameterExpression><![CDATA[$F{NB}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="sample">
+					<subreportParameterExpression><![CDATA[$P{sample}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="sampleid">
+					<subreportParameterExpression><![CDATA[$F{SAMPLE}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/BASTASampleLabel_SR1_1.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+</jasperReport>

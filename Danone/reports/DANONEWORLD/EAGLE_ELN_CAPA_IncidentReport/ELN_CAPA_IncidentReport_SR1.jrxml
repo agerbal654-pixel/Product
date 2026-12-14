@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2023-12-28T17:01:38 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ELN_CAPA_IncidentReport" pageWidth="555" pageHeight="802" whenNoDataType="NoDataSection" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="de1a9cc6-cd33-406a-a97b-29538f0d515e">
+	<property name="ireport.zoom" value="0.9090909090909095"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["./"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="incident_list" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'" + $P{incidentid}.replaceAll("%3B", "','").replaceAll(";","','") + "'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="incidentid" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select *
+from ACTIONPLAN ap
+where AP.INCIDENTID = $P{incidentid}
+order by
+ACTIONPLANID]]>
+	</queryString>
+	<field name="ACTIONPLANID" class="java.lang.String"/>
+	<field name="INCIDENTID" class="java.lang.String"/>
+	<field name="INCIDENTFINDID" class="java.lang.String"/>
+	<field name="ACTIONPLANDESC" class="java.lang.String"/>
+	<field name="ACTIONPLANTYPE" class="java.lang.String"/>
+	<field name="ACTIONPLANSTATUS" class="java.lang.String"/>
+	<field name="ASSIGNEDTO" class="java.lang.String"/>
+	<field name="MONITORFREQUENCY" class="java.lang.String"/>
+	<field name="MONITORNOTES" class="java.lang.String"/>
+	<field name="USERSEQUENCE" class="java.math.BigDecimal"/>
+	<field name="NOTES" class="java.lang.String"/>
+	<field name="AUDITSEQUENCE" class="java.math.BigDecimal"/>
+	<field name="AUDITDEFERFLAG" class="java.lang.String"/>
+	<field name="TRACELOGID" class="java.lang.String"/>
+	<field name="TEMPLATEFLAG" class="java.lang.String"/>
+	<field name="CREATEDT" class="java.sql.Timestamp"/>
+	<field name="CREATEBY" class="java.lang.String"/>
+	<field name="CREATETOOL" class="java.lang.String"/>
+	<field name="MODDT" class="java.sql.Timestamp"/>
+	<field name="MODBY" class="java.lang.String"/>
+	<field name="MODTOOL" class="java.lang.String"/>
+	<field name="SECURITYUSER" class="java.lang.String"/>
+	<field name="SECURITYDEPARTMENT" class="java.lang.String"/>
+	<field name="ACTIVEFLAG" class="java.lang.String"/>
+	<group name="virtual">
+		<groupExpression><![CDATA[""]]></groupExpression>
+		<groupHeader>
+			<band height="20">
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="0" y="0" width="555" height="20" backcolor="#FFFFFF" uuid="04c9d1b5-296f-496d-b894-da0ba64d906a"/>
+					<box>
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="true" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+					</textElement>
+					<textFieldExpression><![CDATA["ACTION PLAN"]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="80" splitType="Stretch">
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="185" y="0" width="185" height="40" backcolor="#FFFFFF" uuid="ff80e576-c36f-4519-bd96-9b8c38adf99c"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Action Type\n"
+    + ($F{ACTIONPLANTYPE} == null ? "" : $F{ACTIONPLANTYPE})]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="0" y="0" width="185" height="40" backcolor="#FFFFFF" uuid="3c2e08b8-cd48-4b61-9747-93e089a83462"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="1.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Action Plan ID\n"
+    + $F{ACTIONPLANID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="0" y="40" width="555" height="40" backcolor="#FFFFFF" uuid="7e0cf8d1-76b0-4c19-815a-d456f7418110"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="1.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Action Plan Description\n"
+ + ($F{MONITORNOTES} == null ? "" : $F{MONITORNOTES})]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="370" y="0" width="185" height="40" backcolor="#FFFFFF" uuid="a5413d3b-9054-4680-887a-5039566e127d"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Action Plan Status\n"
+    + ($F{ACTIONPLANSTATUS} == null ? "" : $F{ACTIONPLANSTATUS})]]></textFieldExpression>
+			</textField>
+		</band>
+		<band>
+			<subreport>
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="0" y="0" width="555" height="0" uuid="6c84ed9b-dae1-4c33-97cb-ddc40985a1e0"/>
+				<subreportParameter name="SAPPHIRE_USERTIMEZONE">
+					<subreportParameterExpression><![CDATA[$P{SAPPHIRE_USERTIMEZONE}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="incidentid">
+					<subreportParameterExpression><![CDATA[$F{INCIDENTID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="actionplan">
+					<subreportParameterExpression><![CDATA[$F{ACTIONPLANID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath}+ "/ELN_CAPA_IncidentReport_SR2.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+	<noData>
+		<band height="100">
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="0" y="20" width="185" height="40" backcolor="#FFFFFF" uuid="ddecb19f-e45b-4f05-b205-dcb8210b65fa"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="1.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Action Plan ID\n"
+    + ($F{ACTIONPLANID} == null ? "" : $F{ACTIONPLANID})]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="0" y="60" width="555" height="40" backcolor="#FFFFFF" uuid="917938eb-d3db-406e-8578-2e69c595a6bf"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="1.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Action Plan Description\n"
+ + ($F{MONITORNOTES} == null ? "" : $F{MONITORNOTES})]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="185" y="20" width="185" height="40" backcolor="#FFFFFF" uuid="1379c239-a597-4339-870a-32703ece349a"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Action Type\n"
+    + ($F{ACTIONPLANTYPE} == null ? "" : $F{ACTIONPLANTYPE})]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="370" y="20" width="185" height="40" backcolor="#FFFFFF" uuid="99f96406-a2ab-457d-b35c-9bc159cf3bdb"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Action Plan Status\n"
+    + ($F{ACTIONPLANSTATUS} == null ? "" : $F{ACTIONPLANSTATUS})]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="0" y="0" width="555" height="20" backcolor="#FFFFFF" uuid="383c7712-c8f5-4b2f-b612-f665ed60f858"/>
+				<box>
+					<pen lineWidth="1.5"/>
+					<topPen lineWidth="1.5"/>
+					<leftPen lineWidth="1.5"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Tahoma" isBold="true" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["ACTION PLAN"]]></textFieldExpression>
+			</textField>
+			<subreport>
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="0" y="100" width="555" height="0" uuid="80c07903-f879-4458-8f8c-2d415583a4d5"/>
+				<subreportParameter name="SAPPHIRE_USERTIMEZONE">
+					<subreportParameterExpression><![CDATA[$P{SAPPHIRE_USERTIMEZONE}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="incidentid">
+					<subreportParameterExpression><![CDATA[$F{INCIDENTID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="actionplan">
+					<subreportParameterExpression><![CDATA[$F{ACTIONPLANID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath}+ "/ELN_CAPA_IncidentReport_SR2.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</noData>
+</jasperReport>

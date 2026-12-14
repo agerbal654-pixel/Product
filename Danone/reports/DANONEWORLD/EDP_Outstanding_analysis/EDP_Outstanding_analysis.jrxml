@@ -1,0 +1,411 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2022-02-15T19:40:06 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="EDP_Outstanding_analysis" pageWidth="1035" pageHeight="595" orientation="Landscape" columnWidth="1035" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" isIgnorePagination="true" uuid="0924c1f4-ab94-49ae-8ff1-7c5f2ae76621">
+	<property name="ireport.zoom" value="0.9090909090909141"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="net.sf.jasperreports.export.xls.white.page.background" value="false"/>
+	<property name="net.sf.jasperreports.export.xls.remove.empty.space.between.columns" value="true"/>
+	<property name="net.sf.jasperreports.export.xls.remove.empty.space.between.rows" value="true"/>
+	<property name="net.sf.jasperreports.export.xls.detect.cell.type" value="true"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="DANONEWORLD_DEV"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="175"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="825"/>
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<parameter name="Laboratory" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="Analysis" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="Analysis_list" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[($P{Analysis}.equals("") ||$P{Analysis}.equals("''") ||$P{Analysis}==null )?" ":
+
+" and sdidata.paramlistid in ('"+$P{Analysis}.replaceAll(";","','").replaceAll("%3B","','")+"') "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="Analysis_Due_Date_End" class="java.util.Date"/>
+	<parameter name="Laboratory_cond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[($P{Laboratory}.equals("") ||$P{Laboratory}.equals("''") ||$P{Laboratory}==null )?" ":
+
+" and  department.departmentid  in ('"+$P{Laboratory}.replaceAll(";","','").replaceAll("%3B","','")+"') "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="Analysis_Group" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="Analysis_Group_cond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[($P{Analysis_Group}.equals("") ||$P{Analysis_Group}.equals("''") || $P{Analysis_Group}==null )?" ":
+" and sdiworkitem.workitemid + '|' +  sdiworkitem.workitemversionid in ('"+$P{Analysis_Group}.replaceAll(";","','").replaceAll("%3B","','")+"') "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_USERTIMEZONE" class="sun.util.calendar.ZoneInfo" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<parameter name="timezone" class="java.lang.String">
+		<defaultValueExpression><![CDATA[$P{SAPPHIRE_USERTIMEZONE}.getID()]]></defaultValueExpression>
+	</parameter>
+	<parameter name="Analysis_Due_Date_Start" class="java.util.Date"/>
+	<parameter name="Analysis_due_date_table1" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{Analysis_Due_Date_End} == null || $P{Analysis_Due_Date_End}.toString().trim().equals("") ? "" :
+" and cast(sdidata.u_analysis_due_date  to date) = '" +new SimpleDateFormat("MM/dd/yy").format($P{Analysis_Due_Date_End})+"'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="Analysis_due_date_end_cond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{Analysis_Due_Date_End} == null || $P{Analysis_Due_Date_End}.toString().trim().equals("") ? " " :
+" and cast(sdidata.u_analysis_due_date to date)   <= '" +new SimpleDateFormat("MM/dd/yy").format($P{Analysis_Due_Date_End})+"'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="Analysis_due_date_start_cond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{Analysis_Due_Date_Start} == null || $P{Analysis_Due_Date_Start}.toString().trim().equals("") ? " " :
+" and cast(sdidata.u_analysis_due_date  to date) >= '" +new SimpleDateFormat("MM/dd/yy").format($P{Analysis_Due_Date_Start})+"'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sample_creation_date_start" class="java.util.Date"/>
+	<parameter name="sample_creation_date_end" class="java.util.Date" isForPrompting="false"/>
+	<parameter name="sample_creation_date_start_cond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{sample_creation_date_start} == null || $P{sample_creation_date_start}.toString().trim().equals("") ? " " :
+" and cast( s_sample.createdt as date)  >= '" +new SimpleDateFormat("MM/dd/yy").format($P{sample_creation_date_start})+"' "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sample_creation_date_end_cond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{sample_creation_date_end} == null || $P{sample_creation_date_end}.toString().trim().equals("") ? " " :
+" and  s_sample.createdt  <= '" +new SimpleDateFormat("MM/dd/yy").format($P{sample_creation_date_end})+"' "]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select distinct
+'1' as  GRP,
+s_batch.u_production_line AS U_PRODUCTION_LINE ,
+s_samplepoint.u_label AS U_LABEL,
+s_sample.samplepointid AS SAMPLEPOINTID ,
+--to_char(s_sample.collectiondt,'dd/MM/yyyy hh24:mi') collectiondt,
+s_sample.collectiondt  as COLLECTIONDT,
+s_sample.u_sampling_dt as SAMPLING_DATE,
+sdialias.aliasid as ALIASID,
+s_sample.sampletypeid as SAMPLETYPEID,
+s_sample.sampledesc as SAMPLEDESC,
+s_sample.s_sampleid as S_SAMPLEID,
+sdidata.paramlistid as PARAMLISTID
+
+
+from s_sample
+left join s_batch on s_sample.batchid=s_batch.s_batchid
+join sdidata on sdidata.sdcid='Sample' and s_sampleid=sdidata.keyid1
+join sdidataitem    on  sdidata.sdcid = sdidataitem.sdcid
+					and sdidata.keyid1 = sdidataitem.keyid1
+					and sdidata.paramlistid = sdidataitem.paramlistid
+					and sdidata.paramlistversionid = sdidataitem.paramlistversionid
+					and sdidata.variantid = sdidataitem.variantid
+					and sdidata.dataset  = sdidataitem.dataset
+join department  on department.departmentid = sdidata.u_departmentid
+left join  sdialias on sdialias.sdcid='Sample' and sdialias.keyid1=s_sample.s_sampleid and sdialias.aliastype='MESSampleID'
+left  join s_samplepoint on s_samplepoint.s_samplepointid=s_batch.u_production_line
+left join sdiworkitem on sdiworkitem.keyid1=s_sample.s_sampleid and sdiworkitem.sdcid='Sample'
+
+where sdidataitem.DISPLAYVALUE is null
+--and TRUNC(TO_DATE(s_sample.duedt,'DD/MM/YY')) = TRUNC(SYSDATE - 1)
+and cast(sdidata.u_analysis_due_date as date) is null
+$P!{Analysis_list}
+$P!{Laboratory_cond}
+$P!{Analysis_Group_cond}
+$P!{sample_creation_date_start_cond}
+$P!{sample_creation_date_end_cond} 
+
+
+
+
+union
+
+select distinct
+'2' grp,
+s_batch.u_production_line ,
+s_samplepoint.u_label,
+s_sample.samplepointid,
+--to_char(s_sample.collectiondt,'dd/MM/yyyy hh24:mi') collectiondt,
+s_sample.collectiondt collectiondt,
+s_sample.u_sampling_dt sampling_date,
+sdialias.aliasid aliasid,
+s_sample.sampletypeid,
+s_sample.sampledesc,
+s_sample.s_sampleid,
+sdidata.paramlistid
+
+
+from s_sample
+left join s_batch on s_sample.batchid=s_batch.s_batchid
+
+join sdidata on sdidata.sdcid='Sample' and s_sampleid=sdidata.keyid1
+join sdidataitem    on  sdidata.sdcid = sdidataitem.sdcid
+					and sdidata.keyid1 = sdidataitem.keyid1
+					and sdidata.paramlistid = sdidataitem.paramlistid
+					and sdidata.paramlistversionid = sdidataitem.paramlistversionid
+					and sdidata.variantid = sdidataitem.variantid
+					and sdidata.dataset  = sdidataitem.dataset
+join department  on department.departmentid = sdidata.u_departmentid
+left join  sdialias on sdialias.sdcid='Sample' and sdialias.keyid1=s_sample.s_sampleid and sdialias.aliastype='MESSampleID'
+left  join s_samplepoint on s_samplepoint.s_samplepointid=s_batch.u_production_line
+left join sdiworkitem on sdiworkitem.keyid1=s_sample.s_sampleid and sdiworkitem.sdcid='Sample'
+
+where sdidataitem.DISPLAYVALUE is null
+$P!{Analysis_list}
+$P!{Laboratory_cond}
+$P!{Analysis_Group_cond} 
+and cast(sdidata.u_analysis_due_date as date) is null
+$P!{sample_creation_date_start_cond}
+$P!{sample_creation_date_end_cond} 
+
+
+
+
+order by 1]]>
+	</queryString>
+	<field name="GRP" class="java.lang.String"/>
+	<field name="U_PRODUCTION_LINE" class="java.lang.String"/>
+	<field name="U_LABEL" class="java.lang.String"/>
+	<field name="SAMPLEPOINTID" class="java.lang.String"/>
+	<field name="COLLECTIONDT" class="java.sql.Timestamp"/>
+	<field name="SAMPLING_DATE" class="java.sql.Timestamp"/>
+	<field name="ALIASID" class="java.lang.String"/>
+	<field name="SAMPLETYPEID" class="java.lang.String"/>
+	<field name="SAMPLEDESC" class="java.lang.String"/>
+	<field name="S_SAMPLEID" class="java.lang.String"/>
+	<field name="PARAMLISTID" class="java.lang.String"/>
+	<group name="Grp_change">
+		<groupExpression><![CDATA[$F{GRP}]]></groupExpression>
+		<groupHeader>
+			<band height="29">
+				<staticText>
+					<reportElement mode="Opaque" x="0" y="0" width="119" height="29" backcolor="#D79A60" uuid="75c1a695-a950-43db-b6d9-a99235b059c4"/>
+					<box leftPadding="5">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement>
+						<font size="9" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Production Line]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="119" y="0" width="101" height="29" backcolor="#D79A60" uuid="c258b800-d998-4813-b8f8-865a2646538f"/>
+					<box leftPadding="5">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement>
+						<font size="9" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Sample Point]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="220" y="0" width="112" height="29" backcolor="#D79A60" uuid="0c61d282-f148-44cf-a275-cc65a1d502ea"/>
+					<box leftPadding="5">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement>
+						<font size="9" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Collection Date and Time]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="444" y="0" width="109" height="29" backcolor="#D79A60" uuid="a02bbec1-8a16-4973-bc3e-d9c6b334448f"/>
+					<box leftPadding="5">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement>
+						<font size="9" isBold="true"/>
+					</textElement>
+					<text><![CDATA[MES ID]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="553" y="0" width="86" height="29" backcolor="#D79A60" uuid="14b1aaf3-fa1f-4193-8455-c290160c2fd4"/>
+					<box leftPadding="5">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement>
+						<font size="9" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Sample Type ID]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="639" y="0" width="131" height="29" backcolor="#D79A60" uuid="0e6234bc-6844-4357-b69f-480b5a2fa155"/>
+					<box leftPadding="5">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement>
+						<font size="9" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Description]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="770" y="0" width="109" height="29" backcolor="#D79A60" uuid="b07523ff-e869-4a0a-82eb-84acb9cdb518"/>
+					<box leftPadding="5">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement>
+						<font size="9" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Bamboo ID]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="879" y="0" width="156" height="29" backcolor="#D79A60" uuid="dbe9a0e2-66ad-4bfb-a708-9e16e4ccbaa5"/>
+					<box leftPadding="5">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement>
+						<font size="9" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Analysis]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="332" y="0" width="112" height="29" backcolor="#D79A60" uuid="625a3a68-9c2c-4963-ab48-f220e017e87b"/>
+					<box leftPadding="5">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement>
+						<font size="9" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Sampling Date and Time]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<pageHeader>
+		<band height="65">
+			<staticText>
+				<reportElement x="0" y="0" width="332" height="25" uuid="13351870-f5eb-40e1-a0d5-37d9e58c024d"/>
+				<textElement textAlignment="Center">
+					<font size="15" isBold="true"/>
+				</textElement>
+				<text><![CDATA[EDP - Outstanding]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="25" width="130" height="20" uuid="51b93e55-f596-42a0-827d-31b107caf877"/>
+				<text><![CDATA[Creation Date: ]]></text>
+			</staticText>
+			<textField pattern="dd/MM//yyyy">
+				<reportElement x="130" y="25" width="202" height="20" uuid="8bc26d51-b4e4-4826-a2da-b594996af251"/>
+				<textFieldExpression><![CDATA[java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy").withZone(java.time.ZoneId.of($P{timezone})).format(new java.util.Date().toInstant())]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="0" y="45" width="332" height="20" uuid="413bbe68-fffb-4af8-9bef-b8080ec11c85"/>
+				<text><![CDATA[]]></text>
+			</staticText>
+		</band>
+	</pageHeader>
+	<detail>
+		<band height="21" splitType="Stretch">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="0" y="0" width="119" height="20" uuid="d8d2f00b-23af-4e30-a02d-404e02520505"/>
+				<box topPadding="3" leftPadding="5" bottomPadding="3"/>
+				<textElement>
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_PRODUCTION_LINE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="119" y="0" width="101" height="20" uuid="f94946cc-133c-48fd-85cc-3ad3f4b48f69"/>
+				<box topPadding="3" leftPadding="5" bottomPadding="3"/>
+				<textElement>
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_LABEL}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy HH:mm:ss" isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="220" y="0" width="112" height="20" uuid="28b5fb90-761b-44ad-b8e9-10a4ce9223b4"/>
+				<box topPadding="3" leftPadding="5" bottomPadding="3"/>
+				<textElement>
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{COLLECTIONDT}==null || $F{COLLECTIONDT}.toString().trim().equals("")) ?"": sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($F{COLLECTIONDT}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="444" y="0" width="109" height="20" uuid="f707a223-d2df-4219-a43e-1b8a2f315313"/>
+				<box topPadding="3" leftPadding="5" bottomPadding="3"/>
+				<textElement>
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ALIASID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="553" y="0" width="86" height="20" uuid="5ae381bb-f290-4e21-9cf9-9ca1c1e7e466"/>
+				<box topPadding="3" leftPadding="5" bottomPadding="3"/>
+				<textElement>
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SAMPLETYPEID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="639" y="0" width="131" height="20" uuid="17beacc0-ffc6-4dc9-90d4-6cff20bd8408"/>
+				<box topPadding="3" leftPadding="5" bottomPadding="3"/>
+				<textElement>
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SAMPLEDESC}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="770" y="0" width="109" height="20" uuid="d0c210d7-18ed-4926-ab7d-105bf2d9c1ba"/>
+				<box topPadding="3" leftPadding="5" bottomPadding="3"/>
+				<textElement>
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{S_SAMPLEID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="879" y="0" width="156" height="20" uuid="51fd7ed3-565d-4fab-b351-dd3c31465a4a"/>
+				<box topPadding="3" leftPadding="5" bottomPadding="3"/>
+				<textElement>
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PARAMLISTID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy HH:mm:ss" isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="332" y="0" width="112" height="20" uuid="0b9d1a7f-618d-4a9e-a961-17483b0ec16f"/>
+				<box topPadding="3" leftPadding="5" bottomPadding="3"/>
+				<textElement>
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{SAMPLING_DATE}==null || $F{SAMPLING_DATE}.toString().trim().equals("")) ?"": sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($F{SAMPLING_DATE}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

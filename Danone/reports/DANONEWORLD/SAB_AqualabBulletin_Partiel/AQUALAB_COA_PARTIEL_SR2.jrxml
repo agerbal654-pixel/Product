@@ -1,0 +1,567 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-12-22T20:48:14 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="AQUALAB_COA_PARTIEL_SR2" pageWidth="566" pageHeight="741" columnWidth="566" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="42b8e757-0dad-4cec-8259-9d060b4b6992">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<subDataset name="CrossTabValeurs" uuid="3fc50f67-0529-42f4-9962-052003f86b4c">
+		<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+		<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+		<parameter name="param2_list" class="java.lang.String" isForPrompting="false">
+			<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+		</parameter>
+		<parameter name="param1" class="java.lang.String" isForPrompting="false">
+			<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+		</parameter>
+		<parameter name="analysis" class="java.lang.String" isForPrompting="false">
+			<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+		</parameter>
+		<parameter name="methode" class="java.lang.String" isForPrompting="false">
+			<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+		</parameter>
+		<parameter name="instrument" class="java.lang.String" isForPrompting="false">
+			<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+		</parameter>
+		<queryString>
+			<![CDATA[select
+ spol.requestid
+,spol.s_sampleid
+,spol.paramlistid
+,spol.usersequence
+,spol.analysis
+,spol.instrument
+,spol.an_method
+,spol.instr
+,res.paramdesc
+,res.displayunits
+,res.displayvalue
+,res.LOQ
+from
+(select ech.requestid , ech.s_sampleid, ana.*
+from
+s_sample ech,
+(select distinct
+ wii.usersequence
+,sdi.paramlistid
+,prml.paramlistdesc as analysis
+,sdi.variantid as an_method
+,prml.s_instrumenttype as instrument
+,isnull(prml.s_instrumenttype,'ZZ')as instr
+from s_sample ech
+left join sdidataitem sdi on ech.s_sampleid = sdi.keyid1 and sdi.sdcid = 'Sample' and sdi.u_printed = 'Y'
+left join paramlist prml on prml.paramlistid = sdi.paramlistid and prml.paramlistversionid = sdi.paramlistversionid and prml.variantid = sdi.variantid
+left join workitemitem wii on wii.sdcid = 'ParamList' and wii.keyid1 = sdi.paramlistid and wii.keyid2 = sdi.paramlistversionid and wii.keyid3 = sdi.variantid and wii.workitemid = '5002-AqualabCoA'
+where ech.requestid = $P{param1} and ech.s_sampleid in ($P!{param2_list})
+order by wii.usersequence,sdi.paramlistid offset 0 rows) ana 
+where ech.s_sampleid in ($P!{param2_list})) spol
+left join (select
+ ech.s_sampleid
+,sdi.paramlistid
+,sdi.variantid as an_method
+,prm.paramdesc
+,isnull(sdi.displayunits, '-') as displayunits
+,convert(varchar, isnull(sdi.displayvalue, 'In Prog.')) as displayvalue
+,isnull(sdil.value1,'-') as LOQ
+from s_sample ech
+left join sdidataitem sdi on ech.s_sampleid = sdi.keyid1 and sdi.sdcid = 'Sample' and sdi.u_printed = 'Y'
+left join param prm on sdi.paramid = prm.paramid
+left join sdidataitemlimits sdil on sdi.sdcid = sdil.sdcid and sdi.keyid1 = sdil.keyid1 and
+sdi.paramlistid = sdil.paramlistid and
+sdi.paramlistversionid = sdil.paramlistversionid and
+sdi.variantid = sdil.variantid and
+sdi.dataset = sdil.dataset and
+sdi.paramid = sdil.paramid and
+sdi.paramtype = sdil.paramtype and sdil.limittypeid = 'LOQ'
+where ech.s_sampleid in ($P!{param2_list})) res
+on spol.paramlistid = res.paramlistid
+and spol.an_method = res.an_method
+and spol.s_sampleid = res.s_sampleid
+and spol.instr = $P{instrument}
+and spol.paramlistid = $P{analysis}
+and spol.an_method = $P{methode}
+and spol.s_sampleid in ($P!{param2_list})
+order by 2,5,4]]>
+		</queryString>
+		<field name="REQUESTID" class="java.lang.String"/>
+		<field name="S_SAMPLEID" class="java.lang.String"/>
+		<field name="PARAMLISTID" class="java.lang.String"/>
+		<field name="USERSEQUENCE" class="java.math.BigDecimal"/>
+		<field name="ANALYSIS" class="java.lang.String"/>
+		<field name="INSTRUMENT" class="java.lang.String"/>
+		<field name="AN_METHOD" class="java.lang.String"/>
+		<field name="PARAMDESC" class="java.lang.String"/>
+		<field name="DISPLAYUNITS" class="java.lang.String"/>
+		<field name="DISPLAYVALUE" class="java.lang.String"/>
+		<field name="LOQ" class="java.lang.String"/>
+	</subDataset>
+	<subDataset name="CrossTabHeader" uuid="f63e69c5-8be0-4541-be41-285759aca73a">
+		<parameter name="param1" class="java.lang.String" isForPrompting="false">
+			<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+		</parameter>
+		<parameter name="param2_list" class="java.lang.String" isForPrompting="false">
+			<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+		</parameter>
+		<queryString>
+			<![CDATA[select requestid, s_sampleid
+from s_sample
+where requestid = $P{param1}
+and s_sampleid in ($P!{param2_list})
+order by 2]]>
+		</queryString>
+		<field name="REQUESTID" class="java.lang.String"/>
+		<field name="S_SAMPLEID" class="java.lang.String"/>
+	</subDataset>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:/Users/datadixit1/Desktop/today/SAB_AqualabBulletin"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="param2" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="param2_list" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'"+$P{param2}.replaceAll(",","','").replaceAll("%3B","','")+"'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="param1" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select distinct
+ wii.usersequence
+,sdi.paramlistid
+,prml.paramlistdesc as analysis
+,sdi.variantid as an_method
+,prml.s_instrumenttype as instrument
+,isnull(prml.s_instrumenttype,'ZZ')as instr
+,max(rv.u_reportversionid) as u_reportversionid
+,addr.addressdesc as departmentdesc
+,convert(varchar(10), getdate(),103) as printdt
+,convert(varchar(10), rq.createdt,103) as createdt
+,sdi.paramlistid+'-'+sdi.variantid+'-'+isnull(prml.s_instrumenttype,'ZZ')  as keyconcat
+from s_sample ech
+inner join s_request rq  on rq.s_requestid = ech.requestid
+left join sdiaddress sdad on rq.u_requester_site = sdad.keyid1 and sdad.addresstype = 'Contact'
+left join address addr on sdad.addressid = addr.addressid
+left join u_repveritem rv on rq.s_requestid = rv.u_keyid1 and u_sdcid = 'Request'
+left join sdidataitem sdi on ech.s_sampleid = sdi.keyid1 and sdi.sdcid = 'Sample' and sdi.u_printed = 'Y'
+left join paramlist prml on prml.paramlistid = sdi.paramlistid and prml.paramlistversionid = sdi.paramlistversionid and prml.variantid = sdi.variantid
+left join param prm on sdi.paramid = prm.paramid
+left join workitemitem wii on wii.sdcid = 'ParamList' and wii.keyid1 = sdi.paramlistid and wii.keyid2 = sdi.paramlistversionid and wii.keyid3 = sdi.variantid and wii.workitemid = '5002-AqualabCoA'
+where ech.requestid = $P{param1} and ech.s_sampleid in ($P!{param2_list})
+group by
+ wii.usersequence
+,sdi.paramlistid
+,prml.paramlistdesc
+,sdi.variantid
+,prml.s_instrumenttype
+,isnull(prml.s_instrumenttype,'ZZ')
+,addr.addressdesc
+,convert(varchar(10), rq.createdt,103)
+,sdi.paramlistid+'-'+sdi.variantid+'-'+isnull(prml.s_instrumenttype,'ZZ')
+order by wii.usersequence,sdi.paramlistid]]>
+	</queryString>
+	<field name="USERSEQUENCE" class="java.math.BigDecimal"/>
+	<field name="PARAMLISTID" class="java.lang.String"/>
+	<field name="ANALYSIS" class="java.lang.String"/>
+	<field name="AN_METHOD" class="java.lang.String"/>
+	<field name="INSTRUMENT" class="java.lang.String"/>
+	<field name="INSTR" class="java.lang.String"/>
+	<field name="U_REPORTVERSIONID" class="java.lang.String"/>
+	<field name="DEPARTMENTDESC" class="java.lang.String"/>
+	<field name="PRINTDT" class="java.lang.String"/>
+	<field name="CREATEDT" class="java.lang.String"/>
+	<field name="KEYCONCAT" class="java.lang.String"/>
+	<group name="ama">
+		<groupExpression><![CDATA[""]]></groupExpression>
+		<groupHeader>
+			<band splitType="Prevent"/>
+		</groupHeader>
+		<groupFooter>
+			<band splitType="Stretch"/>
+		</groupFooter>
+	</group>
+	<group name="echlist" isStartNewPage="true" isReprintHeaderOnEachPage="true">
+		<groupExpression><![CDATA[$P{param2}]]></groupExpression>
+		<groupHeader>
+			<band height="103" splitType="Prevent">
+				<image scaleImage="RetainShape" hAlign="Center" vAlign="Middle" onErrorType="Icon">
+					<reportElement key="image-1" x="0" y="6" width="101" height="49" uuid="78cfa118-5a2e-49dc-ad44-6adfec830397"/>
+					<imageExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/../images/S-WW-5002-R-COA1.png"]]></imageExpression>
+				</image>
+				<staticText>
+					<reportElement key="staticText-4" mode="Opaque" x="110" y="8" width="212" height="49" forecolor="#0033CC" uuid="e38421d3-a461-4e0a-9fb5-3d0917d87e9e"/>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="7" isBold="true" isStrikeThrough="false" pdfFontName="BOOKOSB.TTF" isPdfEmbedded="true"/>
+					</textElement>
+					<text><![CDATA[AQUALAB - GROUPE DANONE - Danone Waters Division
+Bât. CIELE - Usine d’Amphion
+F–74500 AMPHION-LES-BAINS
+E-mail : aqualab@danone.com
+]]></text>
+				</staticText>
+				<rectangle>
+					<reportElement key="rectangle-1" x="392" y="7" width="173" height="49" uuid="2d9cac03-d222-4111-8107-46aff146fbe2"/>
+				</rectangle>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField-4" x="473" y="11" width="85" height="10" uuid="8678c717-04ff-4a12-afcc-cc3dcb4c1cfb"/>
+					<textElement verticalAlignment="Middle">
+						<font size="7" isBold="true" pdfFontName="Times-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{U_REPORTVERSIONID}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement key="staticText-5" x="399" y="11" width="74" height="10" uuid="2c2f428e-b1c2-4dcd-a354-78f86f762c75"/>
+					<textElement verticalAlignment="Middle">
+						<font size="7" isBold="false" pdfFontName="Times-Roman"/>
+					</textElement>
+					<text><![CDATA[Rapport d'analyse n° : ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-6" x="399" y="21" width="26" height="10" uuid="fef402d2-d02f-4294-a206-2b3e17b2ea9b"/>
+					<textElement verticalAlignment="Middle">
+						<font size="7" pdfFontName="Times-Roman"/>
+					</textElement>
+					<text><![CDATA[Client  : ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-7" x="399" y="31" width="40" height="10" uuid="cef4799f-ca1f-4c49-be21-bd06a99c2fbb"/>
+					<textElement verticalAlignment="Middle">
+						<font size="7" pdfFontName="Times-Roman"/>
+					</textElement>
+					<text><![CDATA[Imprimé le : ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-8" x="399" y="41" width="74" height="10" uuid="f6c7f55b-531a-4aaa-b259-e155501393ef"/>
+					<textElement verticalAlignment="Middle">
+						<font size="7" isBold="false" pdfFontName="Times-Roman"/>
+					</textElement>
+					<text><![CDATA[Date enregistrement : ]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField-5" x="425" y="21" width="133" height="10" uuid="f5bd6f3b-7f14-42b9-91d3-52ece57e002e"/>
+					<textElement verticalAlignment="Middle">
+						<font size="7" isBold="true" pdfFontName="Times-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{DEPARTMENTDESC}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField-6" x="439" y="31" width="119" height="10" uuid="e2f3e3bb-1c80-41aa-91dc-661c0587ca6d"/>
+					<textElement verticalAlignment="Middle">
+						<font size="7" isBold="true" pdfFontName="Times-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{PRINTDT}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField-7" x="473" y="41" width="85" height="10" uuid="03ec7bfc-c0f2-400d-8e43-3117e8163e0a"/>
+					<textElement verticalAlignment="Middle">
+						<font size="7" isBold="true" pdfFontName="Times-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{CREATEDT}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement key="staticText-1" x="6" y="83" width="147" height="20" uuid="2d224d13-62b4-4695-8d2b-0b6fbcc00148"/>
+					<box>
+						<topPen lineWidth="0.75"/>
+						<bottomPen lineWidth="0.75"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="11" isBold="true" pdfFontName="Times-Bold"/>
+					</textElement>
+					<text><![CDATA[Analyses]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-9" x="153" y="83" width="44" height="20" uuid="a7fd426f-0858-42fd-976c-95610f861b0b"/>
+					<box>
+						<topPen lineWidth="0.75"/>
+						<bottomPen lineWidth="0.75"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="11" isBold="true" pdfFontName="Times-Bold"/>
+					</textElement>
+					<text><![CDATA[LOQ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-10" x="197" y="83" width="59" height="20" uuid="e9b737a7-1376-41fd-9338-b6199b71418d"/>
+					<box>
+						<topPen lineWidth="0.75"/>
+						<bottomPen lineWidth="0.75"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="11" isBold="true" pdfFontName="Times-Bold"/>
+					</textElement>
+					<text><![CDATA[Unité]]></text>
+				</staticText>
+				<crosstab>
+					<reportElement key="crosstab-2" x="256" y="83" width="309" height="20" uuid="046ef0a2-e359-4472-b187-52a78633e133"/>
+					<crosstabDataset>
+						<dataset>
+							<datasetRun subDataset="CrossTabHeader" uuid="970947c4-ffbb-4c02-b825-a68ef84311c1">
+								<datasetParameter name="param1">
+									<datasetParameterExpression><![CDATA[$P{param1}]]></datasetParameterExpression>
+								</datasetParameter>
+								<datasetParameter name="param2_list">
+									<datasetParameterExpression><![CDATA[$P{param2_list}]]></datasetParameterExpression>
+								</datasetParameter>
+								<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+							</datasetRun>
+						</dataset>
+					</crosstabDataset>
+					<crosstabHeaderCell>
+						<cellContents mode="Transparent"/>
+					</crosstabHeaderCell>
+					<rowGroup name="REQUESTID" width="0">
+						<bucket class="java.lang.String">
+							<bucketExpression><![CDATA[$F{REQUESTID}]]></bucketExpression>
+						</bucket>
+						<crosstabRowHeader>
+							<cellContents/>
+						</crosstabRowHeader>
+						<crosstabTotalRowHeader>
+							<cellContents/>
+						</crosstabTotalRowHeader>
+					</rowGroup>
+					<columnGroup name="S_SAMPLEID" height="20" headerPosition="Center">
+						<bucket class="java.lang.String">
+							<bucketExpression><![CDATA[$F{S_SAMPLEID}]]></bucketExpression>
+						</bucket>
+						<crosstabColumnHeader>
+							<cellContents mode="Transparent">
+								<box leftPadding="2" rightPadding="2">
+									<topPen lineWidth="0.75" lineStyle="Solid"/>
+									<bottomPen lineWidth="0.75" lineStyle="Solid"/>
+								</box>
+								<textField isStretchWithOverflow="true" isBlankWhenNull="false">
+									<reportElement key="textField" x="0" y="0" width="66" height="20" uuid="3aae30b6-efab-4c7c-8633-37a586240777"/>
+									<textElement textAlignment="Center" verticalAlignment="Middle">
+										<font size="8" pdfFontName="Times-Bold"/>
+									</textElement>
+									<textFieldExpression><![CDATA[$V{S_SAMPLEID}]]></textFieldExpression>
+								</textField>
+							</cellContents>
+						</crosstabColumnHeader>
+						<crosstabTotalColumnHeader>
+							<cellContents/>
+						</crosstabTotalColumnHeader>
+					</columnGroup>
+					<measure name="REQUESTID_Count" class="java.lang.String" calculation="Count">
+						<measureExpression><![CDATA[$F{REQUESTID}]]></measureExpression>
+					</measure>
+					<crosstabCell width="70" height="0">
+						<cellContents mode="Transparent"/>
+					</crosstabCell>
+					<crosstabCell width="0" height="0" columnTotalGroup="S_SAMPLEID">
+						<cellContents mode="Transparent"/>
+					</crosstabCell>
+					<crosstabCell width="70" height="0" rowTotalGroup="REQUESTID">
+						<cellContents mode="Transparent"/>
+					</crosstabCell>
+					<crosstabCell width="0" height="0" rowTotalGroup="REQUESTID" columnTotalGroup="S_SAMPLEID">
+						<cellContents mode="Transparent"/>
+					</crosstabCell>
+					<whenNoDataCell>
+						<cellContents mode="Transparent"/>
+					</whenNoDataCell>
+				</crosstab>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band splitType="Stretch"/>
+		</groupFooter>
+	</group>
+	<group name="analysis_concat" isReprintHeaderOnEachPage="true">
+		<groupExpression><![CDATA[$F{KEYCONCAT}]]></groupExpression>
+		<groupHeader>
+			<band height="28" splitType="Prevent">
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement key="textField-8" x="5" y="0" width="553" height="14" uuid="fc9a08c2-742c-46eb-bf23-edf5f7ee38ed"/>
+					<textElement textAlignment="Left" verticalAlignment="Top">
+						<font isUnderline="false" pdfFontName="Times-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{ANALYSIS}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement key="textField-9" positionType="Float" x="5" y="14" width="553" height="14" uuid="d866b9be-a7f1-4058-973c-dbd7c6d01082"/>
+					<textElement textAlignment="Left" verticalAlignment="Top">
+						<font size="8" isItalic="true" isUnderline="false" pdfFontName="Times-Italic"/>
+					</textElement>
+					<textFieldExpression><![CDATA[( $F{AN_METHOD} == null && $F{INSTRUMENT} == null ? "" : $F{AN_METHOD} + ($F{INSTRUMENT}==null?"":" - " +$F{INSTRUMENT}) )]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band splitType="Stretch"/>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Prevent"/>
+	</columnHeader>
+	<detail>
+		<band height="25" splitType="Stretch">
+			<crosstab>
+				<reportElement key="crosstab-1" x="5" y="0" width="553" height="24" uuid="15c6629e-c1cc-4fae-ae2a-c8184d4b25a3"/>
+				<crosstabDataset>
+					<dataset>
+						<datasetRun subDataset="CrossTabValeurs" uuid="81548fa7-3645-4c94-b7b5-795f450baf37">
+							<datasetParameter name="param1">
+								<datasetParameterExpression><![CDATA[$P{param1}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="param2_list">
+								<datasetParameterExpression><![CDATA[$P{param2_list}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="analysis">
+								<datasetParameterExpression><![CDATA[$F{PARAMLISTID}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="methode">
+								<datasetParameterExpression><![CDATA[$F{AN_METHOD}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="instrument">
+								<datasetParameterExpression><![CDATA[$F{INSTR}]]></datasetParameterExpression>
+							</datasetParameter>
+							<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+						</datasetRun>
+					</dataset>
+				</crosstabDataset>
+				<crosstabHeaderCell>
+					<cellContents mode="Transparent"/>
+				</crosstabHeaderCell>
+				<rowGroup name="PARAMDESC" width="150">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{PARAMDESC}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents mode="Transparent">
+							<textField isBlankWhenNull="true">
+								<reportElement key="textField" x="0" y="0" width="150" height="15" uuid="eb99438a-7d2e-402d-8185-e24333c2ad7b"/>
+								<textElement verticalAlignment="Middle">
+									<font size="8" pdfFontName="Times-Roman"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{PARAMDESC}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="LOQ" width="50">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{LOQ}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents mode="Transparent">
+							<textField isBlankWhenNull="true">
+								<reportElement key="textField" x="0" y="0" width="50" height="15" uuid="b55aa535-dad3-4370-aa77-b6759c14b823"/>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font size="8" pdfFontName="Times-Roman"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{LOQ}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="UNITE" width="50">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{DISPLAYUNITS}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents mode="Transparent">
+							<textField isBlankWhenNull="true">
+								<reportElement key="textField" x="0" y="0" width="50" height="15" uuid="74da2651-101a-4422-9840-c5fb278982a9"/>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font size="8" pdfFontName="Times-Roman"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{UNITE}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<columnGroup name="SAMPLE" height="0">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{S_SAMPLEID}]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents/>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents/>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<measure name="DISPLAYVALUE_First" class="java.lang.String">
+					<measureExpression><![CDATA[$F{DISPLAYVALUE}]]></measureExpression>
+				</measure>
+				<crosstabCell width="70" height="15">
+					<cellContents mode="Transparent">
+						<box>
+							<pen lineWidth="0.0"/>
+							<topPen lineWidth="0.0"/>
+							<leftPen lineWidth="0.0"/>
+							<bottomPen lineWidth="0.0"/>
+							<rightPen lineWidth="0.0"/>
+						</box>
+						<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+							<reportElement key="textField" x="0" y="0" width="70" height="15" uuid="96e6ef86-e28e-4d26-85f1-50d7f8614141"/>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font size="8" pdfFontName="Times-Roman"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{DISPLAYVALUE_First}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="70" height="0" rowTotalGroup="LOQ">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="70" height="0" rowTotalGroup="PARAMDESC">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="70" height="0" rowTotalGroup="UNITE">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="15" columnTotalGroup="SAMPLE">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="UNITE" columnTotalGroup="SAMPLE">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="LOQ" columnTotalGroup="SAMPLE">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PARAMDESC" columnTotalGroup="SAMPLE">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<whenNoDataCell>
+					<cellContents mode="Transparent"/>
+				</whenNoDataCell>
+			</crosstab>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

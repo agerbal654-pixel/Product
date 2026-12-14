@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2022-07-05T23:20:06 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="SAB_LABEL" pageWidth="287" pageHeight="107" orientation="Landscape" columnWidth="287" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="5d2cbda2-80ca-4318-9f7c-bf7c47133ba1">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<parameter name="param1" class="java.lang.String">
+		<parameterDescription><![CDATA[SAMPLES IDS]]></parameterDescription>
+		<defaultValueExpression><![CDATA["S-100716-00031"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[Report Path]]></parameterDescription>
+		<defaultValueExpression><![CDATA["./"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="samplelist" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["('" + $P{param1}.replaceAll(";", "','").replaceAll("%3B", "','") + "')"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT smp.s_sampleid,
+re.s_requestid,
+smp.receiveddt,
+pr.u_producttype,
+su.storageunitlabel,
+smp.u_product_info,
+br.branddesc,
+smp.sampledesc,
+STUFF((SELECT ',' + sdiwrk.workitemid from
+sdiworkitem sdiwrk WHERE sdiwrk.keyid1 = smp.s_sampleid ORDER BY sdiwrk.usersequence FOR XML PATH ('')), 1, LEN(','), '') as workitemid
+
+FROM s_sample smp
+LEFT JOIN s_product pr ON pr.s_productid = smp.productid
+LEFT JOIN u_brand br ON  br.u_brandid = pr.u_brand2
+LEFT JOIN s_request re on re.s_requestid = smp.requestid
+LEFT JOIN storageunit su on su.storageunitid = smp.u_storage_location
+WHERE smp.s_sampleid IN $P!{samplelist}]]>
+	</queryString>
+	<field name="S_SAMPLEID" class="java.lang.String"/>
+	<field name="S_REQUESTID" class="java.lang.String"/>
+	<field name="RECEIVEDDT" class="java.sql.Timestamp"/>
+	<field name="U_PRODUCTTYPE" class="java.lang.String"/>
+	<field name="STORAGEUNITLABEL" class="java.lang.String"/>
+	<field name="U_PRODUCT_INFO" class="java.lang.String"/>
+	<field name="BRANDDESC" class="java.lang.String"/>
+	<field name="SAMPLEDESC" class="java.lang.String"/>
+	<field name="WORKITEMID" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="107" splitType="Stretch">
+			<staticText>
+				<reportElement key="staticText-1" x="1" y="1" width="55" height="20" uuid="3df081e6-752c-4c07-9959-5798c5c0811d"/>
+				<textElement>
+					<font fontName="Times New Roman" size="10" pdfFontName="Times-Roman"/>
+				</textElement>
+				<text><![CDATA[AQUALAB]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-2" x="1" y="25" width="82" height="11" uuid="7b83e913-a495-4b7b-a8c0-4bac8c32f385"/>
+				<textElement textAlignment="Right" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="7" isBold="true" pdfFontName="Times-Bold"/>
+				</textElement>
+				<text><![CDATA[Sample ID :]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-3" x="1" y="39" width="82" height="11" uuid="e344197b-09f4-4d03-acca-9c9ce100e572"/>
+				<textElement textAlignment="Right" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="7" isBold="true" pdfFontName="Times-Bold"/>
+				</textElement>
+				<text><![CDATA[Request ID :]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-4" x="1" y="52" width="82" height="11" uuid="6d0c1ebf-1ee0-466a-9d5c-ab48b80e87a5"/>
+				<textElement textAlignment="Right" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="7" isBold="true" pdfFontName="Times-Bold"/>
+				</textElement>
+				<text><![CDATA[Storage Location :]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-5" x="1" y="65" width="82" height="11" uuid="c18a77c1-c470-474f-bea1-33b6c5f0a5b0"/>
+				<textElement textAlignment="Right" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="7" isBold="true" pdfFontName="Times-Bold"/>
+				</textElement>
+				<text><![CDATA[Sample Description :]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-6" x="1" y="79" width="82" height="11" uuid="1fe6b95d-9b65-4638-95e0-8fac2ee4737a"/>
+				<textElement textAlignment="Right" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="7" isBold="true" pdfFontName="Times-Bold"/>
+				</textElement>
+				<text><![CDATA[Analysis :]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-7" x="173" y="25" width="41" height="11" uuid="52befa27-0319-431a-80bc-4d069a63dc08"/>
+				<textElement textAlignment="Right" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="7" isBold="true" pdfFontName="Times-Bold"/>
+				</textElement>
+				<text><![CDATA[Received :]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-8" x="173" y="39" width="41" height="11" uuid="4c6a7eab-9e99-4982-8917-31cab1c637fa"/>
+				<textElement textAlignment="Right" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="7" isBold="true" pdfFontName="Times-Bold"/>
+				</textElement>
+				<text><![CDATA[Brand :]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-9" x="173" y="52" width="41" height="11" uuid="607cedce-f026-41b4-bd2b-2c1ada9054d2"/>
+				<textElement textAlignment="Right" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="7" isBold="true" pdfFontName="Times-Bold"/>
+				</textElement>
+				<text><![CDATA[Product :]]></text>
+			</staticText>
+			<image scaleImage="FillFrame" hAlign="Left" vAlign="Top">
+				<reportElement key="barcode-1" mode="Opaque" x="82" y="3" width="200" height="16" forecolor="#000000" backcolor="#FFFFFF" uuid="0b3f7875-ac73-4ac7-9752-00e3a8fde7eb"/>
+				<graphicElement fill="Solid"/>
+				<imageExpression><![CDATA[it.businesslogic.ireport.barcode.BcImage.getBarcodeImage(5,$F{S_SAMPLEID},false,false,null,0,0)]]></imageExpression>
+			</image>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField-1" x="83" y="25" width="90" height="11" uuid="9aedc882-ef7f-4c6d-be21-699c6c14f111"/>
+				<textElement verticalAlignment="Top">
+					<font fontName="Times New Roman" size="7" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{S_SAMPLEID}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField-2" x="83" y="39" width="90" height="11" uuid="bff8a81c-9d9c-49f9-8ae6-01cfa771ffa0"/>
+				<textElement verticalAlignment="Top">
+					<font fontName="Times New Roman" size="7" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{S_REQUESTID}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement key="textField-3" x="214" y="25" width="69" height="11" uuid="30cbd80c-cfed-452c-9654-174be2b952f2"/>
+				<textElement verticalAlignment="Top">
+					<font fontName="Times New Roman" size="7" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{RECEIVEDDT}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField-6" x="83" y="79" width="200" height="26" uuid="997a1f72-e0d2-4efa-b4e9-c24e8ade16ca"/>
+				<textElement>
+					<font fontName="Times New Roman" size="7" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{WORKITEMID}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField-7" x="83" y="52" width="90" height="11" uuid="8954dcaf-d4f0-424b-a633-a80f4f949c58"/>
+				<textElement verticalAlignment="Top">
+					<font fontName="Times New Roman" size="7" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{STORAGEUNITLABEL}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField-8" x="83" y="65" width="200" height="11" uuid="12d79141-b068-43ab-a63a-1f6008ee0bad"/>
+				<textElement verticalAlignment="Top">
+					<font fontName="Times New Roman" size="7" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SAMPLEDESC}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" x="214" y="39" width="69" height="11" uuid="2012548e-4443-4f40-8d18-4edbd28756ba"/>
+				<textElement verticalAlignment="Top">
+					<font fontName="Times New Roman" size="7" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{BRANDDESC}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" x="214" y="52" width="69" height="11" uuid="9e524d7f-e3ef-40a3-aeab-595be7e974cf"/>
+				<textElement verticalAlignment="Top">
+					<font fontName="Times New Roman" size="8" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_PRODUCT_INFO}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

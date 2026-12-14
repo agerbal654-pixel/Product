@@ -1,0 +1,958 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-10-04T18:22:45 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ELN_SPECIFICATION" pageWidth="842" pageHeight="595" orientation="Landscape" whenNoDataType="NoDataSection" columnWidth="782" leftMargin="30" rightMargin="30" topMargin="20" bottomMargin="20" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="3f1a51ff-6a17-4e65-89ef-21dac4fe80c6">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<style name="EvenOddBackground" forecolor="#000000">
+		<conditionalStyle>
+			<conditionExpression><![CDATA[new Boolean($V{REPORT_COUNT}.intValue() % 2 ==  1)]]></conditionExpression>
+			<style forecolor="#000000" backcolor="#CCFFFF"/>
+		</conditionalStyle>
+	</style>
+	<style name="Crosstab Data Text" hTextAlign="Center" hImageAlign="Center"/>
+	<subDataset name="DS_Spec_Limits" uuid="5497d9e2-f5a9-41e7-9333-90f2efd3a122">
+		<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+		<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+		<parameter name="specid" class="java.lang.String" isForPrompting="false"/>
+		<parameter name="specversionid" class="java.lang.String"/>
+		<queryString>
+			<![CDATA[SELECT
+   spl.paramlistid "PARAMLISTID",
+   spl.paramlistversionid "PARAMLISTVERSIONID",
+   spl.variantid "VARIANTID",
+   spl.paramid "PARAMID",
+   spl.paramtype "PARAMTYPE",
+   spl.limittypesequence "LIMITTYPESEQUENCE",
+   slt.limittypeid "LIMITTYPEID",
+   slt.condition "CONDITION",
+   spi.limitlabel "LIMITLABEL",
+   CASE
+      WHEN spi.allowanyparamlistflag = 'Y' THEN 'Any ParamList'
+      WHEN spi.allowanyparamlistflag = 'V' THEN 'Any ParamList Ver.'
+      ELSE 'no'
+   END ALLOWANYPARAMLISTFLAG,
+   spi.reportflag "REPORTFLAG",
+   spi.allowanyparamlistflag "ALLOWANYPARAMLISTFLAG",
+   spl.operator1 "OPERATOR1",
+   spl.value1 "VALUE1",
+   spl.operator2 "OPERATOR2",
+   spl.value2 "VALUE2"
+FROM
+   spec
+   INNER JOIN speclimittype slt
+      ON slt.specid = spec.specid
+      AND slt.specversionid = spec.specversionid
+   INNER JOIN specparamlimits spl
+      ON spl.specid = slt.specid
+      AND spl.specversionid = slt.specversionid
+      AND spl.limittypesequence = slt.limittypesequence
+   INNER JOIN specparamitems spi
+      ON spi.specid = spl.specid
+      AND spi.specversionid = spl.specversionid
+      AND (spi.paramlistid = spl.paramlistid
+         OR spi.allowanyparamlistflag = 'Y')
+      AND (spi.paramlistversionid = spl.paramlistversionid
+         OR spi.allowanyparamlistflag = 'V'
+         OR spi.allowanyparamlistflag = 'Y')
+      AND (spi.variantid = spl.variantid
+         OR spi.allowanyparamlistflag = 'Y')
+      AND spi.paramid = spl.paramid
+      AND spi.paramtype = spl.paramtype
+WHERE
+   spec.specid = $P{specid}
+   AND spec.specversionid = $P{specversionid}]]>
+		</queryString>
+		<field name="PARAMLISTID" class="java.lang.String"/>
+		<field name="PARAMLISTVERSIONID" class="java.lang.String"/>
+		<field name="VARIANTID" class="java.lang.String"/>
+		<field name="PARAMID" class="java.lang.String"/>
+		<field name="PARAMTYPE" class="java.lang.String"/>
+		<field name="LIMITTYPESEQUENCE" class="java.math.BigDecimal"/>
+		<field name="LIMITTYPEID" class="java.lang.String"/>
+		<field name="CONDITION" class="java.lang.String"/>
+		<field name="LIMITLABEL" class="java.lang.String"/>
+		<field name="ALLOWANYPARAMLISTFLAG" class="java.lang.String"/>
+		<field name="REPORTFLAG" class="java.lang.String"/>
+		<field name="COLUMN_12" class="java.lang.String"/>
+		<field name="OPERATOR1" class="java.lang.String"/>
+		<field name="VALUE1" class="java.lang.String"/>
+		<field name="OPERATOR2" class="java.lang.String"/>
+		<field name="VALUE2" class="java.lang.String"/>
+	</subDataset>
+	<parameter name="SAPPHIRE_CurrentUser" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[Current Sapphire SYSUSERID]]></parameterDescription>
+		<defaultValueExpression><![CDATA["<currentuser>"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportRoot" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[Root Folder where Report Files are Stored]]></parameterDescription>
+		<defaultValueExpression><![CDATA["./"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[Folder where this Report File is located]]></parameterDescription>
+		<defaultValueExpression><![CDATA["./"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_KEYID1List" class="java.lang.String">
+		<parameterDescription><![CDATA[list of KeyIDs in format 'asdf','asdf',etc or a subselect]]></parameterDescription>
+		<defaultValueExpression><![CDATA["'EnterTestIDHere'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_KEYID1" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[keyid list in format ID1','ID2',...,'IDn]]></parameterDescription>
+	</parameter>
+	<parameter name="SAPPHIRE_KEYID2" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[keyid list in format ID1','ID2',...,'IDn]]></parameterDescription>
+	</parameter>
+	<parameter name="SAPPHIRE_KEYID3" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[keyid list in format ID1','ID2',...,'IDn]]></parameterDescription>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportID" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[KeyID of the Report SDI]]></parameterDescription>
+		<defaultValueExpression><![CDATA["<Report1>"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportVersion" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[Version Number of the Report SDI]]></parameterDescription>
+		<defaultValueExpression><![CDATA["<1>"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportTitle" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[Title of the Report SDI.  Comes from the Description]]></parameterDescription>
+		<defaultValueExpression><![CDATA["<ReportTitle>"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_DatabaseName" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[Name of the Sapphire Database Connection]]></parameterDescription>
+		<defaultValueExpression><![CDATA["<databaseName>"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportEventID" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[ID of the Report Event for Controlled Reports]]></parameterDescription>
+	</parameter>
+	<parameter name="status" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT
+   s.specid "SPECID",
+   s.specversionid "SPECVERSIONID",
+   s.specdesc "SPECDESC",
+   CASE
+      WHEN s.versionstatus = 'P' THEN 'Provisional'
+      WHEN s.versionstatus = 'C' THEN 'Current'
+      WHEN s.versionstatus = 'A' THEN 'Active'
+      WHEN s.versionstatus = 'E' THEN 'Expired'
+      WHEN s.versionstatus = 'X' THEN 'Expired'
+   END VERSIONSTATUS,
+   CASE
+      WHEN s.ruletypeflag = 'B' THEN 'Banded'
+      WHEN s.ruletypeflag = 'S' THEN 'Structured'
+      WHEN s.ruletypeflag = 'C' THEN 'Custom'
+      WHEN s.ruletypeflag = 'E' THEN 'Expression'
+      ELSE s.ruletypeflag
+   END RULETYPEFLAG,
+   s.defaultcondition "DEFAULTCONDITION"
+FROM
+   spec s
+WHERE s.specid IN ($P!{SAPPHIRE_KEYID1List})
+AND (s.versionstatus = $P{status} OR isnull(len($P{status}), 0) = 0)]]>
+	</queryString>
+	<field name="SPECID" class="java.lang.String"/>
+	<field name="SPECVERSIONID" class="java.lang.String"/>
+	<field name="SPECDESC" class="java.lang.String"/>
+	<field name="VERSIONSTATUS" class="java.lang.String"/>
+	<field name="RULETYPEFLAG" class="java.lang.String"/>
+	<field name="DEFAULTCONDITION" class="java.lang.String"/>
+	<group name="SpecGroup">
+		<groupExpression><![CDATA[$F{SPECID}+$F{SPECVERSIONID}+$F{VERSIONSTATUS}]]></groupExpression>
+		<groupHeader>
+			<band height="69">
+				<rectangle radius="0">
+					<reportElement key="rectangle" mode="Opaque" x="0" y="0" width="782" height="20" forecolor="#CFC8F0" backcolor="#CFC8F0" uuid="34959979-d611-453d-93f9-f6ec047d109a"/>
+					<graphicElement>
+						<pen lineWidth="0.5" lineStyle="Solid" lineColor="#333333"/>
+					</graphicElement>
+				</rectangle>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+					<reportElement key="textField" stretchType="RelativeToTallestObject" mode="Transparent" x="122" y="0" width="660" height="20" uuid="07f042eb-7604-4417-9051-584b47868c05"/>
+					<box leftPadding="2" rightPadding="2">
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement>
+						<font fontName="Arial Unicode MS" size="14"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{SPECID}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement key="element-94" mode="Transparent" x="0" y="0" width="100" height="20" forecolor="#000000" uuid="062e533d-2de9-48bf-92cc-c62bb062d31d"/>
+					<box leftPadding="2" rightPadding="2">
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement>
+						<font fontName="Arial Unicode MS" size="14" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Specification]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+					<reportElement key="textField" stretchType="RelativeToTallestObject" mode="Transparent" x="100" y="36" width="115" height="14" uuid="0315dd60-1492-489c-9872-8213f045ff71"/>
+					<box leftPadding="2" rightPadding="2">
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement>
+						<font fontName="Arial Unicode MS" size="10"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{SPECVERSIONID}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+					<reportElement key="textField" stretchType="RelativeToTallestObject" mode="Transparent" x="100" y="22" width="682" height="14" uuid="67596ef7-a10b-4d98-bcb5-73a73318d02d"/>
+					<box leftPadding="2" rightPadding="2">
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement>
+						<font fontName="Arial Unicode MS" size="10"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{SPECDESC} == null ? "N/A" : $F{SPECDESC}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+					<reportElement key="textField" stretchType="RelativeToTallestObject" mode="Transparent" x="100" y="50" width="115" height="14" uuid="dde1e7d7-5ee6-4d11-87b6-74f0af6f8221"/>
+					<box leftPadding="2" rightPadding="2">
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement>
+						<font fontName="Arial Unicode MS" size="10"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{VERSIONSTATUS}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="0" y="22" width="100" height="14" uuid="8894f9d9-e6d2-4e8e-b32e-a1f0d4dd9ab1"/>
+					<textElement>
+						<font fontName="Arial Unicode MS" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Description:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="0" y="36" width="100" height="14" uuid="22cfbb72-b36e-4c7d-9574-6893e9d46f37"/>
+					<textElement>
+						<font fontName="Arial Unicode MS" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Version:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="0" y="50" width="100" height="14" uuid="95343627-65ea-4b12-a311-ae2daad8b013"/>
+					<textElement>
+						<font fontName="Arial Unicode MS" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Status:]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+					<reportElement key="textField" stretchType="RelativeToTallestObject" mode="Transparent" x="326" y="50" width="208" height="14" uuid="4e38bc0e-3962-479e-a9d3-035d36370faa"/>
+					<box leftPadding="2" rightPadding="2">
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement>
+						<font fontName="Arial Unicode MS" size="10"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{DEFAULTCONDITION} == null ? "N/A" : $F{DEFAULTCONDITION}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+					<reportElement key="textField" stretchType="RelativeToTallestObject" mode="Transparent" x="326" y="36" width="208" height="14" uuid="c7f24a32-9e7e-48a4-908f-533bfd020efb"/>
+					<box leftPadding="2" rightPadding="2">
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement>
+						<font fontName="Arial Unicode MS" size="10"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{RULETYPEFLAG} == null ? "N/A" : $F{RULETYPEFLAG}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="226" y="50" width="100" height="14" uuid="37333563-1690-4cad-8513-a67024684406"/>
+					<textElement>
+						<font fontName="Arial Unicode MS" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Default Condition:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="226" y="36" width="100" height="14" uuid="4f73e23b-3cec-4077-864b-285e3a74970d"/>
+					<textElement>
+						<font fontName="Arial Unicode MS" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Rule Type:]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="24">
+				<staticText>
+					<reportElement key="" positionType="FixRelativeToBottom" x="20" y="0" width="183" height="17" isRemoveLineWhenBlank="true" isPrintWhenDetailOverflows="true" uuid="8fc0d4a2-1df4-4925-a849-af6105f44dec"/>
+					<box>
+						<bottomPen lineWidth="0.0"/>
+					</box>
+					<textElement verticalAlignment="Top">
+						<font fontName="Arial Unicode MS" size="10" isBold="true" isUnderline="false"/>
+					</textElement>
+					<text><![CDATA[No Limit Type Defined]]></text>
+				</staticText>
+				<crosstab>
+					<reportElement key="table" positionType="Float" mode="Transparent" x="20" y="0" width="762" height="17" isRemoveLineWhenBlank="true" uuid="5b246441-3605-42ef-afc5-80580bf00015"/>
+					<crosstabDataset>
+						<dataset>
+							<datasetRun subDataset="DS_Spec_Limits" uuid="21cd9771-fabc-4ec9-93d3-2f4982ed5b0b">
+								<datasetParameter name="specid">
+									<datasetParameterExpression><![CDATA[$F{SPECID}]]></datasetParameterExpression>
+								</datasetParameter>
+								<datasetParameter name="specversionid">
+									<datasetParameterExpression><![CDATA[$F{SPECVERSIONID}]]></datasetParameterExpression>
+								</datasetParameter>
+								<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+							</datasetRun>
+						</dataset>
+					</crosstabDataset>
+					<crosstabHeaderCell>
+						<cellContents backcolor="#EEEDED" mode="Opaque">
+							<box leftPadding="0">
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<staticText>
+								<reportElement positionType="Float" stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="0" width="84" height="14" isPrintWhenDetailOverflows="true" uuid="eb7cb566-081d-4741-b502-1f355599baa0"/>
+								<box leftPadding="2"/>
+								<textElement textAlignment="Left" verticalAlignment="Top">
+									<font fontName="Arial Unicode MS" isBold="true"/>
+								</textElement>
+								<text><![CDATA[Parameter List]]></text>
+							</staticText>
+							<staticText>
+								<reportElement positionType="Float" stretchType="RelativeToBandHeight" mode="Transparent" x="84" y="0" width="95" height="14" isPrintWhenDetailOverflows="true" uuid="038da517-ca0b-485a-b721-c754dd28b24e"/>
+								<box leftPadding="2"/>
+								<textElement textAlignment="Left" verticalAlignment="Top">
+									<font fontName="Arial Unicode MS" isBold="true"/>
+								</textElement>
+								<text><![CDATA[Parameter Type]]></text>
+							</staticText>
+							<staticText>
+								<reportElement positionType="Float" stretchType="RelativeToBandHeight" mode="Transparent" x="179" y="0" width="89" height="14" isPrintWhenDetailOverflows="true" uuid="9abde8e2-f918-470b-b65f-bb663626ff3e"/>
+								<box leftPadding="2"/>
+								<textElement textAlignment="Left" verticalAlignment="Top">
+									<font fontName="Arial Unicode MS" isBold="true"/>
+								</textElement>
+								<text><![CDATA[Limit Label]]></text>
+							</staticText>
+							<staticText>
+								<reportElement positionType="Float" stretchType="RelativeToBandHeight" mode="Transparent" x="268" y="0" width="73" height="14" isPrintWhenDetailOverflows="true" uuid="18edef16-8b25-4922-8b3a-a7382e648ef0"/>
+								<box leftPadding="2"/>
+								<textElement textAlignment="Left" verticalAlignment="Top">
+									<font fontName="Arial Unicode MS" isBold="true"/>
+								</textElement>
+								<text><![CDATA[Any]]></text>
+							</staticText>
+							<staticText>
+								<reportElement positionType="Float" stretchType="RelativeToBandHeight" mode="Transparent" x="341" y="0" width="39" height="14" isPrintWhenDetailOverflows="true" uuid="0e73d3cc-849a-4f05-b7f7-b12bdc01e9f4"/>
+								<box leftPadding="2"/>
+								<textElement textAlignment="Left" verticalAlignment="Top">
+									<font fontName="Arial Unicode MS" isBold="true"/>
+								</textElement>
+								<text><![CDATA[Report]]></text>
+							</staticText>
+						</cellContents>
+					</crosstabHeaderCell>
+					<rowGroup name="PARAMLISTDETAIL" width="84">
+						<bucket class="java.lang.String">
+							<bucketExpression><![CDATA[$F{PARAMLISTID} + ";" + $F{PARAMLISTVERSIONID} + ";" + $F{VARIANTID}]]></bucketExpression>
+						</bucket>
+						<crosstabRowHeader>
+							<cellContents backcolor="#FFFFFF" mode="Opaque">
+								<box leftPadding="0">
+									<topPen lineWidth="0.5"/>
+									<leftPen lineWidth="0.5"/>
+									<bottomPen lineWidth="0.5"/>
+									<rightPen lineWidth="0.5"/>
+								</box>
+								<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+									<reportElement positionType="Float" mode="Transparent" x="0" y="0" width="84" height="14" isPrintWhenDetailOverflows="true" uuid="4309672d-e3e2-455b-9f96-43d6930e1c5b"/>
+									<box leftPadding="2"/>
+									<textElement textAlignment="Left" verticalAlignment="Top">
+										<font fontName="Arial Unicode MS" size="8"/>
+									</textElement>
+									<textFieldExpression><![CDATA[$V{PARAMLISTDETAIL}]]></textFieldExpression>
+								</textField>
+							</cellContents>
+						</crosstabRowHeader>
+						<crosstabTotalRowHeader>
+							<cellContents>
+								<box leftPadding="0">
+									<topPen lineWidth="0.5"/>
+									<leftPen lineWidth="0.5"/>
+									<bottomPen lineWidth="0.5"/>
+									<rightPen lineWidth="0.5"/>
+								</box>
+							</cellContents>
+						</crosstabTotalRowHeader>
+					</rowGroup>
+					<rowGroup name="PARAMPARAMTYPE" width="95">
+						<bucket class="java.lang.String">
+							<bucketExpression><![CDATA[$F{PARAMID} + " (" + $F{PARAMTYPE} + ")"]]></bucketExpression>
+						</bucket>
+						<crosstabRowHeader>
+							<cellContents backcolor="#FFFFFF" mode="Opaque">
+								<box leftPadding="0">
+									<topPen lineWidth="0.5"/>
+									<leftPen lineWidth="0.5"/>
+									<bottomPen lineWidth="0.5"/>
+									<rightPen lineWidth="0.5"/>
+								</box>
+								<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+									<reportElement positionType="Float" mode="Transparent" x="0" y="0" width="95" height="14" isPrintWhenDetailOverflows="true" uuid="eb1b835f-1578-4164-b37c-719a7fbb2374"/>
+									<box leftPadding="2"/>
+									<textElement textAlignment="Left" verticalAlignment="Top">
+										<font fontName="Arial Unicode MS" size="8"/>
+									</textElement>
+									<textFieldExpression><![CDATA[$V{PARAMPARAMTYPE}]]></textFieldExpression>
+								</textField>
+							</cellContents>
+						</crosstabRowHeader>
+						<crosstabTotalRowHeader>
+							<cellContents>
+								<box leftPadding="0">
+									<topPen lineWidth="0.5"/>
+									<leftPen lineWidth="0.5"/>
+									<bottomPen lineWidth="0.5"/>
+									<rightPen lineWidth="0.5"/>
+								</box>
+							</cellContents>
+						</crosstabTotalRowHeader>
+					</rowGroup>
+					<rowGroup name="LIMITLABEL" width="89">
+						<bucket class="java.lang.String">
+							<bucketExpression><![CDATA[$F{LIMITLABEL}]]></bucketExpression>
+						</bucket>
+						<crosstabRowHeader>
+							<cellContents>
+								<box>
+									<topPen lineWidth="0.5"/>
+									<leftPen lineWidth="0.5"/>
+									<bottomPen lineWidth="0.5"/>
+									<rightPen lineWidth="0.5"/>
+								</box>
+								<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+									<reportElement positionType="Float" mode="Transparent" x="0" y="0" width="89" height="14" isPrintWhenDetailOverflows="true" uuid="5411b762-8abb-4592-ae2e-bbc05473f1ab"/>
+									<box leftPadding="2"/>
+									<textElement textAlignment="Left" verticalAlignment="Top">
+										<font fontName="Arial Unicode MS" size="8"/>
+									</textElement>
+									<textFieldExpression><![CDATA[$V{LIMITLABEL} == null ? "N/A" : $V{LIMITLABEL}]]></textFieldExpression>
+								</textField>
+							</cellContents>
+						</crosstabRowHeader>
+						<crosstabTotalRowHeader>
+							<cellContents/>
+						</crosstabTotalRowHeader>
+					</rowGroup>
+					<rowGroup name="ALLOWANYPARAMLISTFLAG" width="73">
+						<bucket class="java.lang.String">
+							<bucketExpression><![CDATA[$F{ALLOWANYPARAMLISTFLAG}]]></bucketExpression>
+						</bucket>
+						<crosstabRowHeader>
+							<cellContents>
+								<box>
+									<topPen lineWidth="0.5"/>
+									<leftPen lineWidth="0.5"/>
+									<bottomPen lineWidth="0.5"/>
+									<rightPen lineWidth="0.5"/>
+								</box>
+								<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+									<reportElement positionType="Float" mode="Transparent" x="0" y="0" width="73" height="14" isPrintWhenDetailOverflows="true" uuid="dc2307ae-93c2-4a81-afd1-7b91d21d4acf"/>
+									<box leftPadding="2"/>
+									<textElement textAlignment="Left" verticalAlignment="Top">
+										<font fontName="Arial Unicode MS" size="8"/>
+									</textElement>
+									<textFieldExpression><![CDATA[$V{ALLOWANYPARAMLISTFLAG}]]></textFieldExpression>
+								</textField>
+							</cellContents>
+						</crosstabRowHeader>
+						<crosstabTotalRowHeader>
+							<cellContents/>
+						</crosstabTotalRowHeader>
+					</rowGroup>
+					<rowGroup name="REPORTFLAG" width="39">
+						<bucket class="java.lang.String">
+							<bucketExpression><![CDATA[$F{REPORTFLAG}]]></bucketExpression>
+						</bucket>
+						<crosstabRowHeader>
+							<cellContents>
+								<box>
+									<topPen lineWidth="0.5"/>
+									<leftPen lineWidth="0.5"/>
+									<bottomPen lineWidth="0.5"/>
+									<rightPen lineWidth="0.5"/>
+								</box>
+								<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+									<reportElement positionType="Float" mode="Transparent" x="0" y="0" width="39" height="14" isPrintWhenDetailOverflows="true" uuid="a982606f-dbbe-456f-86f9-a8acba99812c"/>
+									<box leftPadding="2"/>
+									<textElement textAlignment="Left" verticalAlignment="Top">
+										<font fontName="Arial Unicode MS" size="8"/>
+									</textElement>
+									<textFieldExpression><![CDATA[$V{REPORTFLAG} == null ? "N/A" : $V{REPORTFLAG}]]></textFieldExpression>
+								</textField>
+							</cellContents>
+						</crosstabRowHeader>
+						<crosstabTotalRowHeader>
+							<cellContents/>
+						</crosstabTotalRowHeader>
+					</rowGroup>
+					<columnGroup name="LIMITSEQTYPEID" height="14">
+						<bucket class="java.lang.String">
+							<bucketExpression><![CDATA[$F{LIMITTYPESEQUENCE}.toString() + $F{LIMITTYPEID} + " = " + $F{CONDITION}]]></bucketExpression>
+						</bucket>
+						<crosstabColumnHeader>
+							<cellContents backcolor="#CCCCCC" mode="Opaque">
+								<box leftPadding="0">
+									<topPen lineWidth="0.5"/>
+									<leftPen lineWidth="0.5"/>
+									<bottomPen lineWidth="0.5"/>
+									<rightPen lineWidth="0.5"/>
+								</box>
+								<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+									<reportElement positionType="Float" stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="0" width="59" height="14" isPrintWhenDetailOverflows="true" uuid="9e51f092-d521-44b7-a257-f4c240bddaea"/>
+									<box leftPadding="2"/>
+									<textElement textAlignment="Left" verticalAlignment="Top">
+										<font fontName="Arial Unicode MS" size="8" isBold="true"/>
+									</textElement>
+									<textFieldExpression><![CDATA[$V{LIMITSEQTYPEID}.substring( 1 )]]></textFieldExpression>
+								</textField>
+							</cellContents>
+						</crosstabColumnHeader>
+						<crosstabTotalColumnHeader>
+							<cellContents>
+								<box leftPadding="0">
+									<topPen lineWidth="0.5"/>
+									<leftPen lineWidth="0.5"/>
+									<bottomPen lineWidth="0.5"/>
+									<rightPen lineWidth="0.5"/>
+								</box>
+							</cellContents>
+						</crosstabTotalColumnHeader>
+					</columnGroup>
+					<measure name="LIMITDEFMeasure" class="java.lang.String">
+						<measureExpression><![CDATA[$F{OPERATOR1} == null ?
+	"N/A" :
+    $F{VALUE1} == null ?
+        $F{OPERATOR1} :
+        $F{OPERATOR2} == null ?
+            $F{OPERATOR1} + " " + $F{VALUE1} :
+            $F{VALUE2} == null ?
+                $F{OPERATOR1} + " " + $F{VALUE1} + " " + $F{OPERATOR2} :
+                $F{OPERATOR1} + " " + $F{VALUE1} + " " + $F{OPERATOR2} + " " + $F{VALUE2}]]></measureExpression>
+					</measure>
+					<crosstabCell width="59" height="14">
+						<cellContents>
+							<box leftPadding="0">
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="false">
+								<reportElement positionType="Float" mode="Transparent" x="0" y="0" width="59" height="14" isPrintWhenDetailOverflows="true" uuid="3bf5eb0f-0ada-480b-af3a-f532ee3bbb4b"/>
+								<box leftPadding="2"/>
+								<textElement textAlignment="Left" verticalAlignment="Top">
+									<font fontName="Arial Unicode MS" size="8"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{LIMITDEFMeasure}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabCell>
+					<crosstabCell height="25" rowTotalGroup="PARAMLISTDETAIL">
+						<cellContents backcolor="#B30000" mode="Opaque">
+							<box leftPadding="0">
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField>
+								<reportElement style="Crosstab Data Text" x="0" y="0" width="50" height="25" forecolor="#FFFFFF" uuid="7b703d14-ffae-499c-b501-c0ee2d872950"/>
+								<textFieldExpression><![CDATA[$V{LIMITDEFMeasure}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabCell>
+					<crosstabCell width="50" columnTotalGroup="LIMITSEQTYPEID">
+						<cellContents backcolor="#FFBFBF" mode="Opaque">
+							<box leftPadding="0">
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField>
+								<reportElement style="Crosstab Data Text" x="0" y="0" width="50" height="25" uuid="23cb1404-724e-4bef-ac66-c0ca20dfcfc6"/>
+								<textFieldExpression><![CDATA[$V{LIMITDEFMeasure}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabCell>
+					<crosstabCell rowTotalGroup="PARAMLISTDETAIL" columnTotalGroup="LIMITSEQTYPEID">
+						<cellContents backcolor="#B30000" mode="Opaque">
+							<box leftPadding="0">
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField>
+								<reportElement style="Crosstab Data Text" x="0" y="0" width="50" height="25" forecolor="#FFFFFF" uuid="f9b48632-8bcc-4d69-b244-b5c790cbcc8a"/>
+								<textFieldExpression><![CDATA[$V{LIMITDEFMeasure}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabCell>
+					<crosstabCell height="25" rowTotalGroup="PARAMPARAMTYPE">
+						<cellContents backcolor="#FFBFBF" mode="Opaque">
+							<box leftPadding="0">
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField>
+								<reportElement style="Crosstab Data Text" x="0" y="0" width="50" height="25" uuid="2dbe65cb-9a51-4f6d-baf1-96a9157321d6"/>
+								<textFieldExpression><![CDATA[$V{LIMITDEFMeasure}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabCell>
+					<crosstabCell rowTotalGroup="PARAMPARAMTYPE" columnTotalGroup="LIMITSEQTYPEID">
+						<cellContents backcolor="#FFBFBF" mode="Opaque">
+							<box leftPadding="0">
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField>
+								<reportElement style="Crosstab Data Text" x="0" y="0" width="50" height="25" uuid="029b3c54-6c0a-4d1c-ae16-53508a72c839"/>
+								<textFieldExpression><![CDATA[$V{LIMITDEFMeasure}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabCell>
+					<crosstabCell rowTotalGroup="LIMITLABEL">
+						<cellContents/>
+					</crosstabCell>
+					<crosstabCell rowTotalGroup="LIMITLABEL" columnTotalGroup="LIMITSEQTYPEID">
+						<cellContents/>
+					</crosstabCell>
+					<crosstabCell rowTotalGroup="ALLOWANYPARAMLISTFLAG">
+						<cellContents/>
+					</crosstabCell>
+					<crosstabCell rowTotalGroup="ALLOWANYPARAMLISTFLAG" columnTotalGroup="LIMITSEQTYPEID">
+						<cellContents/>
+					</crosstabCell>
+					<crosstabCell rowTotalGroup="REPORTFLAG">
+						<cellContents/>
+					</crosstabCell>
+					<crosstabCell rowTotalGroup="REPORTFLAG" columnTotalGroup="LIMITSEQTYPEID">
+						<cellContents/>
+					</crosstabCell>
+				</crosstab>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<pageHeader>
+		<band height="71" splitType="Stretch">
+			<image>
+				<reportElement mode="Transparent" x="0" y="0" width="139" height="36" uuid="924ad96a-b67b-446d-9183-ccafe7877532"/>
+				<imageExpression><![CDATA[$P{SAPPHIRE_ReportPath}+"/../images/logoTagline.png"]]></imageExpression>
+			</image>
+			<staticText>
+				<reportElement key="staticText" x="0" y="0" width="782" height="40" uuid="03e7e4d2-071a-4407-8576-8304e754aa27"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center">
+					<font fontName="Arial Unicode MS" size="28" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Specification Report]]></text>
+			</staticText>
+			<line>
+				<reportElement key="line" x="0" y="0" width="782" height="1" forecolor="#000000" uuid="6a0abe0b-ffd6-4fcc-b5b0-da7e8f4fb888"/>
+				<graphicElement>
+					<pen lineWidth="2.0" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<textField isStretchWithOverflow="true" evaluationTime="Auto">
+				<reportElement x="0" y="38" width="782" height="5" isRemoveLineWhenBlank="true" uuid="3dc38c59-b1b6-4795-9dac-aa65ac40b665">
+					<printWhenExpression><![CDATA[$V{PAGE_NUMBER}.equals(1)]]></printWhenExpression>
+				</reportElement>
+				<box bottomPadding="2"/>
+				<textElement>
+					<font fontName="Arial Unicode MS"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{REPORT_SCRIPTLET}.text( "address" )]]></textFieldExpression>
+			</textField>
+			<frame>
+				<reportElement positionType="Float" mode="Transparent" x="0" y="43" width="782" height="28" backcolor="#FFFFFF" uuid="bfd9cc2a-370c-4d26-bd2b-e7c720d7079a"/>
+				<line>
+					<reportElement key="line" x="0" y="0" width="782" height="1" forecolor="#000000" uuid="88df6497-cb1e-474e-9b0a-d9c1130c4f5f"/>
+					<graphicElement>
+						<pen lineWidth="2.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<staticText>
+					<reportElement x="0" y="0" width="782" height="14" isRemoveLineWhenBlank="true" uuid="9ab7fb17-5cd9-4302-9790-07ec23cb5110">
+						<printWhenExpression><![CDATA[$V{PAGE_NUMBER}.equals(1)]]></printWhenExpression>
+					</reportElement>
+					<textElement>
+						<font fontName="Arial Unicode MS" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Input Parameters]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="0" y="13" width="123" height="14" isRemoveLineWhenBlank="true" uuid="179531eb-93ed-4b73-9323-9d34039f8c65">
+						<printWhenExpression><![CDATA[$V{PAGE_NUMBER}.equals(1)]]></printWhenExpression>
+					</reportElement>
+					<textElement textAlignment="Right">
+						<font fontName="Arial Unicode MS" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Specification(s): ]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" evaluationTime="Auto" isBlankWhenNull="false">
+					<reportElement x="123" y="13" width="659" height="14" uuid="40a6b4cb-3b64-42b9-9568-73fa9bdddeed">
+						<printWhenExpression><![CDATA[$V{PAGE_NUMBER}.equals(1)]]></printWhenExpression>
+					</reportElement>
+					<textElement>
+						<font fontName="Arial Unicode MS"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$P{SAPPHIRE_KEYID1List}]]></textFieldExpression>
+				</textField>
+			</frame>
+		</band>
+	</pageHeader>
+	<pageFooter>
+		<band height="30" splitType="Stretch">
+			<textField pattern="" isBlankWhenNull="false">
+				<reportElement key="textPageNumber" x="638" y="0" width="109" height="14" uuid="92e08c9a-02cd-4ffa-92d4-3c5ec8efe7a2"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Right">
+					<font fontName="Arial Unicode MS" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Page " + $V{PAGE_NUMBER} + " of "]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report" pattern="" isBlankWhenNull="false">
+				<reportElement key="textTotalPages" x="747" y="0" width="36" height="14" forecolor="#000000" backcolor="#FFFFFF" uuid="b01e065c-d9d9-4893-a523-fec32ebdc080"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Top" rotation="None">
+					<font fontName="Arial Unicode MS" size="10" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[" " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField pattern="" isBlankWhenNull="false">
+				<reportElement key="textCurrentDate" x="298" y="14" width="28" height="14" uuid="98b8c97b-53c6-4306-bafa-07d9c04cb709"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement>
+					<font fontName="Arial Unicode MS" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA["On: "]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="false">
+				<reportElement key="textCurrentUser" x="298" y="0" width="208" height="14" uuid="c7f15131-7ce2-4ac0-81c2-5feea6f4fba9"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement>
+					<font fontName="Arial Unicode MS"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Generated By: " + $P{SAPPHIRE_CurrentUser}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="false">
+				<reportElement key="textReport" x="0" y="0" width="194" height="14" uuid="7bd7a998-6c59-4328-9485-a02844c77f30"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement>
+					<font fontName="Arial Unicode MS" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Report: " + $P{SAPPHIRE_ReportID} + " v" + $P{SAPPHIRE_ReportVersion}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="false">
+				<reportElement key="textDatabase" x="0" y="14" width="194" height="14" uuid="985900f1-d43a-4508-b258-f1bafc0ee234"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement>
+					<font fontName="Arial Unicode MS" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Database: " + $P{SAPPHIRE_DatabaseName}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement key="line" x="0" y="0" width="782" height="1" forecolor="#000000" uuid="ffcbf985-41e8-40d2-bd95-ddd54afa3089"/>
+				<graphicElement>
+					<pen lineWidth="2.0" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" x="633" y="14" width="149" height="14" uuid="96469732-d8b7-4f96-bc7a-d2c774778712"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Right">
+					<font fontName="Arial Unicode MS"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{SAPPHIRE_ReportEventID} == null ? "" : "Report Event ID: " + $P{SAPPHIRE_ReportEventID}]]></textFieldExpression>
+			</textField>
+			<textField pattern="" isBlankWhenNull="false">
+				<reportElement key="textCurrentDate" x="326" y="14" width="180" height="14" uuid="0f58d0ab-13c6-4e3c-bc26-2b52cb231239"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement>
+					<font fontName="Arial Unicode MS" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2(new Date(), (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+	<noData>
+		<band height="110">
+			<staticText>
+				<reportElement positionType="FixRelativeToBottom" x="0" y="74" width="100" height="14" uuid="7638e32a-e45c-4c2c-a0cf-8ec431b04358"/>
+				<textElement>
+					<font fontName="Arial Unicode MS" isBold="true"/>
+				</textElement>
+				<text><![CDATA[No data found]]></text>
+			</staticText>
+			<image>
+				<reportElement mode="Transparent" x="0" y="0" width="139" height="36" uuid="3d13e39f-5866-4c5d-b709-01086bda7e12"/>
+				<imageExpression><![CDATA[$P{SAPPHIRE_ReportPath}+"/../images/logoTagline.png"]]></imageExpression>
+			</image>
+			<staticText>
+				<reportElement key="staticText" x="0" y="0" width="782" height="40" uuid="e6b9db5a-fc74-41b1-abb1-f98a7100f764"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center">
+					<font fontName="Arial Unicode MS" size="28" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Specification Report]]></text>
+			</staticText>
+			<line>
+				<reportElement key="line" x="0" y="0" width="782" height="1" forecolor="#000000" uuid="fd16014b-1972-4ff3-9513-906c34a4e9fa"/>
+				<graphicElement>
+					<pen lineWidth="2.0" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<textField isStretchWithOverflow="true" evaluationTime="Auto">
+				<reportElement x="0" y="38" width="782" height="5" isRemoveLineWhenBlank="true" uuid="dbc9bae5-a119-4165-a5d7-600aea492328">
+					<printWhenExpression><![CDATA[$V{PAGE_NUMBER}.equals(1)]]></printWhenExpression>
+				</reportElement>
+				<box bottomPadding="2"/>
+				<textElement>
+					<font fontName="Arial Unicode MS"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{REPORT_SCRIPTLET}.text( "address" )]]></textFieldExpression>
+			</textField>
+			<frame>
+				<reportElement positionType="Float" mode="Transparent" x="0" y="43" width="782" height="28" backcolor="#FFFFFF" uuid="ce926e57-5c0f-4c5f-885b-60ca5ee60b1f"/>
+				<line>
+					<reportElement key="line" x="0" y="0" width="782" height="1" forecolor="#000000" uuid="13cc9059-eade-41ce-aef8-8f29d09ef427"/>
+					<graphicElement>
+						<pen lineWidth="2.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<staticText>
+					<reportElement x="0" y="0" width="782" height="14" isRemoveLineWhenBlank="true" uuid="6e8b1bfa-0710-443c-b85d-6b033f165e9b">
+						<printWhenExpression><![CDATA[$V{PAGE_NUMBER}.equals(1)]]></printWhenExpression>
+					</reportElement>
+					<textElement>
+						<font fontName="Arial Unicode MS" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Input Parameters]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="0" y="13" width="123" height="14" isRemoveLineWhenBlank="true" uuid="13b48b94-42d2-4a6e-aee5-143a94e79757">
+						<printWhenExpression><![CDATA[$V{PAGE_NUMBER}.equals(1)]]></printWhenExpression>
+					</reportElement>
+					<textElement textAlignment="Right">
+						<font fontName="Arial Unicode MS" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Specification(s): ]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" evaluationTime="Auto" isBlankWhenNull="false">
+					<reportElement x="123" y="13" width="659" height="14" uuid="006ef4df-5bab-420c-84c4-7306211faddc">
+						<printWhenExpression><![CDATA[$V{PAGE_NUMBER}.equals(1)]]></printWhenExpression>
+					</reportElement>
+					<textElement>
+						<font fontName="Arial Unicode MS"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$P{SAPPHIRE_KEYID1List}]]></textFieldExpression>
+				</textField>
+			</frame>
+		</band>
+	</noData>
+</jasperReport>

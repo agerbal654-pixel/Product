@@ -1,0 +1,482 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-09-08T14:06:22 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="PickList" pageWidth="861" pageHeight="595" orientation="Landscape" columnWidth="861" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" isIgnorePagination="true" uuid="fa525890-e44b-4059-bc3b-2ff5a14dd526">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="danone"/>
+	<property name="com.jaspersoft.studio.property.dataset.dialog.DatasetDialog.sash.w1" value="806"/>
+	<property name="com.jaspersoft.studio.property.dataset.dialog.DatasetDialog.sash.w2" value="183"/>
+	<property name="net.sf.jasperreports.export.xls.white.page.background" value="false"/>
+	<property name="ireport.zoom" value="1.7715610000000017"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<parameter name="workorder" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="workorder_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'" + $P{workorder}.replaceAll("%3B", "','").replaceAll(";","','") + "'"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT 
+
+    W.WORKORDERID,
+	W.WORKORDERDESC,
+	W.WORKORDERTYPE,
+	W.WORKORDERLABEL,
+	W.WORKORDERSTATUS,
+    --to_char(W.DUEDT, 'DD/MM/YYYY') AS due_date, 
+    format(W.DUEDT,'dd/MM/yyyy') AS due_date, --Migration from Oracle to MSS
+	W.GRACEPERIODUNITS,
+	W.STUDYID AS sl_code,
+	W.SCHEDULEPLANID,
+	W.SCHEDULEPLANITEMID,
+	W.SOURCESDCID,
+	W.SOURCEKEYID1,
+	W.GRACEPERIOD,
+	W.GRACEPERIODTIMEUNIT,
+	c.conditionlabel AS condition,
+	st.studydesc AS product_name,
+    --to_char(ST.u_bestbeforedt, 'DD/MM/YYYY') AS bbd, 
+    format(ST.u_bestbeforedt,'dd/MM/yyyy') AS bbd, --Migration from Oracle to MSS
+    St.containertypeid AS container,
+    s.s_sampleid AS sample_id,
+    t.ownerdepartmentid AS laboratory,
+	t.u_nbcontainer AS pull_amount,
+    t.qtycurrent,
+	str.schedulerulelabel AS timepoint,
+    s.conditionlabel,
+    data_location.location
+    
+FROM WORKORDER W
+JOIN schedulecondition c
+	ON c.scheduleplanid = w.scheduleplanid
+    
+JOIN scheduleplanitem i
+	ON i.scheduleplanid  = w.scheduleplanid
+	AND i.scheduleplanitemid = w.scheduleplanitemid
+	AND i.scheduleconditionid = c.scheduleconditionid
+    
+JOIN scheduletimerule str
+	ON str.scheduletimeruleid  = i.scheduletimeruleid
+	AND str.scheduleplanid = w.scheduleplanid
+    
+LEFT JOIN S_SAMPLE S
+    ON s.workorderid = w.workorderid
+    and s.SCHEDULERULELABEL = str.schedulerulelabel
+    
+LEFT JOIN trackitem t
+    ON t.linksdcid = 'Sample'
+    and t.linkkeyid1 = s.s_sampleid
+    
+LEFT JOIN storageunit su
+    ON su.storageunitid = t.currentstorageunitid
+    
+LEFT JOIN STUDY ST
+    ON st.studyid = w.studyid
+    
+left join (
+
+        select 
+        --LISTAGG(location , ', ') WITHIN GROUP (ORDER BY location) location
+        STUFF(( --Migration from Oracle to MSS
+       SELECT ', ' + location
+        
+        from (
+        
+        select distinct su.labelpath as location
+        
+        from WORKORDER W
+        
+        JOIN schedulecondition c
+            ON c.scheduleplanid = w.scheduleplanid
+        
+        JOIN scheduleplanitem i
+            ON i.scheduleplanid  = w.scheduleplanid
+            AND i.scheduleplanitemid = w.scheduleplanitemid
+            AND i.scheduleconditionid = c.scheduleconditionid
+        
+        JOIN scheduletimerule str
+            ON str.scheduletimeruleid  = i.scheduletimeruleid
+            AND str.scheduleplanid = w.scheduleplanid
+        
+        JOIN v_stabilitystudy vss
+            on vss.scheduleplanid = c.scheduleplanid
+            and vss.scheduleplanitemid = i.scheduleplanitemid
+            and vss.scheduleconditionid = c.scheduleconditionid
+            and vss.scheduletimeruleid = str.scheduletimeruleid
+            and vss.timepoint_usersequence = str.usersequence
+         
+         LEFT JOIN trackitem t
+            ON t.trackitemid = vss.trackitemid
+         
+         LEFT JOIN storageunit su
+            ON su.storageunitid = t.currentstorageunitid
+         
+         WHERE W.WORKORDERID IN ($P!{workorder_sql})
+         
+         group by c.conditionlabel, su.labelpath) sfq
+          
+          FOR XML PATH('')), 1, LEN(','), '') AS location
+        
+        ,c_l 
+        
+        from (select distinct su.labelpath as location, c.conditionlabel as c_l
+        
+        from WORKORDER W
+        
+        JOIN schedulecondition c
+            ON c.scheduleplanid = w.scheduleplanid
+        
+        JOIN scheduleplanitem i
+            ON i.scheduleplanid  = w.scheduleplanid
+            AND i.scheduleplanitemid = w.scheduleplanitemid
+            AND i.scheduleconditionid = c.scheduleconditionid
+        
+        JOIN scheduletimerule str
+            ON str.scheduletimeruleid  = i.scheduletimeruleid
+            AND str.scheduleplanid = w.scheduleplanid
+        
+        JOIN v_stabilitystudy vss
+            on vss.scheduleplanid = c.scheduleplanid
+            and vss.scheduleplanitemid = i.scheduleplanitemid
+            and vss.scheduleconditionid = c.scheduleconditionid
+            and vss.scheduletimeruleid = str.scheduletimeruleid
+            and vss.timepoint_usersequence = str.usersequence
+        
+        LEFT JOIN trackitem t
+            ON t.trackitemid = vss.trackitemid
+        
+        LEFT JOIN storageunit su
+            ON su.storageunitid = t.currentstorageunitid
+            
+    WHERE W.WORKORDERID IN ($P!{workorder_sql})
+    
+    group by c.conditionlabel, su.labelpath) sq group by c_l) data_location on data_location.c_l = c.conditionlabel
+    
+WHERE W.WORKORDERID IN ($P!{workorder_sql})
+ORDER BY S.conditionlabel, su.labelpath, W.WORKORDERID, t.u_nbcontainer, s.s_sampleid]]>
+	</queryString>
+	<field name="WORKORDERID" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="WORKORDERID"/>
+	</field>
+	<field name="WORKORDERDESC" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="WORKORDERDESC"/>
+	</field>
+	<field name="WORKORDERTYPE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="WORKORDERTYPE"/>
+	</field>
+	<field name="WORKORDERLABEL" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="WORKORDERLABEL"/>
+	</field>
+	<field name="WORKORDERSTATUS" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="WORKORDERSTATUS"/>
+	</field>
+	<field name="DUE_DATE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="DUE_DATE"/>
+	</field>
+	<field name="GRACEPERIODUNITS" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="GRACEPERIODUNITS"/>
+	</field>
+	<field name="SL_CODE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="SL_CODE"/>
+	</field>
+	<field name="SCHEDULEPLANID" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="SCHEDULEPLANID"/>
+	</field>
+	<field name="SCHEDULEPLANITEMID" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="SCHEDULEPLANITEMID"/>
+	</field>
+	<field name="SOURCESDCID" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="SOURCESDCID"/>
+	</field>
+	<field name="SOURCEKEYID1" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="SOURCEKEYID1"/>
+	</field>
+	<field name="GRACEPERIOD" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.label" value="GRACEPERIOD"/>
+	</field>
+	<field name="GRACEPERIODTIMEUNIT" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="GRACEPERIODTIMEUNIT"/>
+	</field>
+	<field name="CONDITION" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="CONDITION"/>
+	</field>
+	<field name="PRODUCT_NAME" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="PRODUCT_NAME"/>
+	</field>
+	<field name="BBD" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="BBD"/>
+	</field>
+	<field name="CONTAINER" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="CONTAINER"/>
+	</field>
+	<field name="SAMPLE_ID" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="SAMPLE_ID"/>
+	</field>
+	<field name="LABORATORY" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="LABORATORY"/>
+	</field>
+	<field name="PULL_AMOUNT" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.label" value="PULL_AMOUNT"/>
+	</field>
+	<field name="QTYCURRENT" class="java.math.BigDecimal"/>
+	<field name="TIMEPOINT" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="TIMEPOINT"/>
+	</field>
+	<field name="CONDITIONLABEL" class="java.lang.String"/>
+	<field name="LOCATION" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="LOCATION"/>
+	</field>
+	<group name="conditionlabel">
+		<groupExpression><![CDATA[$F{CONDITION}]]></groupExpression>
+		<groupHeader>
+			<band height="40">
+				<textField>
+					<reportElement mode="Opaque" x="0" y="0" width="861" height="20" backcolor="#ADA0A0" uuid="d6b2b464-1d87-4e8c-8e71-e965beb77b0d">
+						<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
+					</reportElement>
+					<box leftPadding="2"/>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Arial"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{CONDITION}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement mode="Transparent" x="0" y="20" width="75" height="20" backcolor="#FFFFFF" uuid="210f96fd-03d7-47f5-a0db-e8c3280bd9d6"/>
+					<box leftPadding="2"/>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Arial"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Temperature"]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement mode="Transparent" x="75" y="20" width="99" height="20" backcolor="#FFFFFF" uuid="9fb4ea59-f522-4a62-b0fc-802b8bbe4782"/>
+					<box leftPadding="2"/>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Arial"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Location"]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement mode="Transparent" x="174" y="20" width="60" height="20" backcolor="#FFFFFF" uuid="b44fea46-5796-4ab9-8b1d-c6facfd46104"/>
+					<box leftPadding="2"/>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Arial"/>
+					</textElement>
+					<textFieldExpression><![CDATA["SL Code"]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement mode="Transparent" x="234" y="20" width="116" height="20" backcolor="#FFFFFF" uuid="eeeda3a5-4ce4-4af9-8771-c2e595fa010c"/>
+					<box leftPadding="2"/>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Arial"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Sample ID"]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement mode="Transparent" x="440" y="20" width="90" height="20" backcolor="#FFFFFF" uuid="ce049160-4379-4d08-a51e-cb732ac3775b">
+						<property name="com.jaspersoft.studio.unit.x" value="pixel"/>
+					</reportElement>
+					<box leftPadding="2"/>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Arial"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Product Name"]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement mode="Transparent" x="530" y="20" width="60" height="20" backcolor="#FFFFFF" uuid="097bfbf8-a2b7-42bf-9448-c85b9249c366">
+						<property name="com.jaspersoft.studio.unit.x" value="pixel"/>
+					</reportElement>
+					<box leftPadding="2"/>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Arial"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Container"]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement mode="Transparent" x="590" y="20" width="60" height="20" backcolor="#FFFFFF" uuid="4c34f3ab-2886-41de-b86e-123ddf255356"/>
+					<box leftPadding="2"/>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Arial"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Timepoint"]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement mode="Transparent" x="710" y="20" width="91" height="20" backcolor="#FFFFFF" uuid="8f6126a4-bf76-444b-82db-7ffce5110374">
+						<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
+					</reportElement>
+					<box leftPadding="2"/>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Arial"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Laboratory"]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement mode="Transparent" x="650" y="20" width="60" height="20" backcolor="#FFFFFF" uuid="18e178d8-7eed-46d3-9a9e-316f70f1c188"/>
+					<box leftPadding="2"/>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Arial"/>
+					</textElement>
+					<textFieldExpression><![CDATA["BBD"]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement mode="Transparent" x="801" y="20" width="60" height="20" backcolor="#FFFFFF" uuid="1ecdb9ba-7ca4-41a4-9098-31071dcb134b">
+						<property name="com.jaspersoft.studio.unit.x" value="pixel"/>
+					</reportElement>
+					<box leftPadding="2"/>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Arial"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Due Date"]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement mode="Transparent" x="350" y="20" width="90" height="20" backcolor="#FFFFFF" uuid="2121ed75-9f52-4283-9302-0cbf41781bc3">
+						<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
+					</reportElement>
+					<box leftPadding="2"/>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Arial"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Pull Amount"]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="30" splitType="Stretch">
+			<textField>
+				<reportElement x="0" y="0" width="861" height="30" uuid="895909a3-f370-46a3-9c1d-9657ec608ea6">
+					<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA["PickList generation date: " + new SimpleDateFormat("dd/MM/yyyy").format(new Date())]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+	<detail>
+		<band height="20" splitType="Stretch">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="0" width="75" height="20" backcolor="#FFFFFF" uuid="afcce382-6f05-463c-b630-83704170dc51"/>
+				<box leftPadding="2"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{CONDITION}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="75" y="0" width="99" height="20" backcolor="#FFFFFF" uuid="dd9cd3fa-a2fc-40e1-8fde-5ea654446c4b"/>
+				<box leftPadding="2"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{LOCATION}.replaceAll( ", ", "\n" )]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="174" y="0" width="60" height="20" backcolor="#FFFFFF" uuid="5a50a160-6b2c-47c6-9a57-905bc9dae3ff"/>
+				<box leftPadding="2"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SL_CODE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="234" y="0" width="116" height="20" backcolor="#FFFFFF" uuid="01e65de9-2af3-4ab7-a032-81185449177c"/>
+				<box leftPadding="2"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SAMPLE_ID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="440" y="0" width="90" height="20" backcolor="#FFFFFF" uuid="fd141256-affe-4bef-b5d0-fd88a240c9df">
+					<property name="com.jaspersoft.studio.unit.x" value="pixel"/>
+				</reportElement>
+				<box leftPadding="2"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PRODUCT_NAME}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="530" y="0" width="60" height="20" backcolor="#FFFFFF" uuid="ac7a1e77-fcf0-48f3-8f19-e278a15c2fa5"/>
+				<box leftPadding="2"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{CONTAINER}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="590" y="0" width="60" height="20" backcolor="#FFFFFF" uuid="2399dfa5-2fad-400a-b497-e960fbc80bf4"/>
+				<box leftPadding="2"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{TIMEPOINT}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="710" y="0" width="91" height="20" backcolor="#FFFFFF" uuid="4923e7f5-4c1e-4717-ad71-afb6ab9a3371">
+					<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
+				</reportElement>
+				<box leftPadding="2"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{LABORATORY}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="650" y="0" width="60" height="20" backcolor="#FFFFFF" uuid="545b0684-ef3b-453b-9f1b-c64b90a4b6d5"/>
+				<box leftPadding="2"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{BBD}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="801" y="0" width="60" height="20" backcolor="#FFFFFF" uuid="5cc163f3-7f1f-4e4c-8c5f-e77fc418e7d8">
+					<property name="com.jaspersoft.studio.unit.x" value="pixel"/>
+				</reportElement>
+				<box leftPadding="2"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{DUE_DATE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="ElementGroupHeight" mode="Transparent" x="350" y="0" width="90" height="20" backcolor="#FFFFFF" uuid="13bf76d6-4a97-4ce6-96af-f4e1f2ddf156">
+					<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
+					<printWhenExpression><![CDATA[new Boolean($F{PULL_AMOUNT}.intValue() >= 1)]]></printWhenExpression>
+				</reportElement>
+				<box leftPadding="2"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PULL_AMOUNT}.toString().concat( " Container(s)" )]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="350" y="0" width="90" height="20" backcolor="#FFFFFF" uuid="23101a27-ca7d-44a6-b89e-e6fc652473e4">
+					<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
+					<printWhenExpression><![CDATA[new Boolean($F{PULL_AMOUNT}.intValue() < 1)]]></printWhenExpression>
+				</reportElement>
+				<box leftPadding="2"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PULL_AMOUNT}.toString().concat( " Container(s)" )]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

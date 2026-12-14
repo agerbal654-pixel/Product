@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2022-06-09T19:12:50 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ELN-Analytical-Worklist_X" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="842" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" isIgnorePagination="true" uuid="11af5289-7e0e-49b3-aac7-fb2324ff4689">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="ireport.zoom" value="1.4641000000000006"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["./"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<parameter name="worklistid" class="java.lang.String"/>
+	<parameter name="startdate" class="java.util.Date"/>
+	<parameter name="enddate" class="java.util.Date"/>
+	<parameter name="paramlists" class="java.lang.String"/>
+	<parameter name="sampletypes" class="java.lang.String"/>
+	<parameter name="paramlistscond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{paramlists} == null || $P{paramlists}.trim().equals("''") || $P{paramlists}.trim().equals("") ? " " :
+" And SDIDATA.paramlistid in (" + $P{paramlists}.replaceAll("%3B", "','").replaceAll(";","','") + ") "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sampletypescond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{sampletypes} == null || $P{sampletypes}.trim().equals("''") || $P{sampletypes}.trim().equals("") ? " " :
+" And S_SAMPLE.Sampletypeid in (" + $P{sampletypes}.replaceAll("%3B", "','").replaceAll(";","','") + ") "]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select
+distinct top 1
+s_qcbatch.s_qcbatchid,
+s_qcbatch.qcbatchdesc,
+Weighing.paramlistid as "Weighing_dataset",
+Weighing.paramid as "Weighing_dataitem",
+Weighing.displayunits as "Weighing_unit"
+
+from s_qcbatch join s_qcbatchitem on s_qcbatchitem.s_qcbatchid=s_qcbatch.s_qcbatchid
+
+join sdidata on sdidata.s_qcbatchitemid=s_qcbatchitem.s_qcbatchitemid
+             and sdidata.s_qcbatchid=s_qcbatchitem.s_qcbatchid
+             and sdidata.sdcid = 'Sample'
+
+join s_sample on s_sample.s_sampleid = sdidata.keyid1
+
+left join sdidataitem     On sdidataitem.Sdcid = sdidata.sdcid
+                          And sdidataitem.Keyid1 = sdidata.Keyid1
+                          And sdidataitem.Paramlistid = sdidata.Paramlistid
+                          And sdidataitem.Paramlistversionid = sdidata.Paramlistversionid
+                          And sdidataitem.Variantid = sdidata.Variantid
+                          And sdidataitem.dataset = sdidata.dataset
+
+left join sdidataitem Weighing On Weighing.Sdcid = sdidata.sdcid
+                          And Weighing.Keyid1 = sdidata.Keyid1
+                          And Weighing.Paramlistid = sdidata.Paramlistid
+                          And Weighing.Paramlistversionid = sdidata.Paramlistversionid
+                          And Weighing.Variantid = sdidata.Variantid
+                          And Weighing.dataset = sdidata.dataset
+                          And LOWER(Weighing.Paramlistid) like 'weighing%'
+
+left join paramlistitem on sdidataitem.paramlistid = paramlistitem.paramlistid
+		                                and sdidataitem.paramlistversionid = paramlistitem.paramlistversionid
+		                                and sdidataitem.variantid = paramlistitem.variantid
+		                                and sdidataitem.paramid = paramlistitem.paramid
+		                                and sdidataitem.paramtype = paramlistitem.paramtype
+
+left join param on param.paramid = paramlistitem.paramid
+
+left join s_product on s_product.s_productid = s_sample.productid
+                    and s_product.s_productversionid = s_sample.productversionid
+
+left join sdidataitemspec ON  Sdidataitem.keyid1 = sdidataitemspec.keyid1
+                               AND Sdidataitem.paramlistid = sdidataitemspec.paramlistid
+                               AND Sdidataitem.paramlistversionid = sdidataitemspec.paramlistversionid
+                               AND Sdidataitem.variantid = sdidataitemspec.variantid
+                               AND Sdidataitem.dataset = sdidataitemspec.dataset
+                               AND Sdidataitem .paramid = sdidataitemspec.paramid
+                               AND Sdidataitem.paramtype = sdidataitemspec.paramtype
+                               AND Sdidataitem.replicateid = sdidataitemspec.replicateid
+
+
+left join specparamitems
+    On sdidataitemspec.specid = specparamitems.specid
+    And sdidataitemspec.specversionid = specparamitems.specversionid
+    And sdidataitemspec.Paramid=specparamitems.Paramid
+    And sdidataitemspec.Paramtype=specparamitems.Paramtype
+    And ( (      sdidataitemspec.Paramlistid=specparamitems.Paramlistid
+            And sdidataitemspec.Paramlistversionid=specparamitems.Paramlistversionid
+            And sdidataitemspec.Variantid = specparamitems.Variantid
+            And (specparamitems.Allowanyparamlistflag Is Null or specparamitems.Allowanyparamlistflag = 'N') )
+      Or(     sdidataitemspec.Paramlistid=specparamitems.Paramlistid
+            And sdidataitemspec.Variantid = specparamitems.Variantid
+            And specparamitems.Allowanyparamlistflag = 'V' )
+      Or specparamitems.Allowanyparamlistflag = 'Y' )
+
+
+where s_qcbatch.s_qcbatchid =  $P{worklistid}
+
+   and ( LEN( $P{startdate} ) = 0 OR LEN( $P{startdate} ) is null OR cast(s_sample.duedt as date) >= $P{startdate} ) 
+   and ( LEN( $P{enddate} ) = 0 OR LEN( $P{enddate} ) is null OR  cast(s_sample.duedt as date) <= $P{enddate} ) 
+
+$P!{paramlistscond}
+$P!{sampletypescond}]]>
+	</queryString>
+	<field name="S_QCBATCHID" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="S_QCBATCHID"/>
+	</field>
+	<field name="QCBATCHDESC" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="QCBATCHDESC"/>
+	</field>
+	<field name="Weighing_dataset" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Weighing_dataset"/>
+	</field>
+	<field name="Weighing_dataitem" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Weighing_dataitem"/>
+	</field>
+	<field name="Weighing_unit" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Weighing_unit"/>
+	</field>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="30">
+			<subreport isUsingCache="true">
+				<reportElement x="0" y="0" width="842" height="29" uuid="1c3595b3-1c2c-494e-8922-a540e3cc74bf"/>
+				<subreportParameter name="WeighingUnit">
+					<subreportParameterExpression><![CDATA[$F{Weighing_unit}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="WorklistDescription">
+					<subreportParameterExpression><![CDATA[$F{QCBATCHDESC}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="WorklistID">
+					<subreportParameterExpression><![CDATA[$F{S_QCBATCHID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="WeighingAnalysis">
+					<subreportParameterExpression><![CDATA[$F{Weighing_dataset}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="WeighingParameter">
+					<subreportParameterExpression><![CDATA[$F{Weighing_dataitem}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="worklistid">
+					<subreportParameterExpression><![CDATA[$P{worklistid}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="startdate">
+					<subreportParameterExpression><![CDATA[$P{startdate}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="enddate">
+					<subreportParameterExpression><![CDATA[$P{enddate}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="paramlists">
+					<subreportParameterExpression><![CDATA[$P{paramlists}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="sampletypes">
+					<subreportParameterExpression><![CDATA[$P{sampletypes}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="paramlistscond">
+					<subreportParameterExpression><![CDATA[$P{paramlistscond}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="sampletypescond">
+					<subreportParameterExpression><![CDATA[$P{sampletypescond}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath}+"/ELN-Analytical-Worklist_X_SR.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+	<lastPageFooter>
+		<band height="41">
+			<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy HH:mm:ss">
+				<reportElement stretchType="RelativeToTallestObject" isPrintRepeatedValues="false" x="0" y="0" width="842" height="41" isPrintWhenDetailOverflows="true" uuid="f0b608bb-9ac3-43d7-bd23-c3f70b479490"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2(new Date(), (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></textFieldExpression>
+			</textField>
+		</band>
+	</lastPageFooter>
+</jasperReport>

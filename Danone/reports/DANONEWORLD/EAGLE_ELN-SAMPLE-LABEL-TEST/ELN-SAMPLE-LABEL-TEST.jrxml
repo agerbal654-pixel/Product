@@ -1,0 +1,399 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2022-07-08T01:31:22 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ELN-SAMPLE-LABEL-TEST" language="groovy" pageWidth="108" pageHeight="70" orientation="Landscape" columnWidth="108" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="net.sf.jasperreports.engine.JRDefaultScriptlet" uuid="c605e210-cc90-4eb1-872f-99bc35eb44e8">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="ireport.zoom" value="5.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[]]></parameterDescription>
+		<defaultValueExpression><![CDATA["./"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="samples" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="KeyIdListMod" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'"+$P{samples}.replaceAll( ";", "','" ).replaceAll( "%3B", "','" )+"'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="paramlist" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="parameter_condSQL" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{paramlist}==null || $P{paramlist}.equals("") || $P{paramlist}.equals("''") ? "" :
+" And Sdidataitem.paramid in ('" + $P{paramlist}.replaceAll(";","','") + "')"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<parameter name="labelparam" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT
+distinct
+s.S_SAMPLEID
+,case when pb.u_producttype in ('Finished','Semi Finished','Intermediate') then CONVERT(varchar(10), s.COLLECTIONDT, 103) when pb.u_producttype in ('Raw Material','Packs') then supplier.ERPCODEDESC end as info_13
+,Sdidataitem.Paramlistid
+,Sdidataitem.Paramlistversionid
+,Sdidataitem.Variantid
+,sdidataitem.dataset
+,sdidataitem.paramid
+,sdidataitem.paramtype
+,sdidataitem.replicateid
+,isnull(pli.u_replicate,0) u_replicate
+,s.securitydepartment DEPARTMENT
+
+
+FROM s_sample s
+LEFT JOIN s_BATCH b ON b.S_BATCHID=s.BATCHID
+LEFT JOIN U_ERPCODE supplier ON supplier.U_SDCID = 'Supplier'
+                    AND supplier.U_KEYID1 = b.U_SUPPLIERID
+                    and supplier.u_departmentid = b.securitydepartment
+LEFT JOIN s_product pb ON pb.S_PRODUCTID=b.PRODUCTID
+LEFT JOIN SDIDATA sd ON sd.KEYID1=s.S_SAMPLEID
+                     AND sd.SDCID = 'Sample'
+
+Join Sdidataitem     On Sdidataitem.Sdcid = sd.sdcid
+                          And Sdidataitem.Keyid1 = sd.Keyid1
+                          And Sdidataitem.Paramlistid = sd.Paramlistid
+                          And Sdidataitem.Paramlistversionid = sd.Paramlistversionid
+                          And Sdidataitem.Variantid = sd.Variantid
+                          And sdidataitem.dataset = sd.dataset
+
+JOIN paramlistitem pli
+    ON pli.PARAMLISTID=SDIDATAITEM.PARAMLISTID
+    and pli.PARAMLISTVERSIONID=SDIDATAITEM.PARAMLISTVERSIONID
+    and pli.VARIANTID=SDIDATAITEM.VARIANTID
+    and pli.PARAMID=SDIDATAITEM.PARAMID
+    and pli.PARAMTYPE=SDIDATAITEM.PARAMTYPE
+
+WHERE s.s_sampleid IN ($P!{KeyIdListMod})
+ $P!{parameter_condSQL}
+ and u_replicate is not null and u_replicate != 0
+ORDER BY s.s_sampleid
+,Sdidataitem.Paramlistid
+,sdidataitem.paramid
+,sdidataitem.replicateid]]>
+	</queryString>
+	<field name="S_SAMPLEID" class="java.lang.String"/>
+	<field name="INFO_13" class="java.lang.String"/>
+	<field name="PARAMLISTID" class="java.lang.String"/>
+	<field name="PARAMLISTVERSIONID" class="java.lang.String"/>
+	<field name="VARIANTID" class="java.lang.String"/>
+	<field name="DATASET" class="java.math.BigDecimal"/>
+	<field name="PARAMID" class="java.lang.String"/>
+	<field name="PARAMTYPE" class="java.lang.String"/>
+	<field name="REPLICATEID" class="java.math.BigDecimal"/>
+	<field name="U_REPLICATE" class="java.math.BigDecimal"/>
+	<field name="DEPARTMENT" class="java.lang.String"/>
+	<group name="Sample" isStartNewPage="true">
+		<groupExpression><![CDATA[$F{S_SAMPLEID}]]></groupExpression>
+		<groupHeader>
+			<band splitType="Stretch"/>
+		</groupHeader>
+		<groupFooter>
+			<band splitType="Stretch"/>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch">
+			<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+			<subreport>
+				<reportElement x="0" y="0" width="85" height="0" uuid="f5da9d4c-f8e7-4184-bb4e-ccde876b0185">
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+					<printWhenExpression><![CDATA[$P{labelparam}.equalsIgnoreCase( "Micro QR" )]]></printWhenExpression>
+				</reportElement>
+				<subreportParameter name="SAPPHIRE_USERTIMEZONE">
+					<subreportParameterExpression><![CDATA[$P{SAPPHIRE_USERTIMEZONE}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="paramlistversion">
+					<subreportParameterExpression><![CDATA[$F{PARAMLISTVERSIONID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="dataset">
+					<subreportParameterExpression><![CDATA[$F{DATASET}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="param">
+					<subreportParameterExpression><![CDATA[$F{PARAMID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="num_replicate">
+					<subreportParameterExpression><![CDATA[$F{U_REPLICATE}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="paramlist">
+					<subreportParameterExpression><![CDATA[$F{PARAMLISTID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="variant">
+					<subreportParameterExpression><![CDATA[$F{VARIANTID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="sample">
+					<subreportParameterExpression><![CDATA[$F{S_SAMPLEID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="paramtype">
+					<subreportParameterExpression><![CDATA[$F{PARAMTYPE}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="replicate">
+					<subreportParameterExpression><![CDATA[$F{REPLICATEID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/ELN-SAMPLE-LABEL-TEST_SR_MICRO_QR.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band splitType="Stretch">
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<subreport>
+				<reportElement x="0" y="0" width="85" height="0" uuid="e6b162ec-566d-4e9a-918e-c40558abb914">
+					<printWhenExpression><![CDATA[$P{labelparam}.equalsIgnoreCase( "Micro" )]]></printWhenExpression>
+				</reportElement>
+				<subreportParameter name="SAPPHIRE_USERTIMEZONE">
+					<subreportParameterExpression><![CDATA[$P{SAPPHIRE_USERTIMEZONE}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="paramlistversion">
+					<subreportParameterExpression><![CDATA[$F{PARAMLISTVERSIONID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="dataset">
+					<subreportParameterExpression><![CDATA[$F{DATASET}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="param">
+					<subreportParameterExpression><![CDATA[$F{PARAMID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="num_replicate">
+					<subreportParameterExpression><![CDATA[$F{U_REPLICATE}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="paramlist">
+					<subreportParameterExpression><![CDATA[$F{PARAMLISTID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="variant">
+					<subreportParameterExpression><![CDATA[$F{VARIANTID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="sample">
+					<subreportParameterExpression><![CDATA[$F{S_SAMPLEID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="paramtype">
+					<subreportParameterExpression><![CDATA[$F{PARAMTYPE}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="replicate">
+					<subreportParameterExpression><![CDATA[$F{REPLICATEID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/ELN-SAMPLE-LABEL-TEST_SR_MICRO.jasper"]]></subreportExpression>
+			</subreport>
+			<subreport>
+				<reportElement x="0" y="0" width="85" height="0" uuid="ba901c95-a1e8-4dcd-8b51-a86f583d06a0">
+					<printWhenExpression><![CDATA[$P{labelparam}.equalsIgnoreCase( "Chem" )]]></printWhenExpression>
+				</reportElement>
+				<subreportParameter name="SAPPHIRE_USERTIMEZONE">
+					<subreportParameterExpression><![CDATA[$P{SAPPHIRE_USERTIMEZONE}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="paramlistversion">
+					<subreportParameterExpression><![CDATA[$F{PARAMLISTVERSIONID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="dataset">
+					<subreportParameterExpression><![CDATA[$F{DATASET}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="param">
+					<subreportParameterExpression><![CDATA[$F{PARAMID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="num_replicate">
+					<subreportParameterExpression><![CDATA[$F{U_REPLICATE}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="paramlist">
+					<subreportParameterExpression><![CDATA[$F{PARAMLISTID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="variant">
+					<subreportParameterExpression><![CDATA[$F{VARIANTID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="sample">
+					<subreportParameterExpression><![CDATA[$F{S_SAMPLEID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="paramtype">
+					<subreportParameterExpression><![CDATA[$F{PARAMTYPE}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="replicate">
+					<subreportParameterExpression><![CDATA[$F{REPLICATEID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/ELN-SAMPLE-LABEL-TEST_SR_CHEM.jasper"]]></subreportExpression>
+			</subreport>
+			<subreport>
+				<reportElement x="0" y="0" width="85" height="0" uuid="2730e90c-a485-49c9-9ca5-55ec1256a198">
+					<printWhenExpression><![CDATA[$P{labelparam}.equalsIgnoreCase( "Waters-PL" )]]></printWhenExpression>
+				</reportElement>
+				<subreportParameter name="SAPPHIRE_USERTIMEZONE">
+					<subreportParameterExpression><![CDATA[$P{SAPPHIRE_USERTIMEZONE}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="paramlistversion">
+					<subreportParameterExpression><![CDATA[$F{PARAMLISTVERSIONID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="dataset">
+					<subreportParameterExpression><![CDATA[$F{DATASET}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="param">
+					<subreportParameterExpression><![CDATA[$F{PARAMID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="num_replicate">
+					<subreportParameterExpression><![CDATA[$F{U_REPLICATE}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="paramlist">
+					<subreportParameterExpression><![CDATA[$F{PARAMLISTID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="variant">
+					<subreportParameterExpression><![CDATA[$F{VARIANTID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="sample">
+					<subreportParameterExpression><![CDATA[$F{S_SAMPLEID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="paramtype">
+					<subreportParameterExpression><![CDATA[$F{PARAMTYPE}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="replicate">
+					<subreportParameterExpression><![CDATA[$F{REPLICATEID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/WPL-SAMPLE-LABEL-TEST_SR.jasper"]]></subreportExpression>
+			</subreport>
+			<subreport>
+				<reportElement x="0" y="0" width="85" height="0" uuid="118b01cf-d3a7-4ad5-9549-4e8937714c13">
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<printWhenExpression><![CDATA[$P{labelparam}.equalsIgnoreCase( "Tirta-Micro" )]]></printWhenExpression>
+				</reportElement>
+				<subreportParameter name="SAPPHIRE_USERTIMEZONE">
+					<subreportParameterExpression><![CDATA[$P{SAPPHIRE_USERTIMEZONE}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="paramlistversion">
+					<subreportParameterExpression><![CDATA[$F{PARAMLISTVERSIONID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="dataset">
+					<subreportParameterExpression><![CDATA[$F{DATASET}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="param">
+					<subreportParameterExpression><![CDATA[$F{PARAMID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="num_replicate">
+					<subreportParameterExpression><![CDATA[$F{U_REPLICATE}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="paramlist">
+					<subreportParameterExpression><![CDATA[$F{PARAMLISTID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="variant">
+					<subreportParameterExpression><![CDATA[$F{VARIANTID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="sample">
+					<subreportParameterExpression><![CDATA[$F{S_SAMPLEID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="paramtype">
+					<subreportParameterExpression><![CDATA[$F{PARAMTYPE}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="replicate">
+					<subreportParameterExpression><![CDATA[$F{REPLICATEID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/ID-SAMPLE-LABEL-TIRTA.jasper"]]></subreportExpression>
+			</subreport>
+			<subreport>
+				<reportElement x="0" y="0" width="85" height="0" uuid="0fbccafc-28b6-4565-8041-a94faa691e4b">
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<printWhenExpression><![CDATA[$P{labelparam}.equalsIgnoreCase( "Chem QR" )]]></printWhenExpression>
+				</reportElement>
+				<subreportParameter name="SAPPHIRE_USERTIMEZONE">
+					<subreportParameterExpression><![CDATA[$P{SAPPHIRE_USERTIMEZONE}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="paramlistversion">
+					<subreportParameterExpression><![CDATA[$F{PARAMLISTVERSIONID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="dataset">
+					<subreportParameterExpression><![CDATA[$F{DATASET}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="param">
+					<subreportParameterExpression><![CDATA[$F{PARAMID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="num_replicate">
+					<subreportParameterExpression><![CDATA[$F{U_REPLICATE}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="paramlist">
+					<subreportParameterExpression><![CDATA[$F{PARAMLISTID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="variant">
+					<subreportParameterExpression><![CDATA[$F{VARIANTID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="sample">
+					<subreportParameterExpression><![CDATA[$F{S_SAMPLEID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="paramtype">
+					<subreportParameterExpression><![CDATA[$F{PARAMTYPE}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="replicate">
+					<subreportParameterExpression><![CDATA[$F{REPLICATEID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/ELN-SAMPLE-LABEL-TEST_SR_CHEM_QR.jasper"]]></subreportExpression>
+			</subreport>
+			<subreport>
+				<reportElement x="1" y="0" width="85" height="0" uuid="e849e479-b81e-401c-8670-4a725f5a8704">
+					<property name="com.jaspersoft.studio.unit.x" value="px"/>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<printWhenExpression><![CDATA[$P{labelparam}.equalsIgnoreCase( "Micro QR" )]]></printWhenExpression>
+				</reportElement>
+				<subreportParameter name="SAPPHIRE_USERTIMEZONE">
+					<subreportParameterExpression><![CDATA[$P{SAPPHIRE_USERTIMEZONE}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="paramlistversion">
+					<subreportParameterExpression><![CDATA[$F{PARAMLISTVERSIONID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="dataset">
+					<subreportParameterExpression><![CDATA[$F{DATASET}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="param">
+					<subreportParameterExpression><![CDATA[$F{PARAMID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="num_replicate">
+					<subreportParameterExpression><![CDATA[$F{U_REPLICATE}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="paramlist">
+					<subreportParameterExpression><![CDATA[$F{PARAMLISTID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="variant">
+					<subreportParameterExpression><![CDATA[$F{VARIANTID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="sample">
+					<subreportParameterExpression><![CDATA[$F{S_SAMPLEID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="paramtype">
+					<subreportParameterExpression><![CDATA[$F{PARAMTYPE}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="replicate">
+					<subreportParameterExpression><![CDATA[$F{REPLICATEID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/ELN-SAMPLE-LABEL-TEST_SR_MICRO_QR.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

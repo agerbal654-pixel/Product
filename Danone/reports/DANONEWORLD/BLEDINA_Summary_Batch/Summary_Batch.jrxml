@@ -1,0 +1,1076 @@
+<?xml version="1.0" encoding="UTF-8"  ?>
+<!-- Created with iReport - A designer for JasperReports -->
+<!DOCTYPE jasperReport PUBLIC "//JasperReports//DTD Report Design//EN" "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
+<jasperReport
+		 name="Summary_Batch"
+		 columnCount="1"
+		 printOrder="Vertical"
+		 orientation="Landscape"
+		 pageWidth="5000"
+		 pageHeight="842"
+		 columnWidth="5000"
+		 columnSpacing="0"
+		 leftMargin="0"
+		 rightMargin="0"
+		 topMargin="0"
+		 bottomMargin="0"
+		 whenNoDataType="AllSectionsNoDetail"
+		 scriptletClass="sapphire.report.JasperReportScriptlet"
+		 isTitleNewPage="false"
+		 isSummaryNewPage="false"
+		 isIgnorePagination="true">
+	<property name="net.sf.jasperreports.export.xls.detect.cell.type" value="true" />
+	<property name="ireport.scriptlethandling" value="2" />
+	<property name="ireport.encoding" value="UTF-8" />
+	<import value="java.util.*" />
+	<import value="net.sf.jasperreports.engine.*" />
+	<import value="net.sf.jasperreports.engine.data.*" />
+
+	<parameter name="langue" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="SAPPHIRE_USERTIMEZONE" isForPrompting="false" class="java.lang.Object">
+		<defaultValueExpression ><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<parameter name="department" isForPrompting="true" class="java.lang.String">
+		<defaultValueExpression ><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="product_type" isForPrompting="true" class="java.lang.String">
+		<defaultValueExpression ><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="subfamilly_group" isForPrompting="true" class="java.lang.String">
+		<defaultValueExpression ><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="material_group" isForPrompting="true" class="java.lang.String">
+		<defaultValueExpression ><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="supplier" isForPrompting="true" class="java.lang.String">
+		<defaultValueExpression ><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="Batch_list" isForPrompting="true" class="java.lang.String">
+		<defaultValueExpression ><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="cond_batch" isForPrompting="false" class="java.lang.String">
+		<defaultValueExpression ><![CDATA["'"+$P{Batch_list}.replaceAll(";","','").replaceAll("%3B","','")+"'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="start_date" isForPrompting="true" class="java.util.Date">
+		<defaultValueExpression ><![CDATA[sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2(new java.util.Date(), (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></defaultValueExpression>
+	</parameter>
+	<parameter name="end_date" isForPrompting="true" class="java.util.Date">
+		<defaultValueExpression ><![CDATA[sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2(new java.util.Date(), (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></defaultValueExpression>
+	</parameter>
+	<parameter name="product_status" isForPrompting="true" class="java.lang.String">
+		<defaultValueExpression ><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="Condition_sql_filtre" isForPrompting="false" class="java.lang.String">
+		<defaultValueExpression ><![CDATA[($P{department}==null || $P{department}.equals("") || $P{department}.equals("''") ?
+"" : " and s_batch.securitydepartment  = '"+$P{department}+"'") +
+
+($P{product_type}==null || $P{product_type}.equals("") || $P{product_type}.equals("''") ?
+"" : " and ref_producttype.refvalueid = '"+$P{product_type}+"'") +
+
+($P{subfamilly_group}==null || $P{subfamilly_group}.equals("") || $P{subfamilly_group}.equals("''") ?
+"" : " and u_family4.u_familyid = '"+$P{subfamilly_group}+"'") +
+
+($P{material_group}==null || $P{material_group}.equals("") || $P{material_group}.equals("''") ?
+"" : " and u_family5.u_familyid = '"+$P{material_group}+"'") +
+
+($P{supplier}==null || $P{supplier}.equals("") || $P{supplier}.equals("''") ?
+"" : " and u_supplier.u_supplierid = '"+$P{supplier}+"'")   +
+
+($P{product_status}==null ||$P{product_status}.equals("") || $P{product_status}.equals("''") ?
+"" : " and ref_productstatus.refvalueid = '" + $P{product_status} + "' ") +
+
+($P{Batch_list}==null || $P{Batch_list}.equals("") || $P{Batch_list}.equals("''") ?
+"" : " and s_batch.s_batchid in ("+$P{cond_batch}+") ")]]></defaultValueExpression>
+	</parameter>
+	<queryString><![CDATA[select 
+
+       CC.supp_erp_code,CC.supp_erp_desc,CC.prod_erp_code,CC.prod_erp_desc,CC.familydesc4,CC.familydesc5,CC.product_status,CC.u_producttype,
+       nvl(CC.APPROVAL,0) as APPROVAL, 
+       nvl(CC.APPROVED_WITH_CONSTRAINTS,0) as APPROVED_WITH_CONSTRAINTS,  
+       nvl(CC.APPROVED_WITH_DEROGATION,0) as APPROVED_WITH_DEROGATION, 
+       nvl(CC.PARTIALLY_APPROVED,0) as PARTIALLY_APPROVED, 
+       nvl(CC.REJECTED,0) as REJECTED, 
+       nvl(CC.APPROVAL,0) + nvl(CC.APPROVED_WITH_CONSTRAINTS,0) + nvl(CC.APPROVED_WITH_DEROGATION,0) + nvl(CC.PARTIALLY_APPROVED,0) + nvl(CC.REJECTED,0) as Total_batch,
+       nvl(CC.NB_INCIDENTS,0)              As Nb_Incidents,
+       case when (nvl(CC.APPROVAL,0)+nvl(CC.PARTIALLY_APPROVED,0)+nvl(CC.APPROVED_WITH_CONSTRAINTS,0)+nvl(CC.APPROVED_WITH_DEROGATION,0)+nvl(CC.REJECTED,0)) = 0 then 0 else
+       nvl(trunc(((CC.APPROVAL/(nvl(CC.APPROVAL,0)+nvl(CC.PARTIALLY_APPROVED,0)+nvl(CC.APPROVED_WITH_CONSTRAINTS,0)+nvl(CC.APPROVED_WITH_DEROGATION,0)+nvl(CC.REJECTED,0)))*100) ,2),0) end as Pourcentage_A,
+       case when (nvl(CC.APPROVAL,0)+nvl(CC.PARTIALLY_APPROVED,0)+nvl(CC.APPROVED_WITH_CONSTRAINTS,0)+nvl(CC.APPROVED_WITH_DEROGATION,0)+nvl(CC.REJECTED,0)) = 0 then 0 else
+       nvl(trunc(((CC.PARTIALLY_APPROVED/(nvl(CC.APPROVAL,0)+nvl(CC.PARTIALLY_APPROVED,0)+nvl(CC.APPROVED_WITH_CONSTRAINTS,0)+nvl(CC.APPROVED_WITH_DEROGATION,0)+nvl(CC.REJECTED,0)))*100) ,2),0) end as Pourcentage_PA,
+       case when (nvl(CC.APPROVAL,0)+nvl(CC.PARTIALLY_APPROVED,0)+nvl(CC.APPROVED_WITH_CONSTRAINTS,0)+nvl(CC.APPROVED_WITH_DEROGATION,0)+nvl(CC.REJECTED,0)) = 0 then 0 else
+       nvl(trunc(((CC.APPROVED_WITH_CONSTRAINTS/(nvl(CC.APPROVAL,0)+nvl(CC.PARTIALLY_APPROVED,0)+nvl(CC.APPROVED_WITH_CONSTRAINTS,0)+nvl(CC.APPROVED_WITH_DEROGATION,0)+nvl(CC.REJECTED,0)))*100) ,2),0) end as Pourcentage_AWC,
+       case when (nvl(CC.APPROVAL,0)+nvl(CC.PARTIALLY_APPROVED,0)+nvl(CC.APPROVED_WITH_CONSTRAINTS,0)+nvl(CC.APPROVED_WITH_DEROGATION,0)+nvl(CC.REJECTED,0)) = 0 then 0 else
+       nvl(trunc(((CC.APPROVED_WITH_DEROGATION/(nvl(CC.APPROVAL,0)+nvl(CC.PARTIALLY_APPROVED,0)+nvl(CC.APPROVED_WITH_CONSTRAINTS,0)+nvl(CC.APPROVED_WITH_DEROGATION,0)+nvl(CC.REJECTED,0)))*100) ,2),0) end as Pourcentage_AWD,
+       case when (nvl(CC.APPROVAL,0)+nvl(CC.PARTIALLY_APPROVED,0)+nvl(CC.APPROVED_WITH_CONSTRAINTS,0)+nvl(CC.APPROVED_WITH_DEROGATION,0)+nvl(CC.REJECTED,0)) = 0 then 0 else
+       nvl(trunc(((CC.REJECTED/(nvl(CC.APPROVAL,0)+nvl(CC.PARTIALLY_APPROVED,0)+nvl(CC.APPROVED_WITH_CONSTRAINTS,0)+nvl(CC.APPROVED_WITH_DEROGATION,0)+nvl(CC.REJECTED,0)))*100),2),0) end as Pourcentage_R,
+       case when (nvl(CC.APPROVAL,0)+nvl(CC.PARTIALLY_APPROVED,0)+nvl(CC.APPROVED_WITH_CONSTRAINTS,0)+nvl(CC.APPROVED_WITH_DEROGATION,0)+nvl(CC.REJECTED,0)) = 0 then 0 else
+       nvl(trunc(((CC.NB_INCIDENTS/(nvl(CC.APPROVAL,0)+nvl(CC.PARTIALLY_APPROVED,0)+nvl(CC.APPROVED_WITH_CONSTRAINTS,0)+nvl(CC.APPROVED_WITH_DEROGATION,0)+nvl(CC.REJECTED,0)))*100) ,2),0) end as Pourcentage_Incidents
+
+  
+from (
+
+SELECT AA.supp_erp_code,AA.supp_erp_desc,AA.prod_erp_code,AA.prod_erp_desc,AA.familydesc4,AA.familydesc5,AA.product_status,AA.u_producttype,
+       sum(AA.A)   AS APPROVAL, 
+       sum(AA.AWC) AS APPROVED_WITH_CONSTRAINTS, 
+       sum(AA.AWD) AS APPROVED_WITH_DEROGATION,
+       sum(AA.PA)  AS PARTIALLY_APPROVED,
+       sum(AA.R)   AS REJECTED,
+       sum(AA.I)   AS NB_INCIDENTS
+       
+       From 
+
+(SELECT distinct 
+ u_erpcode_supplier.erpcodedesc      as supp_erp_code
+,u_erpcode_suppliersite.erpcodedesc  as supp_erp_desc
+,u_erpcode_product.u_erpnumber       as prod_erp_code
+,U_erpcode_product.erpcodedesc       as prod_erp_desc
+,s_batch.u_supplierid
+,s_batch.s_batchid
+,s_batch.batchstatus
+,s_batch.securitydepartment
+,s_batch.createdt
+,u_family4.familydesc                as familydesc4
+,u_family5.familydesc                as familydesc5
+,ref_productstatus.refvalueid        as product_status
+,ref_producttype.refvalueid          as u_producttype,
+
+               decode(s_batch.batchstatus, 'A'  ,1) AS A,
+               decode(s_batch.batchstatus, 'AWC',1) AS AWC,
+               decode(s_batch.batchstatus, 'AWD',1) AS AWD,
+               decode(s_batch.batchstatus, 'PA', 1) AS PA,
+               decode(s_batch.batchstatus, 'R',  1) AS R,
+               decode(incident.incidentid, NVL(incident.incidentid, '!null!') ,1) AS I
+          
+          FROM s_batch
+
+left join s_product s_product
+                    on s_batch.productid = s_product.s_productid
+
+left join incident  on incident.u_linkkeyid1 = s_batch.s_batchid
+                   and incident.u_linksdcid = 'Batch'
+
+left join u_erpcode u_erpcode_product
+                    on s_batch.productid = u_erpcode_product.u_keyid1
+                   and u_erpcode_product.u_sdcid = 'Product'
+                   and u_erpcode_product.u_departmentid = s_batch.securitydepartment     
+left join u_erpcode u_erpcode_supplier
+                    on s_batch.u_supplierid = u_erpcode_supplier.u_keyid1
+                   and u_erpcode_supplier.u_sdcid = 'Supplier'
+                   and u_erpcode_supplier.u_departmentid = s_batch.securitydepartment
+left join u_erpcode u_erpcode_suppliersite
+                    on s_batch.u_suppliersiteid = u_erpcode_suppliersite.u_keyid1
+                   and u_erpcode_suppliersite.u_sdcid = 'SupplierSite'
+                   and u_erpcode_suppliersite.u_departmentid = s_batch.securitydepartment
+
+left join u_family u_family4
+                    on s_product.u_family4 = u_family4.u_familyid
+                   and u_family4.familytype = '4'
+left join u_family u_family5
+                    on s_product.u_family5 = u_family5.u_familyid
+                   and u_family5.familytype = '5'
+
+left join refvalue ref_producttype
+                    on ref_producttype.reftypeid = 'ProductType' and ref_producttype.refvalueid = s_product.u_producttype
+left join refvalue ref_productstatus
+                    on ref_productstatus.reftypeid = 'ProductStatus' and ref_productstatus.refvalueid = s_product.productstage                   
+                   
+where S_Batch.Batchstatus != 'O' And  S_Batch.Batchstatus != 'P' And S_Batch.Batchstatus != 'IP' And S_Batch.Batchstatus != 'AD' And S_Batch.Batchstatus !='C'
+  $P!{Condition_sql_filtre}
+
+and trunc(s_batch.createdt) >= $P{start_date}
+and trunc(s_batch.createdt) <= $P{end_date}
+
+) AA          
+          
+ GROUP BY AA.supp_erp_code,AA.supp_erp_desc,AA.prod_erp_code,AA.prod_erp_desc,AA.familydesc4,AA.familydesc5,AA.product_status,AA.u_producttype
+          
+  ORDER BY 3,4 asc 
+) CC]]></queryString>
+
+	<field name="SUPP_ERP_CODE" class="java.lang.String"/>
+	<field name="SUPP_ERP_DESC" class="java.lang.String"/>
+	<field name="PROD_ERP_CODE" class="java.lang.String"/>
+	<field name="PROD_ERP_DESC" class="java.lang.String"/>
+	<field name="FAMILYDESC4" class="java.lang.String"/>
+	<field name="FAMILYDESC5" class="java.lang.String"/>
+	<field name="PRODUCT_STATUS" class="java.lang.String"/>
+	<field name="U_PRODUCTTYPE" class="java.lang.String"/>
+	<field name="APPROVAL" class="java.math.BigDecimal"/>
+	<field name="APPROVED_WITH_CONSTRAINTS" class="java.math.BigDecimal"/>
+	<field name="APPROVED_WITH_DEROGATION" class="java.math.BigDecimal"/>
+	<field name="PARTIALLY_APPROVED" class="java.math.BigDecimal"/>
+	<field name="REJECTED" class="java.math.BigDecimal"/>
+	<field name="TOTAL_BATCH" class="java.math.BigDecimal"/>
+	<field name="NB_INCIDENTS" class="java.math.BigDecimal"/>
+	<field name="POURCENTAGE_A" class="java.math.BigDecimal"/>
+	<field name="POURCENTAGE_PA" class="java.math.BigDecimal"/>
+	<field name="POURCENTAGE_AWC" class="java.math.BigDecimal"/>
+	<field name="POURCENTAGE_AWD" class="java.math.BigDecimal"/>
+	<field name="POURCENTAGE_R" class="java.math.BigDecimal"/>
+	<field name="POURCENTAGE_INCIDENTS" class="java.math.BigDecimal"/>
+
+	<variable name="processor" class="sapphire.accessor.TranslationProcessor" resetType="Report" calculation="Nothing">
+		<variableExpression><![CDATA[$V{processor}]]></variableExpression>
+		<initialValueExpression><![CDATA[($P{REPORT_PARAMETERS_MAP}.get("translationProcessor"))]]></initialValueExpression>
+	</variable>
+		<background>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</background>
+		<title>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</title>
+		<pageHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageHeader>
+		<columnHeader>
+			<band height="65"  isSplitAllowed="true" >
+				<staticText>
+					<reportElement
+						x="0"
+						y="0"
+						width="697"
+						height="27"
+						key="staticText-1"/>
+					<box leftPadding="2"></box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arialbd.ttf" size="14" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Bilan des lots (nb et  %) par statut / Batches status rating report]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="0"
+						y="27"
+						width="124"
+						height="38"
+						backcolor="#FFFF00"
+						key="staticText-2"/>
+					<box leftPadding="3">					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arialbd.ttf" size="8" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Supplier description]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="124"
+						y="27"
+						width="113"
+						height="38"
+						backcolor="#FFFF00"
+						key="staticText-3"/>
+					<box leftPadding="3">					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arialbd.ttf" size="8" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Supplier Site description]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="237"
+						y="27"
+						width="98"
+						height="38"
+						backcolor="#FFFF00"
+						key="staticText-4"/>
+					<box leftPadding="3">					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arialbd.ttf" size="8" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Product type]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="335"
+						y="27"
+						width="153"
+						height="38"
+						backcolor="#FFFF00"
+						key="staticText-5"/>
+					<box leftPadding="2">					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arialbd.ttf" size="8" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Sub-Family Group]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="488"
+						y="27"
+						width="100"
+						height="38"
+						backcolor="#FFFF00"
+						key="staticText-6"/>
+					<box leftPadding="3">					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arialbd.ttf" size="8" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Material Group]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="588"
+						y="27"
+						width="109"
+						height="38"
+						backcolor="#FFFF00"
+						key="staticText-7"/>
+					<box leftPadding="3">					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arialbd.ttf" size="8" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Product ERP Code]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="697"
+						y="27"
+						width="258"
+						height="38"
+						backcolor="#FFFF00"
+						key="staticText-8"/>
+					<box leftPadding="3">					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arialbd.ttf" size="8" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Product description]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="955"
+						y="27"
+						width="85"
+						height="38"
+						backcolor="#FFFF00"
+						key="staticText-12"/>
+					<box leftPadding="2">					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arialbd.ttf" size="8" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Approved]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="1228"
+						y="27"
+						width="63"
+						height="38"
+						backcolor="#FFFF00"
+						key="staticText-13"/>
+					<box>					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arialbd.ttf" size="8" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Partially approved]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="1040"
+						y="27"
+						width="90"
+						height="38"
+						backcolor="#FFFF00"
+						key="staticText-14"/>
+					<box>					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arialbd.ttf" size="8" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Approved with constraint]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="1130"
+						y="27"
+						width="98"
+						height="38"
+						backcolor="#FFFF00"
+						key="staticText-15"/>
+					<box>					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arialbd.ttf" size="8" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Approved with derogation]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="1291"
+						y="27"
+						width="61"
+						height="38"
+						backcolor="#FFFF00"
+						key="staticText-16"/>
+					<box>					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arialbd.ttf" size="8" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Rejected]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="1352"
+						y="27"
+						width="62"
+						height="38"
+						backcolor="#FFFF00"
+						key="staticText-17"/>
+					<box>					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arialbd.ttf" size="8" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Total Batches]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="1414"
+						y="27"
+						width="82"
+						height="38"
+						backcolor="#FFFF00"
+						key="staticText-18"/>
+					<box>					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arialbd.ttf" size="8" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Nb Incidents]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="1496"
+						y="27"
+						width="71"
+						height="38"
+						backcolor="#FFFF00"
+						key="staticText-19"/>
+					<box>					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arialbd.ttf" size="8" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Approved]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="1567"
+						y="27"
+						width="61"
+						height="38"
+						backcolor="#FFFF00"
+						key="staticText-20"/>
+					<box>					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arialbd.ttf" size="8" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Partially approved]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="1628"
+						y="27"
+						width="76"
+						height="38"
+						backcolor="#FFFF00"
+						key="staticText-21"/>
+					<box>					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arialbd.ttf" size="8" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Approved with constraint]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="1704"
+						y="27"
+						width="79"
+						height="38"
+						backcolor="#FFFF00"
+						key="staticText-22"/>
+					<box>					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arialbd.ttf" size="8" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Approved with derogation]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="1783"
+						y="27"
+						width="60"
+						height="38"
+						backcolor="#FFFF00"
+						key="staticText-23"/>
+					<box>					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arialbd.ttf" size="8" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Rejected]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="1843"
+						y="27"
+						width="94"
+						height="38"
+						backcolor="#FFFF00"
+						key="staticText-24"/>
+					<box>					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arialbd.ttf" size="8" isBold="true"/>
+					</textElement>
+				<text><![CDATA[% batches with Incidents]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="955"
+						y="0"
+						width="459"
+						height="27"
+						key="staticText-25"/>
+					<box>					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arialbd.ttf" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Batch nb]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="1496"
+						y="0"
+						width="347"
+						height="27"
+						key="staticText-26"/>
+					<box>					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arialbd.ttf" isBold="true"/>
+					</textElement>
+				<text><![CDATA[% per Batch statut]]></text>
+				</staticText>
+			</band>
+		</columnHeader>
+		<detail>
+			<band height="28"  isSplitAllowed="true" >
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="0"
+						y="0"
+						width="124"
+						height="28"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box leftPadding="3">					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font pdfFontName="arial.ttf"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{SUPP_ERP_CODE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="124"
+						y="0"
+						width="113"
+						height="28"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box leftPadding="3">					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font pdfFontName="arial.ttf"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{SUPP_ERP_DESC}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="237"
+						y="0"
+						width="98"
+						height="28"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box leftPadding="3">					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font pdfFontName="arial.ttf"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$V{processor}!=null ? $V{processor}.translate($F{U_PRODUCTTYPE},$P{langue}) : $F{U_PRODUCTTYPE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="335"
+						y="0"
+						width="153"
+						height="28"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box leftPadding="3">					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font pdfFontName="arial.ttf"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$V{processor}!=null ? $V{processor}.translate($F{FAMILYDESC4},$P{langue}) : $F{FAMILYDESC4}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="488"
+						y="0"
+						width="100"
+						height="28"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box leftPadding="3">					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font pdfFontName="arial.ttf"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$V{processor}!=null ? $V{processor}.translate($F{FAMILYDESC5},$P{langue}) : $F{FAMILYDESC5}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="588"
+						y="0"
+						width="109"
+						height="28"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box leftPadding="3">					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font pdfFontName="arial.ttf"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{PROD_ERP_CODE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="697"
+						y="0"
+						width="258"
+						height="28"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box leftPadding="3">					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font pdfFontName="arial.ttf"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$V{processor}!=null ? $V{processor}.translate($F{PROD_ERP_DESC},$P{langue}) : $F{PROD_ERP_DESC}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="955"
+						y="0"
+						width="85"
+						height="28"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box>					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font pdfFontName="arial.ttf"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{APPROVAL}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="1040"
+						y="0"
+						width="90"
+						height="28"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box>					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font pdfFontName="arial.ttf"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{APPROVED_WITH_CONSTRAINTS}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="1130"
+						y="0"
+						width="98"
+						height="28"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box>					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font pdfFontName="arial.ttf"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{APPROVED_WITH_DEROGATION}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="1228"
+						y="0"
+						width="63"
+						height="28"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box>					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font pdfFontName="arial.ttf"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{PARTIALLY_APPROVED}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="1291"
+						y="0"
+						width="61"
+						height="28"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box>					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font pdfFontName="arial.ttf"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{REJECTED}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="1352"
+						y="0"
+						width="62"
+						height="28"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box>					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font pdfFontName="arial.ttf"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{TOTAL_BATCH}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0.00" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="1496"
+						y="0"
+						width="71"
+						height="28"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box>					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font pdfFontName="arial.ttf"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{POURCENTAGE_A}+"%"]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0.00" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="1567"
+						y="0"
+						width="61"
+						height="28"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box>					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font pdfFontName="arial.ttf"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{POURCENTAGE_PA}+"%"]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0.00" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="1628"
+						y="0"
+						width="76"
+						height="28"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box>					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font pdfFontName="arial.ttf"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{POURCENTAGE_AWC}+"%"]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0.00" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="1704"
+						y="0"
+						width="79"
+						height="28"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box>					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font pdfFontName="arial.ttf"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{POURCENTAGE_AWD}+"%"]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0.00" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="1783"
+						y="0"
+						width="60"
+						height="28"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box>					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font pdfFontName="arial.ttf"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{POURCENTAGE_R}+"%"]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="1414"
+						y="0"
+						width="82"
+						height="28"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box>					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arial.ttf"/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{NB_INCIDENTS}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="##0.00" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="1843"
+						y="0"
+						width="94"
+						height="28"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box>					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arial.ttf"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{POURCENTAGE_INCIDENTS}+"%"]]></textFieldExpression>
+				</textField>
+			</band>
+		</detail>
+		<columnFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnFooter>
+		<pageFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageFooter>
+		<summary>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</summary>
+</jasperReport>

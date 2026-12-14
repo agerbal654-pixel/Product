@@ -1,0 +1,615 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2022-01-07T18:25:08 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="quantity_analysis" pageWidth="5669" pageHeight="5669" whenNoDataType="NoPages" columnWidth="5669" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="546a6a69-6029-49cd-bc3a-61d83e3d2b2f">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<subDataset name="crosstab1" uuid="02092046-7667-4845-9469-9c8cd17d945d">
+		<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+		<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+		<parameter name="DATE_BEGIN" class="java.util.Date" isForPrompting="false">
+			<defaultValueExpression><![CDATA[$P{DATE_BEGIN}]]></defaultValueExpression>
+		</parameter>
+		<parameter name="DATE_END" class="java.util.Date" isForPrompting="false">
+			<defaultValueExpression><![CDATA[$P{DATE_END}]]></defaultValueExpression>
+		</parameter>
+		<parameter name="PRODUCTTYPES_LIST" class="java.lang.String" isForPrompting="false">
+			<defaultValueExpression><![CDATA[$P{PRODUCTTYPES_LIST}]]></defaultValueExpression>
+		</parameter>
+		<parameter name="SITES_LIST" class="java.lang.String" isForPrompting="false"/>
+		<queryString>
+			<![CDATA[SELECT sdd.u_departmentid AS LABORATORY_CODE
+  , dpt.u_type AS LABORATORY_TYPE
+  , isnull(prd.u_producttype, 'Non product related') AS PRODUCT_TYPE
+  , sdd.u_control_plan AS CONTROLPLAN_CODE
+  , rqs.u_monitoring_plan AS MONITORINGPLAN_CODE
+  , smp.requestid AS REQUEST_CODE
+
+FROM s_sample smp
+
+LEFT JOIN s_product prd
+  ON smp.productid = prd.s_productid
+
+LEFT JOIN s_batch btc
+  ON smp.batchid = btc.s_batchid
+  AND btc.securitydepartment IN $P!{SITES_LIST}
+  AND cast(btc.createdt as date) BETWEEN $P{DATE_BEGIN} AND $P{DATE_END}
+
+LEFT JOIN s_request rqs
+  ON smp.requestid = rqs.s_requestid
+  AND btc.securitydepartment IN $P!{SITES_LIST}
+  AND cast(rqs.createdt as date) BETWEEN $P{DATE_BEGIN} AND $P{DATE_END}
+
+JOIN sdidata sdd
+  ON sdd.sdcid = 'Sample'
+  AND sdd.keyid1 = smp.s_sampleid
+
+JOIN department dpt
+  ON dpt.departmentid = sdd.u_departmentid
+  
+WHERE samplestatus = 'Completed'
+  AND (btc.s_batchid is not null OR rqs.s_requestid is not null)
+  AND (prd.u_producttype is null OR prd.u_producttype IN $P!{PRODUCTTYPES_LIST} )]]>
+		</queryString>
+		<field name="LABORATORY_CODE" class="java.lang.String"/>
+		<field name="LABORATORY_TYPE" class="java.lang.String"/>
+		<field name="PRODUCT_TYPE" class="java.lang.String"/>
+		<field name="CONTROLPLAN_CODE" class="java.lang.String"/>
+		<field name="MONITORINGPLAN_CODE" class="java.lang.String"/>
+		<field name="REQUEST_CODE" class="java.lang.String"/>
+	</subDataset>
+	<parameter name="DATE_BEGIN" class="java.util.Date">
+		<defaultValueExpression><![CDATA[new Date()]]></defaultValueExpression>
+	</parameter>
+	<parameter name="DATE_END" class="java.util.Date">
+		<defaultValueExpression><![CDATA[new Date()]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SITES" class="java.lang.String">
+		<defaultValueExpression><![CDATA["B-CN-SHAN-2200"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="PRODUCTTYPES" class="java.lang.String">
+		<defaultValueExpression><![CDATA["'Raw Material'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="PRODUCTTYPES_LIST" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["(" + $P{PRODUCTTYPES}.replaceAll(";", "','").replaceAll("%3B", "','") + ")"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SITES_LIST" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["('" + $P{SITES}.replaceAll(";", "','").replaceAll("%3B", "','") + "')"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT 1 as "1"]]>
+	</queryString>
+	<field name="1" class="java.lang.Integer"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="66" splitType="Stretch">
+			<crosstab>
+				<reportElement key="crosstab-1" x="0" y="0" width="5669" height="66" uuid="f69c275a-b63d-42b3-b31f-a35581ceb5f7"/>
+				<crosstabDataset>
+					<dataset>
+						<datasetRun subDataset="crosstab1" uuid="5e194e32-83d4-455d-8087-2597ef23afa8">
+							<datasetParameter name="PRODUCTTYPES_LIST">
+								<datasetParameterExpression><![CDATA[$P{PRODUCTTYPES_LIST}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="DATE_BEGIN">
+								<datasetParameterExpression><![CDATA[$P{DATE_BEGIN}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="DATE_END">
+								<datasetParameterExpression><![CDATA[$P{DATE_END}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="SITES_LIST">
+								<datasetParameterExpression><![CDATA[$P{SITES_LIST}]]></datasetParameterExpression>
+							</datasetParameter>
+							<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+						</datasetRun>
+					</dataset>
+				</crosstabDataset>
+				<crosstabHeaderCell>
+					<cellContents mode="Transparent">
+						<staticText>
+							<reportElement key="staticText-1" mode="Opaque" x="0" y="25" width="150" height="55" backcolor="#FFFF00" uuid="d4b0b471-3fa0-44f6-a662-5d8266fc52a8"/>
+							<box>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial" isBold="true" pdfFontName="Helvetica-Bold"/>
+							</textElement>
+							<text><![CDATA[Lab desc]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-1" mode="Opaque" x="150" y="25" width="100" height="55" backcolor="#FFFF00" uuid="b775795b-e250-40a6-a9d2-480309e7a159"/>
+							<box>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial" isBold="true" pdfFontName="Helvetica-Bold"/>
+							</textElement>
+							<text><![CDATA[Type]]></text>
+						</staticText>
+					</cellContents>
+				</crosstabHeaderCell>
+				<rowGroup name="LABORATORY_CODE" width="150" totalPosition="End">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{LABORATORY_CODE}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents mode="Transparent">
+							<textField isStretchWithOverflow="true" isBlankWhenNull="false">
+								<reportElement key="textField" x="0" y="0" width="150" height="30" uuid="60e40d7d-d9a7-41c1-bd75-70c35e4a35c5"/>
+								<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+									<topPen lineWidth="0.5"/>
+									<leftPen lineWidth="0.5"/>
+									<bottomPen lineWidth="0.5"/>
+									<rightPen lineWidth="0.5"/>
+								</box>
+								<textElement textAlignment="Left" verticalAlignment="Middle">
+									<font fontName="Arial"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{LABORATORY_CODE}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents mode="Transparent">
+							<textField isBlankWhenNull="false">
+								<reportElement key="textField" mode="Opaque" x="0" y="0" width="250" height="30" backcolor="#FFFF00" uuid="f85694ca-a944-4692-8e56-e00b5e419f22"/>
+								<box>
+									<topPen lineWidth="0.5"/>
+									<leftPen lineWidth="0.5"/>
+									<bottomPen lineWidth="0.5"/>
+									<rightPen lineWidth="0.5"/>
+								</box>
+								<textElement textAlignment="Left" verticalAlignment="Middle">
+									<font fontName="Arial" isBold="true" pdfFontName="Helvetica-Bold"/>
+								</textElement>
+								<textFieldExpression><![CDATA["Total External labs"]]></textFieldExpression>
+							</textField>
+							<staticText>
+								<reportElement key="staticText-1" mode="Opaque" x="0" y="30" width="250" height="30" backcolor="#FFFF00" uuid="190b8f75-c3f8-493d-ba60-5bb0963e7c60"/>
+								<box>
+									<topPen lineWidth="0.5"/>
+									<leftPen lineWidth="0.5"/>
+									<bottomPen lineWidth="0.5"/>
+									<rightPen lineWidth="0.5"/>
+								</box>
+								<textElement textAlignment="Left" verticalAlignment="Middle">
+									<font fontName="Arial" isBold="true" pdfFontName="Helvetica-Bold"/>
+								</textElement>
+								<text><![CDATA[Total internal labs]]></text>
+							</staticText>
+							<staticText>
+								<reportElement key="staticText-1" mode="Opaque" x="0" y="60" width="250" height="30" backcolor="#FFFF00" uuid="6b8f3ce6-a103-4d78-8e98-67c08b3eb80d"/>
+								<box>
+									<topPen lineWidth="0.5"/>
+									<leftPen lineWidth="0.5"/>
+									<bottomPen lineWidth="0.5"/>
+									<rightPen lineWidth="0.5"/>
+								</box>
+								<textElement verticalAlignment="Middle">
+									<font fontName="Arial" isBold="true" pdfFontName="Helvetica-Bold"/>
+								</textElement>
+								<text><![CDATA[Total]]></text>
+							</staticText>
+						</cellContents>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="LABORATORY_TYPE" width="100" totalPosition="End">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{LABORATORY_TYPE}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents mode="Transparent">
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" x="0" y="0" width="100" height="30" uuid="93a82f18-578c-4411-bde1-2c34a35eece9"/>
+								<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+									<topPen lineWidth="0.5"/>
+									<leftPen lineWidth="0.5"/>
+									<bottomPen lineWidth="0.5"/>
+									<rightPen lineWidth="0.5"/>
+								</box>
+								<textElement textAlignment="Left" verticalAlignment="Middle">
+									<font fontName="Arial"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{LABORATORY_TYPE}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<columnGroup name="PRODUCT_TYPE" height="80" totalPosition="End" headerPosition="Center">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{PRODUCT_TYPE}]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents mode="Transparent">
+							<textField isStretchWithOverflow="true" isBlankWhenNull="false">
+								<reportElement key="textField" mode="Opaque" x="0" y="0" width="400" height="25" backcolor="#33CCFF" uuid="ac8e72fb-19d0-4c72-ae10-8b1d601c71c6"/>
+								<box>
+									<topPen lineWidth="0.5"/>
+									<leftPen lineWidth="0.5"/>
+									<bottomPen lineWidth="0.5"/>
+									<rightPen lineWidth="0.5"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Arial" isBold="true" pdfFontName="Helvetica-Bold"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{PRODUCT_TYPE}]]></textFieldExpression>
+							</textField>
+							<staticText>
+								<reportElement key="staticText-1" stretchType="RelativeToTallestObject" mode="Opaque" x="0" y="25" width="100" height="55" backcolor="#FFFF00" uuid="9a506bc1-bc18-4e32-8aa1-67c68a6db555"/>
+								<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+									<topPen lineWidth="0.5"/>
+									<leftPen lineWidth="0.5"/>
+									<bottomPen lineWidth="0.5"/>
+									<rightPen lineWidth="0.5"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Arial" isBold="true" pdfFontName="Helvetica-Bold"/>
+								</textElement>
+								<text><![CDATA[Quantity of analyses by control plan]]></text>
+							</staticText>
+							<staticText>
+								<reportElement key="staticText-1" stretchType="RelativeToTallestObject" mode="Opaque" x="200" y="25" width="100" height="55" backcolor="#FFFF00" uuid="2f37192e-a7f1-41f8-a408-489f36ff7a83"/>
+								<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+									<topPen lineWidth="0.5"/>
+									<leftPen lineWidth="0.5"/>
+									<bottomPen lineWidth="0.5"/>
+									<rightPen lineWidth="0.5"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Arial" isBold="true" pdfFontName="Helvetica-Bold"/>
+								</textElement>
+								<text><![CDATA[Other]]></text>
+							</staticText>
+							<staticText>
+								<reportElement key="staticText-1" stretchType="RelativeToTallestObject" mode="Opaque" x="300" y="25" width="100" height="55" backcolor="#FFFF00" uuid="218fa663-18fe-418b-bf4a-c89fed345c47"/>
+								<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+									<topPen lineWidth="0.5"/>
+									<leftPen lineWidth="0.5"/>
+									<bottomPen lineWidth="0.5"/>
+									<rightPen lineWidth="0.5"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Arial" isBold="true" pdfFontName="Helvetica-Bold"/>
+								</textElement>
+								<text><![CDATA[Total]]></text>
+							</staticText>
+							<staticText>
+								<reportElement key="staticText-1" stretchType="RelativeToTallestObject" mode="Opaque" x="100" y="25" width="100" height="55" backcolor="#FFFF00" uuid="4c433ed6-5285-47fa-8235-2f229a7d6a0c"/>
+								<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+									<topPen lineWidth="0.5"/>
+									<leftPen lineWidth="0.5"/>
+									<bottomPen lineWidth="0.5"/>
+									<rightPen lineWidth="0.5"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Arial" isBold="true" pdfFontName="Helvetica-Bold"/>
+								</textElement>
+								<text><![CDATA[Quantity of analyses by monitoring plan]]></text>
+							</staticText>
+						</cellContents>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents/>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<measure name="CONTROLPLAN_Count" class="java.lang.Integer" calculation="Sum">
+					<measureExpression><![CDATA[( $F{CONTROLPLAN_CODE} != null
+  ? new Integer(1)
+  : new Integer(0) )]]></measureExpression>
+				</measure>
+				<measure name="MONITORINGPLAN_Count" class="java.lang.Integer" calculation="Sum">
+					<measureExpression><![CDATA[( $F{MONITORINGPLAN_CODE} != null && $F{REQUEST_CODE} != null
+  ? new Integer(1)
+  : new Integer(0) )]]></measureExpression>
+				</measure>
+				<measure name="OTHER_Count" class="java.lang.Integer" calculation="Sum">
+					<measureExpression><![CDATA[( $F{CONTROLPLAN_CODE} == null && ( $F{REQUEST_CODE} == null || $F{MONITORINGPLAN_CODE} == null)
+  ? new Integer(1)
+  : new Integer(0) )]]></measureExpression>
+				</measure>
+				<measure name="TOTAL_Count" class="java.lang.Integer" calculation="Sum">
+					<measureExpression><![CDATA[( 1 == 1 ? new Integer(1) : new Integer(1) )]]></measureExpression>
+				</measure>
+				<measure name="CONTROLPLAN_INT_Count" class="java.lang.Integer" calculation="Sum">
+					<measureExpression><![CDATA[( $F{CONTROLPLAN_CODE} != null && $F{LABORATORY_TYPE}.equals("Internal")
+  ? new Integer(1)
+  : new Integer(0) )]]></measureExpression>
+				</measure>
+				<measure name="CONTROLPLAN_EXT_Count" class="java.lang.Integer" calculation="Sum">
+					<measureExpression><![CDATA[( $F{CONTROLPLAN_CODE} != null && $F{LABORATORY_TYPE}.equals("External")
+  ? new Integer(1)
+  : new Integer(0) )]]></measureExpression>
+				</measure>
+				<measure name="MONITORINGPLAN_INT_Count" class="java.lang.Integer" calculation="Sum">
+					<measureExpression><![CDATA[( $F{MONITORINGPLAN_CODE} != null && $F{REQUEST_CODE} != null && $F{LABORATORY_TYPE}.equals("Internal")
+  ? new Integer(1)
+  : new Integer(0) )]]></measureExpression>
+				</measure>
+				<measure name="MONITORINGPLAN_EXT_Count" class="java.lang.Integer" calculation="Sum">
+					<measureExpression><![CDATA[( $F{MONITORINGPLAN_CODE} != null && $F{REQUEST_CODE} != null && $F{LABORATORY_TYPE}.equals("External")
+  ? new Integer(1)
+  : new Integer(0) )]]></measureExpression>
+				</measure>
+				<measure name="OTHER_INT_Count" class="java.lang.Integer" calculation="Sum">
+					<measureExpression><![CDATA[( $F{CONTROLPLAN_CODE} == null && ( $F{REQUEST_CODE} == null || $F{MONITORINGPLAN_CODE} == null) && $F{LABORATORY_TYPE}.equals("Internal")
+  ? new Integer(1)
+  : new Integer(0) )]]></measureExpression>
+				</measure>
+				<measure name="OTHER_EXT_Count" class="java.lang.Integer" calculation="Sum">
+					<measureExpression><![CDATA[( $F{CONTROLPLAN_CODE} == null && ( $F{REQUEST_CODE} == null || $F{MONITORINGPLAN_CODE} == null) && $F{LABORATORY_TYPE}.equals("External")
+  ? new Integer(1)
+  : new Integer(0) )]]></measureExpression>
+				</measure>
+				<measure name="TOTAL_INT_Count" class="java.lang.Integer" calculation="Sum">
+					<measureExpression><![CDATA[( $F{LABORATORY_TYPE}.equals("Internal") ? new Integer(1) : new Integer(0) )]]></measureExpression>
+				</measure>
+				<measure name="TOTAL_EXT_Count" class="java.lang.Integer" calculation="Sum">
+					<measureExpression><![CDATA[( $F{LABORATORY_TYPE}.equals("External") ? new Integer(1) : new Integer(0) )]]></measureExpression>
+				</measure>
+				<crosstabCell width="400" height="30">
+					<cellContents mode="Transparent">
+						<textField isBlankWhenNull="true">
+							<reportElement key="textField" x="100" y="0" width="100" height="30" uuid="082b4006-a2ba-4362-ba2b-fffde3b6b0c1"/>
+							<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Right" verticalAlignment="Middle">
+								<font fontName="Arial"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{MONITORINGPLAN_Count}]]></textFieldExpression>
+						</textField>
+						<textField isBlankWhenNull="true">
+							<reportElement key="textField" stretchType="RelativeToBandHeight" x="0" y="0" width="100" height="30" uuid="469e3f54-3947-4490-945d-e0dbc58d20ce"/>
+							<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Right" verticalAlignment="Middle">
+								<font fontName="Arial"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{CONTROLPLAN_Count}]]></textFieldExpression>
+						</textField>
+						<textField isBlankWhenNull="true">
+							<reportElement key="textField" x="300" y="0" width="100" height="30" uuid="a9c7f422-9890-4489-9ee7-dbe85f3fb5d5"/>
+							<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Right" verticalAlignment="Middle">
+								<font fontName="Arial"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{TOTAL_Count}]]></textFieldExpression>
+						</textField>
+						<textField isBlankWhenNull="true">
+							<reportElement key="textField" x="200" y="0" width="100" height="30" uuid="d28e76be-e2af-49f1-81ad-82f889d468ea"/>
+							<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Right" verticalAlignment="Middle">
+								<font fontName="Arial"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{OTHER_Count}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="0" height="30" columnTotalGroup="PRODUCT_TYPE">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="400" height="0" rowTotalGroup="LABORATORY_TYPE">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="LABORATORY_TYPE" columnTotalGroup="PRODUCT_TYPE">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="400" height="90" rowTotalGroup="LABORATORY_CODE">
+					<cellContents mode="Transparent">
+						<textField isBlankWhenNull="true">
+							<reportElement key="textField" x="0" y="60" width="100" height="30" uuid="bf532e43-8710-46c6-bc58-65edea0cdfb1"/>
+							<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Right" verticalAlignment="Middle">
+								<font fontName="Arial"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{CONTROLPLAN_Count_LABORATORY_CODE_ALL}]]></textFieldExpression>
+						</textField>
+						<textField isBlankWhenNull="true">
+							<reportElement key="textField" x="200" y="60" width="100" height="30" uuid="b5f2e47a-cf5e-49fa-98b4-39364b2f336a"/>
+							<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Right" verticalAlignment="Middle">
+								<font fontName="Arial"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{OTHER_Count_LABORATORY_CODE_ALL}]]></textFieldExpression>
+						</textField>
+						<textField isBlankWhenNull="true">
+							<reportElement key="textField" x="100" y="60" width="100" height="30" uuid="0cc47d85-a5cd-4906-a898-693609bfb9b7"/>
+							<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Right" verticalAlignment="Middle">
+								<font fontName="Arial"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{MONITORINGPLAN_Count_LABORATORY_CODE_ALL}]]></textFieldExpression>
+						</textField>
+						<textField isBlankWhenNull="true">
+							<reportElement key="textField" x="300" y="60" width="100" height="30" uuid="27456e48-0a08-4a14-beed-6ac3b3efe12c"/>
+							<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Right" verticalAlignment="Middle">
+								<font fontName="Arial"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{TOTAL_Count_LABORATORY_CODE_ALL}]]></textFieldExpression>
+						</textField>
+						<textField isBlankWhenNull="true">
+							<reportElement key="textField" stretchType="RelativeToTallestObject" x="0" y="0" width="100" height="30" uuid="e09a2e30-fe49-49dd-bbd9-0838302d9d1d"/>
+							<box>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Right" verticalAlignment="Middle">
+								<font fontName="Arial"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{CONTROLPLAN_EXT_Count_LABORATORY_CODE_ALL}]]></textFieldExpression>
+						</textField>
+						<textField isBlankWhenNull="true">
+							<reportElement key="textField" stretchType="RelativeToTallestObject" x="100" y="0" width="100" height="30" uuid="e99f435d-54f2-4ba5-9274-7c8b2eff8a26"/>
+							<box>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Right" verticalAlignment="Middle">
+								<font fontName="Arial"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{MONITORINGPLAN_EXT_Count_LABORATORY_CODE_ALL}]]></textFieldExpression>
+						</textField>
+						<textField isBlankWhenNull="true">
+							<reportElement key="textField" stretchType="RelativeToTallestObject" x="0" y="30" width="100" height="30" uuid="d94ec103-984b-4451-ba72-effc6ff715fd"/>
+							<box>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Right" verticalAlignment="Middle">
+								<font fontName="Arial"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{CONTROLPLAN_INT_Count_LABORATORY_CODE_ALL}]]></textFieldExpression>
+						</textField>
+						<textField isBlankWhenNull="true">
+							<reportElement key="textField" stretchType="RelativeToTallestObject" x="100" y="30" width="100" height="30" uuid="0b733503-f169-478f-b061-c22a75a1c367"/>
+							<box>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Right" verticalAlignment="Middle">
+								<font fontName="Arial"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{MONITORINGPLAN_INT_Count_LABORATORY_CODE_ALL}]]></textFieldExpression>
+						</textField>
+						<textField isBlankWhenNull="true">
+							<reportElement key="textField" x="200" y="30" width="100" height="30" uuid="0670fc74-58cd-4722-aa19-348a91dd34d6"/>
+							<box>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Right" verticalAlignment="Middle">
+								<font fontName="Arial" isBold="false" pdfFontName="Helvetica"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{OTHER_INT_Count_LABORATORY_CODE_ALL}]]></textFieldExpression>
+						</textField>
+						<textField isBlankWhenNull="true">
+							<reportElement key="textField" x="200" y="0" width="100" height="30" uuid="4dda3eb3-de41-4483-9481-2aaa9b084474"/>
+							<box>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Right" verticalAlignment="Middle">
+								<font fontName="Arial"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{OTHER_EXT_Count_LABORATORY_CODE_ALL}]]></textFieldExpression>
+						</textField>
+						<textField isBlankWhenNull="true">
+							<reportElement key="textField" x="300" y="0" width="100" height="30" uuid="e35a8b7d-4417-43be-950e-3f69898a7154"/>
+							<box>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Right" verticalAlignment="Middle">
+								<font fontName="Arial"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{TOTAL_EXT_Count_LABORATORY_CODE_ALL}]]></textFieldExpression>
+						</textField>
+						<textField isBlankWhenNull="true">
+							<reportElement key="textField" x="300" y="30" width="100" height="30" uuid="c28542d8-8e01-4df7-8c70-b46870a09fae"/>
+							<box>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Right" verticalAlignment="Middle"/>
+							<textFieldExpression><![CDATA[$V{TOTAL_INT_Count_LABORATORY_CODE_ALL}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="0" height="90" rowTotalGroup="LABORATORY_CODE" columnTotalGroup="PRODUCT_TYPE">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<whenNoDataCell>
+					<cellContents mode="Transparent"/>
+				</whenNoDataCell>
+			</crosstab>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band height="1" splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

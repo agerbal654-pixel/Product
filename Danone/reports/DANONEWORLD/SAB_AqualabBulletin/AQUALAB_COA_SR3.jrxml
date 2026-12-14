@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-12-28T19:03:26 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="AQUALAB_COA_SR3" pageWidth="410" pageHeight="200" orientation="Landscape" whenNoDataType="NoPages" columnWidth="410" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="952340a4-a5be-4796-b94d-d6aeda814373">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["./"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="param1" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select  distinct ech.requestid
+, ech.reviewedby
+, rev.sysuserdesc as reviewer
+, convert(varchar(10), ech.revieweddt, 103) as reviewddt from s_sample ech 
+left join sysuser rev on ech.reviewedby = rev.sysuserid
+where ech.requestid = $P{param1}
+order by rev.sysuserdesc
+,convert(varchar(10), ech.revieweddt, 103)]]>
+	</queryString>
+	<field name="REQUESTID" class="java.lang.String"/>
+	<field name="REVIEWEDBY" class="java.lang.String"/>
+	<field name="REVIEWER" class="java.lang.String"/>
+	<field name="REVIEWDDT" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="38" splitType="Prevent">
+			<staticText>
+				<reportElement key="staticText-1" positionType="Float" x="0" y="10" width="56" height="18" uuid="72a9f5bc-ba3a-465d-9869-47cd5f2693dc"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font pdfFontName="Times-Roman"/>
+				</textElement>
+				<text><![CDATA[Approuvé le :]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement key="textField-1" positionType="Float" x="56" y="10" width="69" height="18" uuid="0c63dad3-8582-4c63-8a65-9b77c27a4c51"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font isBold="true" pdfFontName="Times-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{REVIEWDDT}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement key="staticText-2" positionType="Float" x="125" y="10" width="17" height="18" uuid="3fd7915e-7a49-459e-8040-2a9a4ef3c100"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font pdfFontName="Times-Roman"/>
+				</textElement>
+				<text><![CDATA[par]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField-2" positionType="Float" x="142" y="10" width="170" height="18" uuid="5ed5a26f-db68-486c-a14a-02fa51d8b656"/>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true" pdfFontName="Times-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{REVIEWER}]]></textFieldExpression>
+			</textField>
+			<image onErrorType="Blank">
+				<reportElement key="image-1" x="316" y="0" width="93" height="38" uuid="19293c96-e269-4e20-8d8f-298e6ad8767f"/>
+				<imageExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/../images/signatures/"+$F{REVIEWEDBY}+".jpg"]]></imageExpression>
+			</image>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

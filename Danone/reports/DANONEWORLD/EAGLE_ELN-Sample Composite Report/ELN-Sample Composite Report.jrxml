@@ -1,0 +1,360 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-12-07T13:10:58 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ELN-Sample Composite Report" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="40f86b85-767b-4de4-86a5-1ca7cfa28c94">
+	<property name="ireport.zoom" value="2.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="DANONEWORLD"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="0"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="1000"/>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["./"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_CurrentUser" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[]]></parameterDescription>
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="startdate" class="java.util.Date"/>
+	<parameter name="enddate" class="java.util.Date"/>
+	<parameter name="site" class="java.lang.String">
+		<defaultValueExpression><![CDATA["B-IR-MACR-3600"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="production_line" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="start_proddt" class="java.util.Date">
+		<parameterDescription><![CDATA[]]></parameterDescription>
+	</parameter>
+	<parameter name="end_proddt" class="java.util.Date">
+		<parameterDescription><![CDATA[]]></parameterDescription>
+	</parameter>
+	<parameter name="batchs" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="batchid_list" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'" + $P{batchs}.replaceAll(";", "','") + "'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT
+    getdate() as "SYSDATE"
+  , s_sample.collectiondt
+  , u_erpcode.u_erpnumber as u_erpcodeid
+  , u_erpcode.erpcodedesc
+  , s_sample.s_sampleid
+  , s_batch.u_workorderid
+  
+FROM s_sample
+
+LEFT JOIN u_erpcode ON u_erpcode.u_sdcid = 'Product'
+                    AND u_erpcode.u_keyid1 = s_sample.productid
+                    AND u_erpcode.u_departmentid = s_sample.securitydepartment
+
+LEFT JOIN s_batch ON s_sample.batchid = s_batch.s_batchid
+
+LEFT JOIN u_pallet ON s_sample.u_palletid = u_pallet.u_palletid
+
+where s_sample.securitydepartment = $P{site}
+  AND s_sample.sampletypeid = 'Composite Sample'
+  AND s_sample.collectiondt >= $P{startdate}
+  AND s_sample.collectiondt <= $P{enddate}  
+  AND ( LEN(ISNULL($P{production_line}, '')) = 0 OR s_batch.u_production_line = $P{production_line} )
+  AND ( LEN(ISNULL($P{batchs}, '')) = 0 or s_batch.s_batchid in ($P!{batchid_list}) )
+  AND ( ( $P{start_proddt} is null or $P{end_proddt} is null ) 
+  	OR ( u_pallet.productiondt > null AND  u_pallet.productiondt < null ) )     
+order by s_sample.collectiondt]]>
+	</queryString>
+	<field name="SYSDATE" class="java.sql.Timestamp"/>
+	<field name="COLLECTIONDT" class="java.sql.Timestamp"/>
+	<field name="U_ERPCODEID" class="java.lang.String"/>
+	<field name="ERPCODEDESC" class="java.lang.String"/>
+	<field name="S_SAMPLEID" class="java.lang.String"/>
+	<field name="U_WORKORDERID" class="java.lang.String"/>
+	<group name="virtual" isStartNewPage="true">
+		<groupExpression><![CDATA[""]]></groupExpression>
+	</group>
+	<pageHeader>
+		<band height="40">
+			<textField pattern="dd/MM/yy h:mm a" isBlankWhenNull="true">
+				<reportElement x="0" y="0" width="124" height="40" uuid="7491f783-4e67-4e56-9f0a-13750f35ac45"/>
+				<box leftPadding="1" rightPadding="1">
+					<topPen lineWidth="0.0" lineStyle="Solid"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Top" markup="none">
+					<font fontName="Arial" size="10" isBold="false" isItalic="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Sample Date/Time From:"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="124" y="0" width="67" height="40" uuid="9a249cdb-d17d-498a-9b70-6acbf17edc54"/>
+				<textFieldExpression><![CDATA[$P{SAPPHIRE_USERTIMEZONE}==null ?$P{SAPPHIRE_USERTIMEZONE}:sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($P{startdate}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="190" y="0" width="109" height="40" uuid="b03def31-42a8-4acd-9da7-29b52740a445"/>
+				<textFieldExpression><![CDATA["  Sample Date/Time To:"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="299" y="1" width="72" height="39" uuid="eb2d4c92-d437-4722-a349-8042e3f72d64"/>
+				<textFieldExpression><![CDATA[$P{SAPPHIRE_USERTIMEZONE}==null ?$P{SAPPHIRE_USERTIMEZONE}:sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($P{enddate}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="371" y="0" width="114" height="39" uuid="862a0019-1fcd-46fb-a62e-16841113f400"/>
+				<textFieldExpression><![CDATA["Report Generated Date:"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="485" y="0" width="70" height="40" uuid="7645c2ff-3573-4291-b415-be8b2fd97669"/>
+				<textFieldExpression><![CDATA[$P{SAPPHIRE_USERTIMEZONE}==null ?$P{SAPPHIRE_USERTIMEZONE}:sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($F{SYSDATE}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band height="50">
+			<staticText>
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="226" y="20" width="88" height="30" backcolor="#FFFF00" uuid="9c9b5f77-530d-48f6-b8d9-794b5a262d28"/>
+				<box leftPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<text><![CDATA[Individual Sample ID]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="112" y="20" width="64" height="30" backcolor="#FFFF00" uuid="85e92a52-8040-4fc5-8674-c90fe7c0716c"/>
+				<box leftPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<text><![CDATA[ERP Product Desc]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="176" y="20" width="50" height="30" backcolor="#FFFF00" uuid="00b786e8-cbf1-496d-bae6-696807c98841"/>
+				<box leftPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<text><![CDATA[Sample ID (Comp)]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="464" y="20" width="91" height="30" backcolor="#FFFF00" uuid="f921eda7-ef7a-42fb-aaba-77d7d38dd419"/>
+				<box leftPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<text><![CDATA[Analysis ID]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="20" width="67" height="30" backcolor="#FFFF00" uuid="b00dd3d7-ddd9-483f-9819-cadb1e0cf11d"/>
+				<box leftPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<text><![CDATA[Production Order Number]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="67" y="20" width="45" height="30" backcolor="#FFFF00" uuid="91468071-4696-4115-a403-8d1e46d03fa7"/>
+				<box leftPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<text><![CDATA[ERP Code ID]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="314" y="20" width="75" height="30" backcolor="#FFFF00" uuid="41040cc9-bcbc-4cf8-86e8-24ae8498345a"/>
+				<box leftPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<text><![CDATA[SSCCs]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="389" y="20" width="75" height="30" backcolor="#FFFF00" uuid="881745fe-4ab0-4dd0-a5b7-43ca80daa912"/>
+				<box leftPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<text><![CDATA[Collection date and time ]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="25">
+			<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="0" y="0" width="67" height="25" isPrintInFirstWholeBand="true" uuid="ada4eae6-d63b-4779-b344-8c0798319be6">
+					<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+				</reportElement>
+				<box leftPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="8" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_WORKORDERID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="67" y="0" width="45" height="25" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true" uuid="01a41254-9b7a-4a3e-a837-c272c3b259d9"/>
+				<box leftPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="8" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_ERPCODEID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="112" y="0" width="64" height="25" isPrintInFirstWholeBand="true" uuid="20c8ed36-766b-47d2-aaea-4bd9d44cd406"/>
+				<box leftPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="8" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ERPCODEDESC}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="176" y="0" width="50" height="25" isPrintInFirstWholeBand="true" uuid="d811bb32-a35f-4716-8d84-d945da75eed6"/>
+				<box leftPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="8" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{S_SAMPLEID}]]></textFieldExpression>
+			</textField>
+			<subreport>
+				<reportElement stretchType="RelativeToBandHeight" x="226" y="0" width="238" height="15" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true" uuid="c2fff4d9-bb81-436c-9ae1-83551ac9e84b"/>
+				<subreportParameter name="SAPPHIRE_USERTIMEZONE">
+					<subreportParameterExpression><![CDATA[$P{SAPPHIRE_USERTIMEZONE}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="sampleComp">
+					<subreportParameterExpression><![CDATA[$F{S_SAMPLEID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath}+ "/Composite_Report_SR1.jasper"]]></subreportExpression>
+			</subreport>
+			<subreport>
+				<reportElement stretchType="RelativeToBandHeight" x="464" y="0" width="91" height="15" isPrintInFirstWholeBand="true" uuid="83b84395-10fc-46f7-bb73-340f5a6eeee0"/>
+				<subreportParameter name="sampleComp">
+					<subreportParameterExpression><![CDATA[$F{S_SAMPLEID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath}+ "/Composite_Report_SR2.jasper"]]></subreportExpression>
+			</subreport>
+			<staticText>
+				<reportElement stretchType="RelativeToBandHeight" x="464" y="0" width="91" height="25" isPrintInFirstWholeBand="true" uuid="b97f154c-e75d-4029-a6d0-cbf64fdbc5fd"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="8" pdfFontName="arial.ttf"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="RelativeToBandHeight" x="226" y="0" width="238" height="25" isPrintInFirstWholeBand="true" uuid="55cb7fd5-2212-48d4-94ec-1785ab6824aa"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="8" pdfFontName="arial.ttf"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<line>
+				<reportElement stretchType="RelativeToBandHeight" x="314" y="0" width="1" height="25" uuid="74118390-120e-4d86-b1a2-0d82a111e39a">
+					<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
+					<property name="com.jaspersoft.studio.unit.x" value="pixel"/>
+				</reportElement>
+				<graphicElement>
+					<pen lineWidth="1.0"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement stretchType="RelativeToBandHeight" x="464" y="0" width="1" height="25" uuid="cea17ec2-a2d1-4270-b1ca-7fa3071da2e2">
+					<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
+					<property name="com.jaspersoft.studio.unit.x" value="pixel"/>
+					<property name="com.jaspersoft.studio.unit.y" value="pixel"/>
+				</reportElement>
+				<graphicElement>
+					<pen lineWidth="1.0"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement stretchType="RelativeToBandHeight" x="389" y="0" width="1" height="25" uuid="ee6f9f05-c9d3-43cb-9d6f-80ceda84109a">
+					<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
+					<property name="com.jaspersoft.studio.unit.x" value="pixel"/>
+					<property name="com.jaspersoft.studio.unit.y" value="pixel"/>
+				</reportElement>
+				<graphicElement>
+					<pen lineWidth="1.0"/>
+				</graphicElement>
+			</line>
+		</band>
+	</detail>
+</jasperReport>

@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-11-12T16:51:44 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ELN_CAPA_IncidentReport" pageWidth="555" pageHeight="802" whenNoDataType="NoDataSection" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="5c1999a3-bb84-4516-afd9-e86d9f7a8e8c">
+	<property name="ireport.zoom" value="1.3310000000000008"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="DanoneWorld Dev MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<parameter name="actionplan" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="incidentid" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select WO.WORKORDERID,  WO.WORKORDERDESC, WO.MESSAGETEXT, WO.ASSIGNEDTO, WO.DUEDT, WO.U_COMPLETEDBY, WO.WORKORDERSTATUS, WO.COMPLETEDT, SU.SYSUSERDESC, 
+SU_.SYSUSERDESC ASSIGNEDTO_NAME
+from workorder wo
+left join sysuser su on SU.SYSUSERID = WO.U_COMPLETEDBY
+left join sysuser su_ on SU_.SYSUSERID = WO.ASSIGNEDTO
+where WO.SOURCESDCID = 'LV_Incdt' and WO.SOURCEKEYID1 = $P{incidentid}
+
+order by WO.WORKORDERID]]>
+	</queryString>
+	<field name="WORKORDERID" class="java.lang.String"/>
+	<field name="WORKORDERDESC" class="java.lang.String"/>
+	<field name="MESSAGETEXT" class="java.lang.String"/>
+	<field name="ASSIGNEDTO" class="java.lang.String"/>
+	<field name="DUEDT" class="java.sql.Timestamp"/>
+	<field name="U_COMPLETEDBY" class="java.lang.String"/>
+	<field name="WORKORDERSTATUS" class="java.lang.String"/>
+	<field name="COMPLETEDT" class="java.sql.Timestamp"/>
+	<field name="SYSUSERDESC" class="java.lang.String"/>
+	<field name="ASSIGNEDTO_NAME" class="java.lang.String"/>
+	<group name="virtual">
+		<groupExpression><![CDATA[""]]></groupExpression>
+		<groupHeader>
+			<band height="20">
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="0" y="0" width="555" height="20" backcolor="#FF9900" uuid="991cda6a-8db1-4dd7-9ec1-c49aac8d540d"/>
+					<box>
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SimSun" isBold="true" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+					</textElement>
+					<textFieldExpression><![CDATA["工单"]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="135" splitType="Stretch">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="0" y="40" width="555" height="60" backcolor="#FFFFFF" uuid="b2672102-684a-488b-853d-0bedc308074c"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="1.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SimSun" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{WORKORDERDESC} == null ?
+(
+    ($F{MESSAGETEXT} == null ? "" : "信息\n"+$F{MESSAGETEXT}))
+    : "描述\n"+$F{WORKORDERDESC}+
+     ($F{MESSAGETEXT} == null ? "" : "\n信息\n"+$F{MESSAGETEXT})
+    )]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement positionType="Float" mode="Transparent" x="0" y="100" width="276" height="35" backcolor="#FFFFFF" uuid="aba98df5-2f0c-4edc-bdbf-edb62b99b171"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="1.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SimSun" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["完成人 "
+    + ($F{SYSUSERDESC} == null ? "" : $F{SYSUSERDESC})]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+				<reportElement positionType="Float" mode="Transparent" x="276" y="100" width="279" height="35" backcolor="#FFFFFF" uuid="f59414d9-3880-417c-89cb-ac0d7ecc87e5"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.75"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SimSun" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA[( $F{COMPLETEDT} != null
+ ? "完成日期\n"
+ + new SimpleDateFormat("dd-MM-yyyy HH:mm").format(sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($F{COMPLETEDT}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE}))
+ : "完成日期\n" )]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="138" y="0" width="138" height="40" backcolor="#FFFFFF" uuid="8aa057c4-c991-4d0e-897e-7fa5242289ba"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SimSun" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["状态\n"
+    + ($F{WORKORDERSTATUS} == null ? "" :$F{WORKORDERSTATUS})]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="0" y="0" width="138" height="40" backcolor="#FFFFFF" uuid="2a32e01f-c81b-4c4b-9ff3-94276c0e223a"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="1.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SimSun" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["工单号\n"
+    + $F{WORKORDERID}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="276" y="0" width="139" height="40" backcolor="#FFFFFF" uuid="0f6c7186-36e3-4a20-95e9-44fa7c39680f"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SimSun" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["负责人\n"
+    + ($F{ASSIGNEDTO_NAME} == null ? "" : $F{ASSIGNEDTO_NAME})]]></textFieldExpression>
+			</textField>
+			<textField pattern="" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="415" y="0" width="140" height="40" backcolor="#FFFFFF" uuid="ab079a4c-4445-46ed-8c51-8a875970c526"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SimSun" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA[( $F{DUEDT} != null
+ ? "截止日期\n"
+ + new SimpleDateFormat("dd-MM-yyyy HH:mm").format(sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($F{DUEDT}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE}))
+ : "截止日期\n" )]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<noData>
+		<band height="135">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="0" y="40" width="555" height="61" backcolor="#FFFFFF" uuid="495345cf-4d83-4718-809e-3aad7223707c"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="1.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SimSun" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{WORKORDERDESC} == null ?
+(
+    ($F{MESSAGETEXT} == null ? "" : "信息\n"+$F{MESSAGETEXT}))
+    : "描述\n"+$F{WORKORDERDESC}+
+     ($F{MESSAGETEXT} == null ? "" : "\n信息\n"+$F{MESSAGETEXT})
+    )]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="138" y="0" width="138" height="40" backcolor="#FFFFFF" uuid="0f79081f-3a00-43f3-bdfc-39176efa651d"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SimSun" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["状态\n"
+    + ($F{WORKORDERSTATUS} == null ? "" :$F{WORKORDERSTATUS})]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="0" y="0" width="138" height="40" backcolor="#FFFFFF" uuid="6149ce76-4273-4634-a30b-b0971f45512e"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="1.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SimSun" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["工单号\n"
+    + $F{WORKORDERID}]]></textFieldExpression>
+			</textField>
+			<textField pattern="" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="415" y="0" width="140" height="40" backcolor="#FFFFFF" uuid="b945c4ed-8db0-48d1-8915-0c7018080209"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SimSun" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA[( $F{DUEDT} != null
+ ? "截止日期\n"
+ + new SimpleDateFormat("dd-MM-yyyy HH:mm").format(sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($F{DUEDT}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE}))
+ : "截止日期\n" )]]></textFieldExpression>
+			</textField>
+			<textField pattern="" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="276" y="101" width="279" height="34" backcolor="#FFFFFF" uuid="667dac49-a923-4c29-9c2d-13952bd11aa8"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.75"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SimSun" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA[( $F{COMPLETEDT} != null
+ ? "完成日期\n"
+ + new SimpleDateFormat("dd-MM-yyyy HH:mm").format(sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($F{COMPLETEDT}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE}))
+ : "完成日期\n" )]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="276" y="0" width="139" height="40" backcolor="#FFFFFF" uuid="abaa5b9c-2575-42d8-9dbe-e0efc70282ef"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SimSun" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["负责人\n"
+    + ($F{ASSIGNEDTO_NAME} == null ? "" : $F{ASSIGNEDTO_NAME})]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="0" y="101" width="276" height="34" backcolor="#FFFFFF" uuid="fc5e6ee8-6c80-4987-a439-1462a98ca9b9"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="1.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SimSun" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["完成人 "
+    + ($F{SYSUSERDESC} == null ? "" : $F{SYSUSERDESC})]]></textFieldExpression>
+			</textField>
+		</band>
+	</noData>
+</jasperReport>

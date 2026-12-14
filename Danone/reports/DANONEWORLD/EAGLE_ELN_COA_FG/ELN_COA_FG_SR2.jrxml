@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2022-03-25T11:19:30 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ELN_COA_FG_SR2" pageWidth="363" pageHeight="802" whenNoDataType="AllSectionsNoDetail" columnWidth="363" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="1ad1d998-1ba0-40cc-9efa-157879a22fee">
+	<property name="ireport.zoom" value="1.771561000000001"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<parameter name="SAPPHIRE_CurrentUser" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="batchid" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pallet_list" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="ispallet" class="java.lang.String"/>
+	<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select b.S_BATCHID, b.productid,  b.u_erp_code, ERP.U_ERPNUMBER,ERP.U_ERPCODEID, ERP.ERPCODEDESC,
+    B.U_EXPIRATION_DATE, B.U_SUPPLIER_PROD_DT, b.U_BBD_UBD, B.U_EXPECTED_REPORT_DT, B.CREATEDT
+,b.u_workorderid
+from s_batch b
+
+left join u_erpcode erp
+    on ERP.U_SDCID = 'Product'
+    and ERP.U_KEYID1 = B.PRODUCTID
+    and ERP.u_departmentid = B.securitydepartment
+
+where b.s_batchid = $P{batchid}]]>
+	</queryString>
+	<field name="S_BATCHID" class="java.lang.String"/>
+	<field name="PRODUCTID" class="java.lang.String"/>
+	<field name="U_ERP_CODE" class="java.lang.String"/>
+	<field name="U_ERPNUMBER" class="java.lang.String"/>
+	<field name="U_ERPCODEID" class="java.lang.String"/>
+	<field name="ERPCODEDESC" class="java.lang.String"/>
+	<field name="U_EXPIRATION_DATE" class="java.sql.Timestamp"/>
+	<field name="U_SUPPLIER_PROD_DT" class="java.sql.Timestamp"/>
+	<field name="U_BBD_UBD" class="java.sql.Timestamp"/>
+	<field name="U_EXPECTED_REPORT_DT" class="java.sql.Timestamp"/>
+	<field name="CREATEDT" class="java.sql.Timestamp"/>
+	<field name="U_WORKORDERID" class="java.lang.String"/>
+	<group name="virtual">
+		<groupExpression><![CDATA[""]]></groupExpression>
+		<groupHeader>
+			<band height="20"/>
+			<band>
+				<subreport>
+					<reportElement stretchType="RelativeToBandHeight" x="0" y="0" width="363" height="0" uuid="30a8958a-821b-41fc-8b4e-d96324e00964"/>
+					<subreportParameter name="batchid">
+						<subreportParameterExpression><![CDATA[$F{S_BATCHID}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pallet_list">
+						<subreportParameterExpression><![CDATA[$P{pallet_list}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="ispallet">
+						<subreportParameterExpression><![CDATA[$P{ispallet}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath}+ "/ELN_COA_FG_SR7.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
+			<band height="20"/>
+		</groupHeader>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+</jasperReport>

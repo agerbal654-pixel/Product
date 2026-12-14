@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"  ?>
+<!-- Created with iReport - A designer for JasperReports -->
+<!DOCTYPE jasperReport PUBLIC "//JasperReports//DTD Report Design//EN" "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
+<jasperReport
+		 name="AcidificationCurve"
+		 columnCount="1"
+		 printOrder="Vertical"
+		 orientation="Landscape"
+		 pageWidth="842"
+		 pageHeight="595"
+		 columnWidth="782"
+		 columnSpacing="0"
+		 leftMargin="30"
+		 rightMargin="30"
+		 topMargin="20"
+		 bottomMargin="20"
+		 whenNoDataType="NoPages"
+		 isTitleNewPage="false"
+		 isSummaryNewPage="false">
+	<property name="ireport.scriptlethandling" value="0" />
+	<property name="ireport.encoding" value="UTF-8" />
+	<import value="java.util.*" />
+	<import value="net.sf.jasperreports.engine.*" />
+	<import value="net.sf.jasperreports.engine.data.*" />
+
+	<parameter name="sampleid" isForPrompting="true" class="java.lang.String">
+		<defaultValueExpression ><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="samplelist" isForPrompting="false" class="java.lang.String">
+		<defaultValueExpression ><![CDATA[$P{sampleid}.replaceAll(";","','")]]></defaultValueExpression>
+	</parameter>
+	<queryString><![CDATA[select sd1.keyid1,sd1.enteredvalue do,sd2.enteredvalue tps from sdidataitem sd1 
+inner join sdidataitem sd2
+on sd2.sdcid=sd1.sdcid and sd2.keyid1=sd1.keyid1
+and sd2.paramlistid=sd1.paramlistid and sd2.paramlistversionid=sd1.paramlistversionid
+and sd2.variantid=sd1.variantid and sd2.dataset=sd1.dataset
+and sd2.replicateid=sd1.replicateid
+where sd1.paramid='DO' and sd2.paramid='Tps' and sd1.sdcid='Sample'
+and sd1.keyid1 in ('$P!{samplelist}')]]></queryString>
+
+	<field name="KEYID1" class="java.lang.String"/>
+	<field name="DO" class="java.math.BigDecimal"/>
+	<field name="TPS" class="java.math.BigDecimal"/>
+
+		<background>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</background>
+		<title>
+			<band height="50"  isSplitAllowed="true" >
+				<staticText>
+					<reportElement
+						x="189"
+						y="4"
+						width="439"
+						height="42"
+						key="staticText-1"/>
+					<box topBorder="None" topBorderColor="#000000" leftBorder="None" leftBorderColor="#000000" rightBorder="None" rightBorderColor="#000000" bottomBorder="None" bottomBorderColor="#000000"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font pdfFontName="Helvetica-Bold" size="16" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Acidification Curve]]></text>
+				</staticText>
+			</band>
+		</title>
+		<pageHeader>
+			<band height="1"  isSplitAllowed="true" >
+			</band>
+		</pageHeader>
+		<columnHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnHeader>
+		<detail>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</detail>
+		<columnFooter>
+			<band height="504"  isSplitAllowed="true" >
+				<xyLineChart>
+					<chart  hyperlinkTarget="Self" >
+					<reportElement
+						x="34"
+						y="21"
+						width="680"
+						height="426"
+						key="element-1"/>
+					<box topBorder="None" topBorderColor="#000000" leftBorder="None" leftBorderColor="#000000" rightBorder="None" rightBorderColor="#000000" bottomBorder="None" bottomBorderColor="#000000"/>
+						<chartLegend textColor="#000000" backgroundColor="#FFFFFF" >
+					</chartLegend>
+					</chart>
+					<xyDataset>
+						<dataset >
+						</dataset>
+						<xySeries>
+							<seriesExpression><![CDATA[$F{KEYID1}]]></seriesExpression>
+							<xValueExpression><![CDATA[$F{TPS}]]></xValueExpression>
+							<yValueExpression><![CDATA[$F{DO}]]></yValueExpression>
+				<itemHyperlink >
+				</itemHyperlink>
+						</xySeries>
+					</xyDataset>
+					<linePlot >
+						<plot />
+						<categoryAxisFormat>
+							<axisFormat >
+							</axisFormat>
+						</categoryAxisFormat>
+						<valueAxisFormat>
+							<axisFormat >
+							</axisFormat>
+						</valueAxisFormat>
+					</linePlot>
+				</xyLineChart>
+			</band>
+		</columnFooter>
+		<pageFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageFooter>
+		<summary>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</summary>
+</jasperReport>

@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Quality_notification" language="groovy" pageWidth="454" pageHeight="802" columnWidth="454" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="415da654-8db1-4d6a-b459-ecf39ba523cb">
+	<property name="ireport.zoom" value="1.2100000000000017"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="ireport.callouts" value="##Thu Nov 15 09:24:12 WET 2018"/>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\Users\\ZAYD\\Desktop\\my_files\\new_projects"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_CurrentUser" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[Current Sapphire SYSUSERID]]></parameterDescription>
+		<defaultValueExpression><![CDATA["<currentuser>"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportRoot" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[Root Folder where Report Files are Stored]]></parameterDescription>
+		<defaultValueExpression><![CDATA["./"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_KEYID1" class="java.lang.String">
+		<parameterDescription><![CDATA[KeyID1 of the record]]></parameterDescription>
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_SDCID" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[SDCID for this report]]></parameterDescription>
+	</parameter>
+	<parameter name="SAPPHIRE_KEYID2" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[KeyID2 of the record]]></parameterDescription>
+	</parameter>
+	<parameter name="SAPPHIRE_KEYID3" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[KeyID3 of the record]]></parameterDescription>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportID" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[KeyID of the Report SDI]]></parameterDescription>
+		<defaultValueExpression><![CDATA["<Report1>"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportVersion" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[Version Number of the Report SDI]]></parameterDescription>
+		<defaultValueExpression><![CDATA["<1>"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportTitle" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[Title of the Report SDI.  Comes from the Description]]></parameterDescription>
+		<defaultValueExpression><![CDATA["<ReportTitle>"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_DatabaseName" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[Name of the Sapphire Database Connection]]></parameterDescription>
+		<defaultValueExpression><![CDATA["<databaseName>"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportEventID" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[ID of the Report Event for Controlled Reports]]></parameterDescription>
+	</parameter>
+	<queryString>
+		<![CDATA[select distinct
+
+
+
+
+
+------------------  defect
+
+
+defectct1.desc1,
+defectct12.desc2,
+defectct1.u_defectsubcategory,
+defectct1.u_defectclass,
+defectct1.u_causetext
+,b.u_quantity_units
+
+from
+incident incd
+ join s_batch b on incd.U_LINKSDCID = 'Batch'
+    and incd.U_LINKKEYID1 = b.S_BATCHID
+
+ JOIN s_product pd
+        on (pd.s_productid=b.productid
+        and pd.s_productversionid=b.productversionid)
+left join(
+select  distinct u_causetext,u_defectcategoryincdt.u_defectsubcategory, u_defectcategory.defectcategorydesc as desc1, u_defectcategoryincdt.u_defectcategory defectid1,u_defectcategoryincdt.U_INCIDENTID
+,u_defectcategory.u_defectclass
+from u_defectcategory,u_defectcategoryincdt
+where u_defectcategory.u_defectcategoryid = u_defectcategoryincdt.u_defectsubcategory  and u_incidentid=$P{SAPPHIRE_KEYID1}) defectct1 on defectct1.U_INCIDENTID=incd.INCIDENTID
+
+left join(
+select  distinct u_causetext,u_defectcategory.defectcategorydesc as desc2,u_defectcategory.u_defectcategoryid defectid1, u_defectcategoryincdt.u_defectsubcategory
+from u_defectcategory,u_defectcategoryincdt
+where u_defectcategory.u_defectcategoryid = u_defectcategoryincdt.u_defectcategory
+and u_incidentid=$P{SAPPHIRE_KEYID1}
+) defectct12 on defectct12.defectid1=defectct1.defectid1
+
+
+where incd.incidentid=$P{SAPPHIRE_KEYID1}]]>
+	</queryString>
+	<field name="DESC1" class="java.lang.String"/>
+	<field name="DESC2" class="java.lang.String"/>
+	<field name="U_DEFECTSUBCATEGORY" class="java.lang.String"/>
+	<field name="U_DEFECTCLASS" class="java.lang.String"/>
+	<field name="U_CAUSETEXT" class="java.lang.String"/>
+	<field name="U_QUANTITY_UNITS" class="java.lang.String"/>
+	<detail>
+		<band height="21" splitType="Stretch">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="0" y="0" width="454" height="21" uuid="6307f765-33c6-41a1-81ea-a982fda0d13f"/>
+				<textElement>
+					<font fontName="Arial" size="12" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{DESC2}==null?" ":$F{DESC2}+" " +
+($F{U_DEFECTSUBCATEGORY}==null?" ":$F{U_DEFECTSUBCATEGORY})+" "+
+($F{DESC1}==null?" ":$F{DESC1})+" "+
+($F{U_DEFECTCLASS}==null?" ":$F{U_DEFECTCLASS})+" "+
+($F{U_QUANTITY_UNITS}==null?" ":$F{U_QUANTITY_UNITS})]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

@@ -1,0 +1,828 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2022-05-19T14:44:21 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ELN_COA_SFG_SR7" pageWidth="363" pageHeight="802" whenNoDataType="AllSectionsNoDetail" columnWidth="363" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="e849a417-4e9b-4f19-842b-7991c8dff51a">
+	<property name="ireport.zoom" value="1.7715610000000013"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<parameter name="SAPPHIRE_CurrentUser" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="batchid" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pallet_list" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="ispallet" class="java.lang.String">
+		<defaultValueExpression><![CDATA["N"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pallets_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{ispallet}.equals("N") ? ($P{palletid} == null  ? " and u_pallet.u_palletid is null " : " and (u_pallet.u_palletid in ('" + $P{palletid}.replaceAll(";", "','") + "') or u_pallet.u_palletid is null) ")
+:
+" and u_pallet.u_palletid in ('" + $P{pallet_list}.replaceAll(";", "','").replaceAll(";","','") + "')"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="palletid" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[select * from (
+--ELN_COA_SFG_SR7 2020/02/21 Param
+select
+
+case when results.u_category = 'Physical/Sensory' then 'aaaaa'
+when results.u_category = 'Chemical' then 'aaaab'
+when results.u_category = 'Microbiological' then 'aaaac'
+when results.u_category = 'Food Safety' then 'aaaad'
+when results.u_category = 'Documentary' then 'aaaae'
+else results.u_category end orderbyCat
+,Results.s_batchid
+,Results.u_category
+,Results.paramid
+,Results.paramtype
+,case when  Results.datatypes = 'T' then 'Conform' else Specs.limitlabel end limitlabel
+,case when Results.datatypes = 'T' and (specs.condition = 'Pass' or specs.condition is null) then 'Conform'
+when Results.datatypes = 'T' and specs.condition = 'Fail' then 'Non conform'
+else Results.minValue end minValue
+,Results.maxValue
+,case when UPPER(Results.paramid) like UPPER('oPRP%') or UPPER(Results.paramid) like UPPER('CCP%') then 'N/A' else Results.displayunits end displayunits
+,specs.condition
+
+from
+(
+select
+'N' datatypes
+,MinMax_Results.s_batchid
+,MinMax_Results.u_category
+,MinMax_Results.paramid
+,MinMax_Results.paramtype
+,MIN_DV.displayvalue minValue
+,MAX_DV.displayvalue maxValue
+,MAX_DV.displayunits
+
+from
+
+(
+select
+req.s_batchid
+,req.u_category
+,req.paramid
+,req.paramtype
+,req.displayunits
+,min(sdidataitem.enteredvalue) min_result
+,max(sdidataitem.enteredvalue) max_result
+
+from (
+select
+s_batch.s_batchid
+,sdidataitem.sdcid
+,sdidataitem.keyid1
+,sdidataitem.paramlistid
+,sdidataitem.paramlistversionid
+,sdidataitem.variantid
+,sdidataitem.dataset
+,paramlist.u_category
+,sdidataitem.paramid
+,sdidataitem.paramtype
+,isnull(sdidataitem.displayunits,'EmptyUnits') displayunits
+,max(sdidataitem.replicateid) replicateid
+
+from
+s_sample
+left join u_pallet on s_sample.u_palletid = u_pallet.u_palletid
+join s_batch on s_sample.batchid = s_batch.s_batchid
+	and (s_sample.securitydepartment=s_batch.securitydepartment or s_sample.requestid is not null)
+join sdidata on sdidata.sdcid = 'Sample' and sdidata.keyid1 = s_sample.s_sampleid
+JOIN SDIDATAITEM
+    on SDIDATAITEM.SDCID=SDIDATA.SDCID
+    and SDIDATAITEM.KEYID1=SDIDATA.KEYID1
+    and SDIDATAITEM.PARAMLISTID=SDIDATA.PARAMLISTID
+    and SDIDATAITEM.PARAMLISTVERSIONID=SDIDATA.PARAMLISTVERSIONID
+    and SDIDATAITEM.VARIANTID=SDIDATA.VARIANTID
+    and SDIDATAITEM.DATASET=SDIDATA.DATASET
+    and SDIDATAITEM.DATATYPES in ('N','NC')
+join paramlist
+    on paramlist.PARAMLISTID = SDIDATA.PARAMLISTID
+    and paramlist.PARAMLISTVERSIONID = SDIDATA.PARAMLISTVERSIONID
+    and paramlist.VARIANTID = SDIDATA.VARIANTID
+join paramlistitem on paramlistitem.PARAMLISTID=paramlist.PARAMLISTID
+    and paramlistitem.PARAMLISTVERSIONID=paramlist.PARAMLISTVERSIONID
+    and paramlistitem.VARIANTID=paramlist.VARIANTID
+    and paramlistitem.PARAMID=SDIDATAITEM.PARAMID
+    and paramlistitem.PARAMTYPE=SDIDATAITEM.PARAMTYPE
+    and paramlistitem.u_specificreport = 'Y'
+
+where s_batchid = $P{batchid} $P!{pallets_sql}
+ and sdidata.availabilityflag='Y'
+ and (u_pallet.status = '0' or u_pallet.u_palletid is null)
+ And s_sample.sampletypeid != 'Composite Sample'
+ And (sdidataitem.enteredvalue is not null or sdidataitem.enteredtext is not null)
+group by
+s_batch.s_batchid
+,sdidataitem.sdcid
+,sdidataitem.keyid1
+,sdidataitem.paramlistid
+,sdidataitem.paramlistversionid
+,sdidataitem.variantid
+,sdidataitem.dataset
+,paramlist.u_category
+,sdidataitem.paramid
+,sdidataitem.paramtype
+,sdidataitem.displayunits
+
+)req
+JOIN SDIDATAITEM
+    on SDIDATAITEM.SDCID=req.SDCID
+    and SDIDATAITEM.KEYID1=req.KEYID1
+    and SDIDATAITEM.PARAMLISTID=req.PARAMLISTID
+    and SDIDATAITEM.PARAMLISTVERSIONID=req.PARAMLISTVERSIONID
+    and SDIDATAITEM.VARIANTID=req.VARIANTID
+    and SDIDATAITEM.DATASET=req.DATASET
+    and SDIDATAITEM.paramid=req.paramid
+    and SDIDATAITEM.paramtype=req.paramtype
+    and SDIDATAITEM.replicateid=req.replicateid
+    and SDIDATAITEM.DATATYPES in ('N','NC')
+
+group by req.s_batchid
+, req.u_category
+, req.paramid
+, req.paramtype
+, req.displayunits
+)MinMax_Results
+
+left JOIN (
+select distinct
+s_batch.s_batchid
+,sdidataitem.paramid
+,sdidataitem.paramtype
+,isnull(sdidataitem.displayunits,'EmptyUnits') displayunits
+,sdidataitem.enteredvalue
+,sdidataitem.displayvalue
+from
+s_sample
+left join u_pallet on s_sample.u_palletid = u_pallet.u_palletid
+join s_batch on s_sample.batchid = s_batch.s_batchid
+	and (s_sample.securitydepartment=s_batch.securitydepartment or s_sample.requestid is not null)
+join sdidata on sdidata.sdcid = 'Sample' and sdidata.keyid1 = s_sample.s_sampleid
+JOIN SDIDATAITEM
+    on SDIDATAITEM.SDCID=SDIDATA.SDCID
+    and SDIDATAITEM.KEYID1=SDIDATA.KEYID1
+    and SDIDATAITEM.PARAMLISTID=SDIDATA.PARAMLISTID
+    and SDIDATAITEM.PARAMLISTVERSIONID=SDIDATA.PARAMLISTVERSIONID
+    and SDIDATAITEM.VARIANTID=SDIDATA.VARIANTID
+    and SDIDATAITEM.DATASET=SDIDATA.DATASET
+    and SDIDATAITEM.DATATYPES in ('N','NC')
+join paramlist
+    on paramlist.PARAMLISTID = SDIDATA.PARAMLISTID
+    and paramlist.PARAMLISTVERSIONID = SDIDATA.PARAMLISTVERSIONID
+    and paramlist.VARIANTID = SDIDATA.VARIANTID
+join paramlistitem on paramlistitem.PARAMLISTID=paramlist.PARAMLISTID
+    and paramlistitem.PARAMLISTVERSIONID=paramlist.PARAMLISTVERSIONID
+    and paramlistitem.VARIANTID=paramlist.VARIANTID
+    and paramlistitem.PARAMID=SDIDATAITEM.PARAMID
+    and paramlistitem.PARAMTYPE=SDIDATAITEM.PARAMTYPE
+    and paramlistitem.u_specificreport = 'Y'
+
+where s_batchid = $P{batchid} $P!{pallets_sql}
+ and sdidata.availabilityflag='Y'
+ and (u_pallet.status = '0' or u_pallet.u_palletid is null)
+ And s_sample.sampletypeid != 'Composite Sample'
+ And (sdidataitem.enteredvalue is not null or sdidataitem.enteredtext is not null)
+
+) MIN_DV on MinMax_Results.s_batchid = MIN_DV.s_batchid
+and MinMax_Results.paramid = MIN_DV.paramid
+and MinMax_Results.paramtype = MIN_DV.paramtype
+and MinMax_Results.displayunits = MIN_DV.displayunits
+and MinMax_Results.min_result = MIN_DV.enteredvalue
+
+
+left JOIN (
+select distinct
+s_batch.s_batchid
+,sdidataitem.paramid
+,sdidataitem.paramtype
+,sdidataitem.enteredvalue
+,sdidataitem.displayvalue
+,isnull(sdidataitem.displayunits,'EmptyUnits') displayunits
+
+from
+s_sample
+left join u_pallet on s_sample.u_palletid = u_pallet.u_palletid
+join s_batch on s_sample.batchid = s_batch.s_batchid
+	and (s_sample.securitydepartment=s_batch.securitydepartment or s_sample.requestid is not null)
+join sdidata on sdidata.sdcid = 'Sample' and sdidata.keyid1 = s_sample.s_sampleid
+JOIN SDIDATAITEM
+    on SDIDATAITEM.SDCID=SDIDATA.SDCID
+    and SDIDATAITEM.KEYID1=SDIDATA.KEYID1
+    and SDIDATAITEM.PARAMLISTID=SDIDATA.PARAMLISTID
+    and SDIDATAITEM.PARAMLISTVERSIONID=SDIDATA.PARAMLISTVERSIONID
+    and SDIDATAITEM.VARIANTID=SDIDATA.VARIANTID
+    and SDIDATAITEM.DATASET=SDIDATA.DATASET
+    and SDIDATAITEM.DATATYPES in ('N','NC')
+join paramlist
+    on paramlist.PARAMLISTID = SDIDATA.PARAMLISTID
+    and paramlist.PARAMLISTVERSIONID = SDIDATA.PARAMLISTVERSIONID
+    and paramlist.VARIANTID = SDIDATA.VARIANTID
+join paramlistitem on paramlistitem.PARAMLISTID=paramlist.PARAMLISTID
+    and paramlistitem.PARAMLISTVERSIONID=paramlist.PARAMLISTVERSIONID
+    and paramlistitem.VARIANTID=paramlist.VARIANTID
+    and paramlistitem.PARAMID=SDIDATAITEM.PARAMID
+    and paramlistitem.PARAMTYPE=SDIDATAITEM.PARAMTYPE
+    and paramlistitem.u_specificreport = 'Y'
+
+where s_batchid = $P{batchid} $P!{pallets_sql}
+ and sdidata.availabilityflag='Y'
+ and (u_pallet.status = '0' or u_pallet.u_palletid is null)
+ And s_sample.sampletypeid != 'Composite Sample'
+
+And (sdidataitem.enteredvalue is not null or sdidataitem.enteredtext is not null)
+
+) MAX_DV on MinMax_Results.s_batchid = MAX_DV.s_batchid
+and MinMax_Results.paramid = MAX_DV.paramid
+and MinMax_Results.paramtype = MAX_DV.paramtype
+and MinMax_Results.displayunits = MAX_DV.displayunits
+and MinMax_Results.max_result = MAX_DV.enteredvalue
+
+union all
+
+select
+'V' datatypes
+,MinMax_Results.s_batchid
+,MinMax_Results.u_category
+,MinMax_Results.paramid
+,MinMax_Results.paramtype
+,MIN_DV.displayvalue minValue
+,MAX_DV.displayvalue maxValue
+,MAX_DV.displayunits
+
+from
+
+(
+
+select
+req.s_batchid
+,req.u_category
+,req.paramid
+,req.paramtype
+,req.displayunits
+,min(refvalue.refvaluedesc) min_result
+,max(refvalue.refvaluedesc) max_result
+
+from (
+select
+s_batch.s_batchid
+,sdidataitem.sdcid
+,sdidataitem.keyid1
+,sdidataitem.paramlistid
+,sdidataitem.paramlistversionid
+,sdidataitem.variantid
+,sdidataitem.dataset
+,paramlist.u_category
+,sdidataitem.paramid
+,sdidataitem.paramtype
+,isnull(sdidataitem.displayunits,'EmptyUnits') displayunits
+,max(sdidataitem.replicateid) replicateid
+
+from
+s_sample
+left join u_pallet on s_sample.u_palletid = u_pallet.u_palletid
+join s_batch on s_sample.batchid = s_batch.s_batchid
+	and (s_sample.securitydepartment=s_batch.securitydepartment or s_sample.requestid is not null)
+join sdidata on sdidata.sdcid = 'Sample' and sdidata.keyid1 = s_sample.s_sampleid
+JOIN SDIDATAITEM
+    on SDIDATAITEM.SDCID=SDIDATA.SDCID
+    and SDIDATAITEM.KEYID1=SDIDATA.KEYID1
+    and SDIDATAITEM.PARAMLISTID=SDIDATA.PARAMLISTID
+    and SDIDATAITEM.PARAMLISTVERSIONID=SDIDATA.PARAMLISTVERSIONID
+    and SDIDATAITEM.VARIANTID=SDIDATA.VARIANTID
+    and SDIDATAITEM.DATASET=SDIDATA.DATASET
+    and SDIDATAITEM.DATATYPES = 'V'
+join paramlist
+    on paramlist.PARAMLISTID = SDIDATA.PARAMLISTID
+    and paramlist.PARAMLISTVERSIONID = SDIDATA.PARAMLISTVERSIONID
+    and paramlist.VARIANTID = SDIDATA.VARIANTID
+join paramlistitem on paramlistitem.PARAMLISTID=paramlist.PARAMLISTID
+    and paramlistitem.PARAMLISTVERSIONID=paramlist.PARAMLISTVERSIONID
+    and paramlistitem.VARIANTID=paramlist.VARIANTID
+    and paramlistitem.PARAMID=SDIDATAITEM.PARAMID
+    and paramlistitem.PARAMTYPE=SDIDATAITEM.PARAMTYPE
+    and paramlistitem.u_specificreport = 'Y'
+
+where s_batchid = $P{batchid} $P!{pallets_sql}
+ and sdidata.availabilityflag='Y'
+ and (u_pallet.status = '0' or u_pallet.u_palletid is null)
+ And s_sample.sampletypeid != 'Composite Sample'
+ And (sdidataitem.enteredvalue is not null or sdidataitem.enteredtext is not null)
+
+group by
+s_batch.s_batchid
+,sdidataitem.sdcid
+,sdidataitem.keyid1
+,sdidataitem.paramlistid
+,sdidataitem.paramlistversionid
+,sdidataitem.variantid
+,sdidataitem.dataset
+,paramlist.u_category
+,sdidataitem.paramid
+,sdidataitem.paramtype
+,sdidataitem.displayunits
+
+)req
+
+JOIN SDIDATAITEM
+    on SDIDATAITEM.SDCID=req.SDCID
+    and SDIDATAITEM.KEYID1=req.KEYID1
+    and SDIDATAITEM.PARAMLISTID=req.PARAMLISTID
+    and SDIDATAITEM.PARAMLISTVERSIONID=req.PARAMLISTVERSIONID
+    and SDIDATAITEM.VARIANTID=req.VARIANTID
+    and SDIDATAITEM.DATASET=req.DATASET
+    and SDIDATAITEM.paramid=req.paramid
+    and SDIDATAITEM.paramtype=req.paramtype
+    and SDIDATAITEM.replicateid=req.replicateid
+    and SDIDATAITEM.DATATYPES = 'V'
+
+join refvalue on refvalue.refvalueid = SDIDATAITEM.displayvalue
+and refvalue.reftypeid = sdidataitem.entryreftypeid
+
+group by req.s_batchid, req.u_category, req.paramid, req.paramtype, req.displayunits
+)MinMax_Results
+
+left JOIN (
+select distinct
+s_batch.s_batchid
+,sdidataitem.paramid
+,sdidataitem.paramtype
+,isnull(sdidataitem.displayunits,'EmptyUnits') displayunits
+,refvalue.refvaluedesc
+,sdidataitem.displayvalue
+from
+s_sample
+left join u_pallet on s_sample.u_palletid = u_pallet.u_palletid
+join s_batch on s_sample.batchid = s_batch.s_batchid
+	and (s_sample.securitydepartment=s_batch.securitydepartment or s_sample.requestid is not null)
+join sdidata on sdidata.sdcid = 'Sample' and sdidata.keyid1 = s_sample.s_sampleid
+JOIN SDIDATAITEM
+    on SDIDATAITEM.SDCID=SDIDATA.SDCID
+    and SDIDATAITEM.KEYID1=SDIDATA.KEYID1
+    and SDIDATAITEM.PARAMLISTID=SDIDATA.PARAMLISTID
+    and SDIDATAITEM.PARAMLISTVERSIONID=SDIDATA.PARAMLISTVERSIONID
+    and SDIDATAITEM.VARIANTID=SDIDATA.VARIANTID
+    and SDIDATAITEM.DATASET=SDIDATA.DATASET
+    and SDIDATAITEM.DATATYPES = 'V'
+join paramlist
+    on paramlist.PARAMLISTID = SDIDATA.PARAMLISTID
+    and paramlist.PARAMLISTVERSIONID = SDIDATA.PARAMLISTVERSIONID
+    and paramlist.VARIANTID = SDIDATA.VARIANTID
+join paramlistitem on paramlistitem.PARAMLISTID=paramlist.PARAMLISTID
+    and paramlistitem.PARAMLISTVERSIONID=paramlist.PARAMLISTVERSIONID
+    and paramlistitem.VARIANTID=paramlist.VARIANTID
+    and paramlistitem.PARAMID=SDIDATAITEM.PARAMID
+    and paramlistitem.PARAMTYPE=SDIDATAITEM.PARAMTYPE
+    and paramlistitem.u_specificreport = 'Y'
+
+join refvalue on refvalue.refvalueid = SDIDATAITEM.displayvalue
+and refvalue.reftypeid = sdidataitem.entryreftypeid
+
+where s_batchid = $P{batchid} $P!{pallets_sql}
+ and sdidata.availabilityflag='Y'
+ and (u_pallet.status = '0' or u_pallet.u_palletid is null)
+ And s_sample.sampletypeid != 'Composite Sample'
+ And (sdidataitem.enteredvalue is not null or sdidataitem.enteredtext is not null)
+
+) MIN_DV on MinMax_Results.s_batchid = MIN_DV.s_batchid
+and MinMax_Results.paramid = MIN_DV.paramid
+and MinMax_Results.paramtype = MIN_DV.paramtype
+and MinMax_Results.displayunits = MIN_DV.displayunits
+and MinMax_Results.min_result = MIN_DV.refvaluedesc
+
+
+left JOIN (
+select distinct
+s_batch.s_batchid
+,sdidataitem.paramid
+,sdidataitem.paramtype
+,refvalue.refvaluedesc
+,sdidataitem.displayvalue
+,isnull(sdidataitem.displayunits,'EmptyUnits') displayunits
+
+from
+s_sample
+left join u_pallet on s_sample.u_palletid = u_pallet.u_palletid
+join s_batch on s_sample.batchid = s_batch.s_batchid
+	and (s_sample.securitydepartment=s_batch.securitydepartment or s_sample.requestid is not null)
+join sdidata on sdidata.sdcid = 'Sample' and sdidata.keyid1 = s_sample.s_sampleid
+JOIN SDIDATAITEM
+    on SDIDATAITEM.SDCID=SDIDATA.SDCID
+    and SDIDATAITEM.KEYID1=SDIDATA.KEYID1
+    and SDIDATAITEM.PARAMLISTID=SDIDATA.PARAMLISTID
+    and SDIDATAITEM.PARAMLISTVERSIONID=SDIDATA.PARAMLISTVERSIONID
+    and SDIDATAITEM.VARIANTID=SDIDATA.VARIANTID
+    and SDIDATAITEM.DATASET=SDIDATA.DATASET
+    and SDIDATAITEM.DATATYPES = 'V'
+join paramlist
+    on paramlist.PARAMLISTID = SDIDATA.PARAMLISTID
+    and paramlist.PARAMLISTVERSIONID = SDIDATA.PARAMLISTVERSIONID
+    and paramlist.VARIANTID = SDIDATA.VARIANTID
+join paramlistitem on paramlistitem.PARAMLISTID=paramlist.PARAMLISTID
+    and paramlistitem.PARAMLISTVERSIONID=paramlist.PARAMLISTVERSIONID
+    and paramlistitem.VARIANTID=paramlist.VARIANTID
+    and paramlistitem.PARAMID=SDIDATAITEM.PARAMID
+    and paramlistitem.PARAMTYPE=SDIDATAITEM.PARAMTYPE
+    and paramlistitem.u_specificreport = 'Y'
+
+join refvalue on refvalue.refvalueid = SDIDATAITEM.displayvalue
+and refvalue.reftypeid = sdidataitem.entryreftypeid
+
+where s_batchid = $P{batchid} $P!{pallets_sql}
+ and sdidata.availabilityflag='Y'
+ and (u_pallet.status = '0' or u_pallet.u_palletid is null)
+ And s_sample.sampletypeid != 'Composite Sample'
+ And (sdidataitem.enteredvalue is not null or sdidataitem.enteredtext is not null)
+
+) MAX_DV on MinMax_Results.s_batchid = MAX_DV.s_batchid
+and MinMax_Results.paramid = MAX_DV.paramid
+and MinMax_Results.paramtype = MAX_DV.paramtype
+and MinMax_Results.displayunits = MAX_DV.displayunits
+and MinMax_Results.max_result = MAX_DV.refvaluedesc
+
+union all
+
+select
+distinct
+req.datatypes
+,req.s_batchid
+,req.u_category
+,req.paramid
+,req.paramtype
+,req.displayunits
+,'' maxValue
+,'' minValue
+
+
+from
+(select
+'T' datatypes
+,s_batch.s_batchid
+,s_sample.s_sampleid
+,sdidataitem.paramlistid
+,sdidataitem.paramlistversionid
+,sdidataitem.variantid
+,sdidataitem.dataset
+,paramlist.u_category
+,sdidataitem.paramid
+,sdidataitem.paramtype
+,isnull(sdidataitem.displayunits,'EmptyUnits') displayunits
+,max(sdidataitem.replicateid) replicateid
+
+from
+s_sample
+left join u_pallet on s_sample.u_palletid = u_pallet.u_palletid
+join s_batch on s_sample.batchid = s_batch.s_batchid
+	and (s_sample.securitydepartment=s_batch.securitydepartment or s_sample.requestid is not null)
+join sdidata on sdidata.sdcid = 'Sample' and sdidata.keyid1 = s_sample.s_sampleid
+JOIN SDIDATAITEM
+    on SDIDATAITEM.SDCID=SDIDATA.SDCID
+    and SDIDATAITEM.KEYID1=SDIDATA.KEYID1
+    and SDIDATAITEM.PARAMLISTID=SDIDATA.PARAMLISTID
+    and SDIDATAITEM.PARAMLISTVERSIONID=SDIDATA.PARAMLISTVERSIONID
+    and SDIDATAITEM.VARIANTID=SDIDATA.VARIANTID
+    and SDIDATAITEM.DATASET=SDIDATA.DATASET
+    and SDIDATAITEM.DATATYPES not in ('N','NC','V')
+join paramlist
+    on paramlist.PARAMLISTID = SDIDATA.PARAMLISTID
+    and paramlist.PARAMLISTVERSIONID = SDIDATA.PARAMLISTVERSIONID
+    and paramlist.VARIANTID = SDIDATA.VARIANTID
+join paramlistitem on paramlistitem.PARAMLISTID=paramlist.PARAMLISTID
+    and paramlistitem.PARAMLISTVERSIONID=paramlist.PARAMLISTVERSIONID
+    and paramlistitem.VARIANTID=paramlist.VARIANTID
+    and paramlistitem.PARAMID=SDIDATAITEM.PARAMID
+    and paramlistitem.PARAMTYPE=SDIDATAITEM.PARAMTYPE
+    and paramlistitem.u_specificreport = 'Y'
+
+where s_batchid = $P{batchid} $P!{pallets_sql}
+ and sdidata.availabilityflag='Y'
+ and (u_pallet.status = '0' or u_pallet.u_palletid is null)
+ And s_sample.sampletypeid != 'Composite Sample'
+ And (sdidataitem.enteredvalue is not null or sdidataitem.enteredtext is not null)
+
+ group by
+ --'T'
+  s_batch.s_batchid
+ , s_sample.s_sampleid
+ , sdidataitem.paramlistid
+ , sdidataitem.paramlistversionid
+ , sdidataitem.variantid
+ , sdidataitem.dataset
+ , paramlist.u_category
+ , sdidataitem.paramid
+ , sdidataitem.paramtype
+ , sdidataitem.displayunits)req
+
+) results
+
+left join (
+select
+s_batchid
+,u_category
+,paramid
+,paramtype
+,limitlabel
+,specid
+,specversionid
+,displayunits
+,case when condition = 'Pass' then 'Pass' else 'Fail' end condition
+
+from
+(
+select
+distinct
+req.s_batchid
+,req.u_category
+,req.paramid
+,req.paramtype
+,Specparamitems.limitlabel
+,SDIDATAITEMSPEC.specid
+,SDIDATAITEMSPEC.specversionid
+,req.displayunits
+,case when SDIDATAITEMSPEC.condition in ('Warning','Tolerance','Pass') then 'Pass' else 'Fail' end condition
+
+from
+(
+select
+s_batch.s_batchid
+,s_sample.s_sampleid
+,sdidataitem.paramlistid
+,sdidataitem.paramlistversionid
+,sdidataitem.variantid
+,sdidataitem.dataset
+,paramlist.u_category
+,sdidataitem.paramid
+,sdidataitem.paramtype
+,isnull(sdidataitem.displayunits,'EmptyUnits') displayunits
+,max(sdidataitem.replicateid) replicateid
+
+from
+s_sample
+left join u_pallet on s_sample.u_palletid = u_pallet.u_palletid
+join s_batch on s_sample.batchid = s_batch.s_batchid
+	and (s_sample.securitydepartment=s_batch.securitydepartment or s_sample.requestid is not null)
+join sdidata on sdidata.sdcid = 'Sample' and sdidata.keyid1 = s_sample.s_sampleid
+JOIN SDIDATAITEM
+    on SDIDATAITEM.SDCID=SDIDATA.SDCID
+    and SDIDATAITEM.KEYID1=SDIDATA.KEYID1
+    and SDIDATAITEM.PARAMLISTID=SDIDATA.PARAMLISTID
+    and SDIDATAITEM.PARAMLISTVERSIONID=SDIDATA.PARAMLISTVERSIONID
+    and SDIDATAITEM.VARIANTID=SDIDATA.VARIANTID
+    and SDIDATAITEM.DATASET=SDIDATA.DATASET
+join paramlist
+    on paramlist.PARAMLISTID = SDIDATA.PARAMLISTID
+    and paramlist.PARAMLISTVERSIONID = SDIDATA.PARAMLISTVERSIONID
+    and paramlist.VARIANTID = SDIDATA.VARIANTID
+join paramlistitem on paramlistitem.PARAMLISTID=paramlist.PARAMLISTID
+    and paramlistitem.PARAMLISTVERSIONID=paramlist.PARAMLISTVERSIONID
+    and paramlistitem.VARIANTID=paramlist.VARIANTID
+    and paramlistitem.PARAMID=SDIDATAITEM.PARAMID
+    and paramlistitem.PARAMTYPE=SDIDATAITEM.PARAMTYPE
+    and paramlistitem.u_specificreport = 'Y'
+
+where s_batchid = $P{batchid} $P!{pallets_sql}
+ and sdidata.availabilityflag='Y'
+ and (u_pallet.status = '0' or u_pallet.u_palletid is null)
+ And s_sample.sampletypeid != 'Composite Sample'
+ And (sdidataitem.enteredvalue is not null or sdidataitem.enteredtext is not null)
+
+ group by
+ s_batch.s_batchid
+ , s_sample.s_sampleid
+ , sdidataitem.paramlistid
+ , sdidataitem.paramlistversionid
+ , sdidataitem.variantid
+ , sdidataitem.dataset
+ , paramlist.u_category
+ , sdidataitem.paramid
+ , sdidataitem.paramtype
+ , sdidataitem.displayunits
+
+)req
+
+ JOIN SDIDATAITEMSPEC
+    ON SDIDATAITEMSPEC.SDCID='Sample'
+    and SDIDATAITEMSPEC.KEYID1=req.s_sampleid
+    and SDIDATAITEMSPEC.PARAMLISTID=req.PARAMLISTID
+    and SDIDATAITEMSPEC.PARAMLISTVERSIONID=req.PARAMLISTVERSIONID
+    and SDIDATAITEMSPEC.VARIANTID=req.VARIANTID
+    and SDIDATAITEMSPEC.DATASET=req.DATASET
+    and SDIDATAITEMSPEC.PARAMID=req.PARAMID
+    and SDIDATAITEMSPEC.PARAMTYPE=req.PARAMTYPE
+    and SDIDATAITEMSPEC.REPLICATEID=req.REPLICATEID
+
+   Join Specparamitems
+    On Sdidataitemspec.Specid = Specparamitems.Specid
+    And Sdidataitemspec.Specversionid = Specparamitems.Specversionid
+    And Sdidataitemspec.Paramid=Specparamitems.Paramid
+    And Sdidataitemspec.Paramtype=Specparamitems.Paramtype
+    And ( (      Sdidataitemspec.Paramlistid=Specparamitems.Paramlistid
+            And Sdidataitemspec.Paramlistversionid=Specparamitems.Paramlistversionid
+            And Sdidataitemspec.Variantid = Specparamitems.Variantid
+            And (Specparamitems.Allowanyparamlistflag Is Null or Specparamitems.Allowanyparamlistflag = 'N') )
+      Or(     Sdidataitemspec.Paramlistid=Specparamitems.Paramlistid
+            And Sdidataitemspec.Variantid = Specparamitems.Variantid
+            And Specparamitems.Allowanyparamlistflag = 'V' )
+      Or Specparamitems.Allowanyparamlistflag = 'Y' )
+
+
+) data1
+--group by
+--s_batchid
+--,u_category
+--,paramid
+--,paramtype
+--,limitlabel
+--,specid
+--,specversionid
+--,displayunits 
+) specs on Results.s_batchid = specs.s_batchid
+and Results.u_category = specs.u_category
+and Results.paramid = specs.paramid
+and Results.paramtype = specs.paramtype
+and Results.displayunits = specs.displayunits) request
+
+order by
+request.orderbyCat
+,request.paramid
+,request.limitlabel]]>
+	</queryString>
+	<field name="ORDERBYCAT" class="java.lang.String"/>
+	<field name="S_BATCHID" class="java.lang.String"/>
+	<field name="U_CATEGORY" class="java.lang.String"/>
+	<field name="PARAMID" class="java.lang.String"/>
+	<field name="PARAMTYPE" class="java.lang.String"/>
+	<field name="LIMITLABEL" class="java.lang.String"/>
+	<field name="MINVALUE" class="java.lang.String"/>
+	<field name="MAXVALUE" class="java.lang.String"/>
+	<field name="DISPLAYUNITS" class="java.lang.String"/>
+	<field name="CONDITION" class="java.lang.String"/>
+	<group name="category">
+		<groupExpression><![CDATA[$F{U_CATEGORY}]]></groupExpression>
+		<groupHeader>
+			<band height="20">
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement stretchType="RelativeToBandHeight" x="0" y="0" width="158" height="20" uuid="cbc3ea9c-d826-4ea7-8759-11c0ec7bd5f0"/>
+					<box leftPadding="2">
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="1.5"/>
+						<bottomPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+						<font fontName="Arial" size="10" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{U_CATEGORY}]]></textFieldExpression>
+				</textField>
+			</band>
+			<band height="20">
+				<textField isStretchWithOverflow="true">
+					<reportElement stretchType="RelativeToBandHeight" x="0" y="0" width="108" height="20" uuid="6cc6d934-afa1-46aa-985f-0029459ddd41"/>
+					<box leftPadding="2">
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="1.5"/>
+						<bottomPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+						<font fontName="Arial" size="10" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Parameter"]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true">
+					<reportElement stretchType="RelativeToBandHeight" x="108" y="0" width="50" height="20" uuid="c0496c0d-6a7b-4365-b0ae-85967365732e"/>
+					<box leftPadding="2">
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="1.5"/>
+						<bottomPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+						<font fontName="Arial" size="10" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Unit"]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true">
+					<reportElement stretchType="RelativeToBandHeight" x="158" y="0" width="105" height="20" uuid="de734419-e33c-4e83-ae32-0c7ad2c3eabb"/>
+					<box leftPadding="2">
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="1.5"/>
+						<bottomPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+						<font fontName="Arial" size="10" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Specification"]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true">
+					<reportElement stretchType="RelativeToBandHeight" x="263" y="0" width="100" height="20" uuid="cc4505c0-4900-45e4-a711-2ceb667aae3e"/>
+					<box leftPadding="2">
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="1.5"/>
+						<bottomPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+						<font fontName="Arial" size="10" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Result"]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="20"/>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="20" splitType="Prevent">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="158" y="0" width="105" height="20" isPrintInFirstWholeBand="true" uuid="107496f7-e635-4157-a7c3-1837866ca9a3"/>
+				<box leftPadding="2">
+					<pen lineWidth="1.5"/>
+					<topPen lineWidth="1.5"/>
+					<leftPen lineWidth="1.5"/>
+					<bottomPen lineWidth="1.5"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="10" isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{LIMITLABEL}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="0" y="0" width="108" height="20" isPrintInFirstWholeBand="true" uuid="83753ceb-0a84-4519-9807-f1ba26a2bcdf"/>
+				<box leftPadding="2">
+					<pen lineWidth="1.5"/>
+					<topPen lineWidth="1.5"/>
+					<leftPen lineWidth="1.5"/>
+					<bottomPen lineWidth="1.5"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="10" isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PARAMID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="263" y="0" width="100" height="20" isPrintInFirstWholeBand="true" uuid="9bba59a1-66a1-4073-be37-b75387f78597"/>
+				<box leftPadding="2">
+					<pen lineWidth="1.5"/>
+					<topPen lineWidth="1.5"/>
+					<leftPen lineWidth="1.5"/>
+					<bottomPen lineWidth="1.5"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="10" isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{MINVALUE} == null ? "" : $F{MINVALUE} )
+ + ($F{MAXVALUE} == null || $F{MINVALUE}.equals($F{MAXVALUE}) ? "" : " - " + $F{MAXVALUE})]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="108" y="0" width="50" height="20" isPrintInFirstWholeBand="true" uuid="d8753785-cdb3-4148-8011-d96819b2e920"/>
+				<box leftPadding="2">
+					<pen lineWidth="1.5"/>
+					<topPen lineWidth="1.5"/>
+					<leftPen lineWidth="1.5"/>
+					<bottomPen lineWidth="1.5"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="10" isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{DISPLAYUNITS}.equals("EmptyUnits") ? "" : $F{DISPLAYUNITS} )]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="263" y="0" width="100" height="20" isPrintInFirstWholeBand="true" forecolor="#FF0000" backcolor="#FFFFFF" uuid="a4c12099-d894-4ade-b3fc-77694b14f7fa">
+					<printWhenExpression><![CDATA[$F{CONDITION}.equals("Fail")]]></printWhenExpression>
+				</reportElement>
+				<box leftPadding="2">
+					<pen lineWidth="1.5" lineColor="#000000"/>
+					<topPen lineWidth="1.5" lineColor="#000000"/>
+					<leftPen lineWidth="1.5" lineColor="#000000"/>
+					<bottomPen lineWidth="1.5" lineColor="#000000"/>
+					<rightPen lineWidth="1.5" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="10" isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{MINVALUE} == null ? "" : $F{MINVALUE} )
+ + ($F{MAXVALUE} == null || $F{MINVALUE}.equals($F{MAXVALUE}) ? "" : " - " + $F{MAXVALUE})]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

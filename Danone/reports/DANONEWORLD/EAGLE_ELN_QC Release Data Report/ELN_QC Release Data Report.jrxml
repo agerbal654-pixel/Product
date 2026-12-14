@@ -1,0 +1,640 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2023-02-10T15:59:51 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ELN_QC Release Data Report" language="groovy" pageWidth="2000" pageHeight="842" columnWidth="2000" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" isIgnorePagination="true" uuid="34c05500-f3b6-47fd-a6bb-ad00e8e21a94">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="net.sf.jasperreports.governor.timeout.enabled" value="true"/>
+	<property name="net.sf.jasperreports.governor.timeout" value="50000"/>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["E:\\SPLIMS_Project\\DANONE_DEV\\reports\\DANONEWORLD\\EAGLE_ELN_QC Release Data Report"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_CurrentUser" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[]]></parameterDescription>
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="startdate" class="java.util.Date">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="startdatecond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{startdate} == null || $P{startdate}.toString().trim().equals("")
+?
+"NOK"
+:
+"OK"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="enddate" class="java.util.Date">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="enddatecond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{enddate} == null || $P{enddate}.toString().trim().equals("")
+?
+"NOK"
+:
+"OK"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="usagedecisiontypes" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="usagedecisiontypescond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{usagedecisiontypes} == null || $P{usagedecisiontypes}.trim().equals("") || $P{usagedecisiontypes}.trim().equals("''")
+?
+" "
+:
+" And UsageDecision.refdisplayvalue in (" + $P{usagedecisiontypes}+ ") "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="usagedecisionstartdate" class="java.util.Date">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="usagedecisionstartdatecond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{usagedecisionstartdate} == null || $P{usagedecisionstartdate}.toString().trim().equals("")
+?
+"NOK"
+:
+"OK"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="usagedecisionenddate" class="java.util.Date">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="usagedecisionenddatecond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{usagedecisionenddate} == null || $P{usagedecisionenddate}.toString().trim().equals("")
+?
+"NOK"
+:
+"OK"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="productionline" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="productionlinecond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{productionline} == null || $P{productionline}.trim().equals("") || $P{productionline}.trim().equals("''") ? " " :
+" And s_batch.U_PRODUCTION_LINE in (" + $P{productionline} + ") "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="grades" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="gradescond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{grades} == null || $P{grades}.trim().equals("") || $P{grades}.trim().equals("''") ? " " :
+" And u_pallet.gradevalue in (" + $P{grades} + ") "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="reasoncodes" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="reasoncodescond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{reasoncodes} == null || $P{reasoncodes}.trim().equals("") || $P{reasoncodes}.trim().equals("''")
+?
+" "
+:
+" And u_pallet.reasoncode in (" + $P{reasoncodes}+") "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="reasoncodescond_2" class="java.lang.String">
+		<defaultValueExpression><![CDATA[$P{reasoncodes} == null || $P{reasoncodes}.equals("") || $P{reasoncodes}.equals("''")
+?
+""
+:
+" And u_pallet.reasoncode in ('"+$P{reasoncodes}+"') "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select
+u_pallet.u_palletid
+,u_pallet.SSCCNUMBER
+,s_batch.U_PRODUCTION_LINE
+,u_pallet.productiondt
+,s_batch.s_batchid
+,s_batch.U_ERP_CODE
+,s_product.s_productid
+,s_batch.u_workorderid               ProductionOrder
+,UsageDecision.refdisplayvalue       UsageDecision
+,u_pallet.gradevalue                 Grading
+,u_pallet.reasoncode                 ReasonCode
+,ReasonCodeDesc.refdisplayvalue      ReasonCodeDesc
+,count(distinct incidentu_pallet.incidentid)    LinkedIncident
+,u_pallet.quantity
+,u_pallet.usagedecisiondt
+
+From
+u_pallet
+
+Join s_batch On s_batch.s_batchid = u_pallet.batchid
+
+Join s_product On s_product.s_productid = s_batch.productid
+               And s_product.s_productversionid = s_batch.productversionid
+
+Left Join refvalue UsageDecision On UsageDecision.reftypeid='PalletStatus'
+                                 And UsageDecision.refvalueid = u_pallet.status
+
+Left Join refvalue ReasonCodeDesc On ReasonCodeDesc.reftypeid='PalletReasonCode'
+                                 And ReasonCodeDesc.refvalueid = u_pallet.reasoncode
+
+Left Join incidentu_pallet On incidentu_pallet.u_palletid = u_pallet.u_palletid
+
+where
+1=1
+And ( $P{startdatecond} = 'NOK' OR u_pallet.productiondt >= $P{startdate} )
+And ( $P{enddatecond} = 'NOK' OR u_pallet.productiondt <= $P{enddate} )
+And ( $P{usagedecisionstartdatecond} = 'NOK' OR u_pallet.usagedecisiondt >= $P{usagedecisionstartdate} )
+And ( $P{usagedecisionenddatecond}= 'NOK' OR u_pallet.usagedecisiondt <= $P{usagedecisionenddate} )
+$P!{reasoncodescond}
+$P!{productionlinecond}
+$P!{gradescond}
+$P!{usagedecisiontypescond}
+
+Group by
+u_pallet.u_palletid
+,u_pallet.SSCCNUMBER
+,s_batch.U_PRODUCTION_LINE
+,u_pallet.productiondt
+,s_batch.s_batchid
+,s_batch.U_ERP_CODE
+,s_product.s_productid
+,s_batch.u_workorderid
+,UsageDecision.refdisplayvalue
+,u_pallet.gradevalue
+,u_pallet.reasoncode
+,ReasonCodeDesc.refdisplayvalue
+,u_pallet.quantity
+,u_pallet.usagedecisiondt]]>
+	</queryString>
+	<field name="U_PALLETID" class="java.lang.String"/>
+	<field name="SSCCNUMBER" class="java.lang.String"/>
+	<field name="U_PRODUCTION_LINE" class="java.lang.String"/>
+	<field name="PRODUCTIONDT" class="java.sql.Timestamp"/>
+	<field name="S_BATCHID" class="java.lang.String"/>
+	<field name="U_ERP_CODE" class="java.lang.String"/>
+	<field name="S_PRODUCTID" class="java.lang.String"/>
+	<field name="PRODUCTIONORDER" class="java.lang.String"/>
+	<field name="USAGEDECISION" class="java.lang.String"/>
+	<field name="GRADING" class="java.lang.String"/>
+	<field name="REASONCODE" class="java.lang.String"/>
+	<field name="REASONCODEDESC" class="java.lang.String"/>
+	<field name="LINKEDINCIDENT" class="java.math.BigDecimal"/>
+	<field name="QUANTITY" class="java.math.BigDecimal"/>
+	<field name="USAGEDECISIONDT" class="java.sql.Timestamp"/>
+	<group name="virtual" isStartNewPage="true">
+		<groupExpression><![CDATA[""]]></groupExpression>
+	</group>
+	<pageHeader>
+		<band height="184">
+			<textField>
+				<reportElement x="0" y="44" width="1760" height="120" uuid="5784e694-0e8e-417c-bcb6-e8dcbd46f6ad"/>
+				<textFieldExpression><![CDATA[($P{startdate} == null ? "" : "Pallet Start Date and Time : "+sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($P{startdate}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})+"\n")
++
+($P{enddate} == null || $P{enddate}.toString().trim().equals("") ? "" : "Pallet End Date and Time : "+sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($P{enddate}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})+"\n\n")
++
+($P{usagedecisiontypes} == null || $P{usagedecisiontypes}.trim().equals("''") || $P{usagedecisiontypes}.contains("','") ? "" : "Usage Decision Type : "+$P{usagedecisiontypes}+"\n\n")
++
+($P{usagedecisionstartdate} == null || $P{usagedecisionstartdate}.toString().trim().equals("") ? "" : "Usage Decision Start Date and Time : "+sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($P{usagedecisionstartdate}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})+"\n")
++
+($P{usagedecisionenddate} == null || $P{usagedecisionenddate}.toString().trim().equals("") ? "" : "Usage Decision End Date and Time : "+sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($P{usagedecisionenddate}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})+"\n\n")
++
+($P{productionline} == null || $P{productionline}.trim().equals("''") || $P{productionline}.contains("','") ? "" : "Production Line : "+$P{productionline}+"\n\n")]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="0" y="164" width="1760" height="20" uuid="91a94ffd-f7f1-4f44-a98a-5eb8aede770c"/>
+				<textElement verticalAlignment="Bottom">
+					<font isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Report output :"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="0" y="0" width="1760" height="44" uuid="66b0ce81-55d7-4189-bf3c-f3a4e6817893"/>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Query Filters by :"]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band height="50">
+			<staticText>
+				<reportElement x="0" y="30" width="100" height="20" isPrintWhenDetailOverflows="true" uuid="a39f7ba6-805c-47f2-a9b3-52d69dfb9e5f"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Pallet Id]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="100" y="30" width="200" height="20" isPrintWhenDetailOverflows="true" uuid="56db6b77-d06a-4afc-b85e-4dee82239110"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[SSCC Number]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="300" y="30" width="100" height="20" isPrintWhenDetailOverflows="true" uuid="7e4bf617-ec23-4f10-8cfb-c034c029bd3f"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Production Line]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1240" y="30" width="200" height="20" isPrintWhenDetailOverflows="true" uuid="cf105604-5e5b-4eb7-97b4-97b9e96b451c"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Reason Code Description]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="620" y="30" width="120" height="20" isPrintWhenDetailOverflows="true" uuid="16c76c39-5898-4315-8887-326affe6806c"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Local ERP Number]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="400" y="30" width="120" height="20" isPrintWhenDetailOverflows="true" uuid="1efa84f9-1986-4bee-a6b8-5552362f37a1"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Pallet Date & Time]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="520" y="30" width="100" height="20" isPrintWhenDetailOverflows="true" uuid="28bd4f8f-9a0a-4b63-baec-0ecb04b51a6a"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Batch Id]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1440" y="30" width="100" height="20" isPrintWhenDetailOverflows="true" uuid="6b856a32-3120-4560-a5f1-21e1c19ca64c"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Linked Incident]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1640" y="30" width="120" height="20" isPrintWhenDetailOverflows="true" uuid="68fb1c4e-5107-443f-8f85-564084c22219"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Usage decision date]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="940" y="30" width="100" height="20" isPrintWhenDetailOverflows="true" uuid="31f63ff2-5d99-4c42-92f3-10a07aa1a34c"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Usage Decision]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1140" y="30" width="100" height="20" isPrintWhenDetailOverflows="true" uuid="73152b6c-3652-458e-800b-c4c411f17a57"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Reason Code]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1040" y="30" width="100" height="20" isPrintWhenDetailOverflows="true" uuid="b519c28f-26f5-4db5-9983-2aec546a8c6c"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Grading]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="740" y="30" width="100" height="20" isPrintWhenDetailOverflows="true" uuid="59488699-5ac7-404c-9702-34ec41ad326f"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Product ID]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1540" y="30" width="100" height="20" isPrintWhenDetailOverflows="true" uuid="79a5a87e-5520-4df8-b35d-3f15852a7edc"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Quantity]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="840" y="30" width="100" height="20" isPrintWhenDetailOverflows="true" uuid="d14dc32c-693d-4398-b9e4-832625f86a73"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Production Order]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="20">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="840" y="0" width="100" height="20" uuid="ffea57d3-68af-44a1-a964-cb58921a73c4"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PRODUCTIONORDER}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="520" y="0" width="100" height="20" uuid="0ab1cd72-07ab-45ec-9f41-ac1d9bd07057"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{S_BATCHID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="620" y="0" width="120" height="20" uuid="7c799f69-6e7a-4e3b-b16a-ae982e707fca"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_ERP_CODE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="0" y="0" width="100" height="20" uuid="2a7f36b0-e20d-4120-8cad-231647a22965"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_PALLETID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="940" y="0" width="100" height="20" uuid="afec4b6b-d75a-4b89-a91d-8e27c5acb069"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{USAGEDECISION}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy HH:mm" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="400" y="0" width="120" height="20" uuid="24700901-2db7-4249-96bf-7110231a8efd"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($F{PRODUCTIONDT}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="1140" y="0" width="100" height="20" uuid="75821407-41ec-4377-874b-93ad6cdf36a3"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{REASONCODE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="1240" y="0" width="200" height="20" uuid="bb7e634b-563d-494f-a450-0db17b14b92f"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{REASONCODEDESC}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="740" y="0" width="100" height="20" uuid="74923053-6da1-41f9-b74d-7ea8d96a22aa"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{S_PRODUCTID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="1440" y="0" width="100" height="20" uuid="041b0323-f156-4aa6-b467-af578a121f26"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{LINKEDINCIDENT}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="1540" y="0" width="100" height="20" uuid="1db1fcb3-9ae8-42f2-835d-335c198eca4b"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{QUANTITY}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="300" y="0" width="100" height="20" uuid="a0f080b6-6f93-4536-9473-78d926ac6eaf"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_PRODUCTION_LINE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="100" y="0" width="200" height="20" uuid="eb92c282-9e0a-49dc-b094-9cad3e0edf85"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SSCCNUMBER}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="1040" y="0" width="100" height="20" uuid="51e53982-9e97-42fc-8bc7-a388196fc0ba"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{GRADING}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy HH:mm" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="1640" y="0" width="120" height="20" uuid="335fedb3-cdbf-4f7a-81f2-0113d8feee16"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($F{USAGEDECISIONDT}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

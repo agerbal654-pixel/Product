@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-09-28T18:16:46 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ELN_CAPA_IncidentReport" pageWidth="555" pageHeight="802" whenNoDataType="NoDataSection" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="be376158-27be-4791-afa4-6715b55f27cd">
+	<property name="ireport.zoom" value="1.1000000000000005"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<parameter name="incidentid" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["I-120719-00005"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select distinct inc.INCIDENTFINDID, inc.INCIDENTFINDDESC, inc.investigationlog as "INVESTIGATIONLOG" , inc.U_ROOTCAUSE, SU.SYSUSERDESC
+from INCIDENTFIND inc
+join incident i on I.INCIDENTID = inc.INCIDENTID
+join sysuser su on SU.SYSUSERID = inc.investigationby
+where inc.INCIDENTID =  $P{incidentid} 
+order by 1]]>
+	</queryString>
+	<field name="INCIDENTFINDID" class="java.lang.String"/>
+	<field name="INCIDENTFINDDESC" class="java.lang.String"/>
+	<field name="INVESTIGATIONLOG" class="java.lang.String"/>
+	<field name="U_ROOTCAUSE" class="java.lang.String"/>
+	<field name="SYSUSERDESC" class="java.lang.String"/>
+	<group name="virtual">
+		<groupExpression><![CDATA[""]]></groupExpression>
+		<groupHeader>
+			<band height="20">
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="0" y="0" width="555" height="20" backcolor="#FF9900" uuid="bffa08e7-358d-45ac-a18d-2306c59c2c8c"/>
+					<box>
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="true" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+					</textElement>
+					<textFieldExpression><![CDATA["FINDING"]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="100" splitType="Stretch">
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="0" y="0" width="185" height="40" backcolor="#FFFFFF" uuid="18d7f2a7-a6f9-47d6-894b-e13b6876b34c"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="1.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Incident Finding ID (root cause)\n"
+    + $F{INCIDENTFINDID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="0" y="40" width="555" height="60" backcolor="#FFFFFF" uuid="7018f5bb-802f-4498-8d1b-d87e063a6170"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="1.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{INCIDENTFINDDESC} == null ?
+(
+    ($F{INVESTIGATIONLOG} == null ? "" : "Investigation detail\n"+$F{INVESTIGATIONLOG}))
+    : "Finding Description\n"+$F{INCIDENTFINDDESC}+
+     ($F{INVESTIGATIONLOG} == null ? "" : "\nInvestigation detail\n"+$F{INVESTIGATIONLOG})
+    )]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="185" y="0" width="185" height="40" backcolor="#FFFFFF" uuid="c6dca8d6-857c-4382-b3c4-2db966d945e3"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Root Cause\n"
+    + ($F{U_ROOTCAUSE} == null ? "" : $F{U_ROOTCAUSE})]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="370" y="0" width="185" height="40" backcolor="#FFFFFF" uuid="7cc1c140-2d2c-489d-a471-4dc92d564347"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Completed By\n"
+    + ($F{SYSUSERDESC} == null ? "" : $F{SYSUSERDESC})]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<noData>
+		<band height="120">
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="0" y="0" width="555" height="20" backcolor="#FFFFFF" uuid="a4612d84-af7e-4744-aa1e-42b18fc977db"/>
+				<box>
+					<pen lineWidth="1.5"/>
+					<topPen lineWidth="1.5"/>
+					<leftPen lineWidth="1.5"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Tahoma" isBold="true" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["FINDING"]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="0" y="20" width="185" height="40" backcolor="#FFFFFF" uuid="4e8fdda9-a8bb-4dd0-a5fc-70323355ad09"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="1.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Incident Finding ID (root cause)\n"
+    + ($F{INCIDENTFINDID} == null ? "" : $F{INCIDENTFINDID})]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="185" y="20" width="185" height="40" backcolor="#FFFFFF" uuid="15756624-4f50-4996-9b10-aaf6e7b7ad1b"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Root Cause\n"
+    + ($F{U_ROOTCAUSE} == null ? "" : $F{U_ROOTCAUSE})]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="0" y="60" width="555" height="60" backcolor="#FFFFFF" uuid="508b825d-467b-4b46-af4b-508c4710b101"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="1.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{INCIDENTFINDDESC} == null ?
+(
+    ($F{INVESTIGATIONLOG} == null ? "" : "Investigation detail\n"+$F{INVESTIGATIONLOG}))
+    : "Finding Description\n"+$F{INCIDENTFINDDESC}+
+     ($F{INVESTIGATIONLOG} == null ? "" : "\nInvestigation detail\n"+$F{INVESTIGATIONLOG})
+    )]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="370" y="20" width="185" height="40" backcolor="#FFFFFF" uuid="8979e211-6433-4c0b-a95c-79fccd4846fd"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Completed By\n"
+    + ($F{SYSUSERDESC} == null ? "" : $F{SYSUSERDESC})]]></textFieldExpression>
+			</textField>
+		</band>
+	</noData>
+</jasperReport>

@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2022-03-04T18:58:59 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ExpeditionTrial" pageWidth="648" pageHeight="900" columnWidth="648" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="31ec3cf1-4bed-48d8-b328-ad90ceb291e9">
+	<property name="ireport.zoom" value="1.2100000000000006"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="expetrial" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select
+u_pilotrequest.u_pilotrequestid
+,u_pilotrequest.pilotrequestdesc
+,u_pilotrequest.UDRIVECODE as project_name
+,u_pilotrequest.CREATEBY
+,sysuser.sysuserdesc as requester
+,u_pilotrequest.brand
+,u_pilotrequest.weight
+,u_pilotrequest.material
+,u_pilotrequest.volume
+,u_pilotrequest.country
+,refvalue.refvaluedesc
+,u_pilotrequest.createdt
+,u_pilotrequest.status pilotrequest_status
+,u_pilotrequest.neck
+,u_pilotrequest.neckcomment
+,u_pilotrequest.testobjective
+,u_injctiontrial.u_injctiontrialid
+,u_injctiontrial.status injctiontrial_status
+,u_blowingtrial.u_blowingtrialid
+,u_blowingtrial.status blowingtrial_status
+,u_captrial.u_captrialid
+,u_captrial.status captrial_status
+,u_bottletrial.u_bottletrialid
+,u_bottletrial.status bottletrial_status
+,u_expetrial.u_expetrialid
+,u_expetrial.status expetrial_status
+,u_pilotrequest.notes pilotrequest_notes
+,u_pallettrial.u_pallettrialid
+,u_pallettrial.status pallettrial_status
+,u_expetrial.expetrialdesc
+,u_expetrial.createdt expetrial_createdt
+,u_expetrial.DELIVERYTIMELIMIT
+,u_expetrial.AVAILABILITYTIMELIMIT
+,u_expetrial.CONTACTID
+,address.U_COMPANY
+,address.FIRSTNAME
+,address.U_BILLINGFIRSTNAME
+,address.LASTNAME
+,address.U_BILLINGLASTNAME
+,address.ADDRESS1
+,address.ADDRESS2
+,address.ADDRESS3
+,address.CITY
+,address.STATE
+,address.POSTALCODE
+,address.COUNTRY COUNTRY_A
+,refvalueaddress.refvaluedesc as refvalueaddress
+,address.PHONE
+,address.FAX
+,address.EMAIL
+,address.U_BILLINGADDRESS1 ADDRESS1_B
+,address.U_BILLINGADDRESS2 ADDRESS2_B
+,address.U_BILLINGADDRESS3 ADDRESS3_B
+,address.U_BILLINGCITY CITY_B
+,address.U_BILLINGSTATE STATE_B
+,address.U_BILLINGPOSTALCODE POSTALCODE_B
+,address.U_BILLINGCOUNTRY COUNTRY_B
+,refvaluebilling.refvaluedesc as refvaluebilling
+,address.U_BILLINGPHONE PHONE_B
+,address.U_BILLINGFAX FAX_B
+,address.U_BILLINGEMAIL EMAIL_B
+
+,case when (u_expetrial.EMPTYBOTTLEQUANTITY is null or u_expetrial.EMPTYBOTTLEQUANTITY = 0) then '' else 'Empty Bottle Quantity' end EMPTYBOTTLEQUANTITY
+,u_expetrial.EMPTYBOTTLEQUANTITY as EMPTYBOTTLEQUANTITYVALUE
+,case when (u_expetrial.EMPTYBOTTLEQUANTITY is null or u_expetrial.EMPTYBOTTLEQUANTITY = 0) then '' else 'Empty Bottle Description' end EMPTYBOTTLEDESC
+,u_expetrial.EMPTYBOTTLEDESC as EMPTYBOTTLEDESCVALUE
+,case when (u_expetrial.FULLJUGQUANTITY is null or u_expetrial.FULLJUGQUANTITY = 0) then '' else 'Full Jug Quantity' end FULLJUGQUANTITY
+,u_expetrial.FULLJUGQUANTITY as FULLJUGQUANTITYVALUE
+,case when (u_expetrial.FULLJUGQUANTITY is null or u_expetrial.FULLJUGQUANTITY = 0) then '' else 'Full Jug Description' end FULLJUGDESC
+,u_expetrial.FULLJUGDESC as FULLJUGDESCVALUE
+,case when (u_expetrial.FULLBOTTLEQUANTITY is null or u_expetrial.FULLBOTTLEQUANTITY = 0) then '' else 'Full Bottle Quantity' end FULLBOTTLEQUANTITY
+,u_expetrial.FULLBOTTLEQUANTITY as FULLBOTTLEQUANTITYYVALUE
+,case when (u_expetrial.FULLBOTTLEQUANTITY is null or u_expetrial.FULLBOTTLEQUANTITY = 0) then '' else 'Full Bottle Description' end FULLBOTTLEDESC
+,u_expetrial.FULLBOTTLEDESC as FULLBOTTLEDESCVALUE
+,case when (u_expetrial.CUPQUANTITY is null or u_expetrial.CUPQUANTITY = 0) then '' else 'Cup Quantity' end CUPQUANTITY
+,u_expetrial.CUPQUANTITY as CUPQUANTITYYVALUE
+,case when (u_expetrial.CUPQUANTITY is null or u_expetrial.CUPQUANTITY = 0) then '' else 'Cup Description' end CUPDESC
+,u_expetrial.CUPDESC as CUPDESCVALUE
+,case when (u_expetrial.MATERIALQUANTITY is null or u_expetrial.MATERIALQUANTITY = 0) then '' else 'Material Quantity' end MATERIALQUANTITY
+,u_expetrial.MATERIALQUANTITY as MATERIALQUANTITYYVALUE
+,case when (u_expetrial.MATERIALQUANTITY is null or u_expetrial.MATERIALQUANTITY = 0) then '' else 'Material Description' end MATERIALDESC
+,u_expetrial.MATERIALDESC as MATERIALDESCVALUE
+,case when (u_expetrial.EQUIPMENTQUANTITY is null or u_expetrial.EQUIPMENTQUANTITY = 0) then '' else 'Equipment Quantity' end EQUIPMENTQUANTITY
+,u_expetrial.EQUIPMENTQUANTITY as EQUIPMENTQUANTITYYVALUE
+,case when (u_expetrial.EQUIPMENTQUANTITY is null or u_expetrial.EQUIPMENTQUANTITY = 0) then '' else 'Equipment Description' end EQUIPMENTDESC
+,u_expetrial.EQUIPMENTDESC as EQUIPMENTDESCVALUE
+,case when (u_expetrial.PREFORMQUANTITY is null or u_expetrial.PREFORMQUANTITY = 0) then '' else 'Preform Quantity' end PREFORMQUANTITY
+,u_expetrial.PREFORMQUANTITY as PREFORMQUANTITYYVALUE
+,case when (u_expetrial.PREFORMQUANTITY is null or u_expetrial.PREFORMQUANTITY = 0) then '' else 'Preform Description' end PREFORMDESC
+,u_expetrial.PREFORMDESC as PREFORMDESCVALUE
+,case when (u_expetrial.MODELQUANTITY is null or u_expetrial.MODELQUANTITY = 0) then '' else 'Model Quantity' end MODELQUANTITY
+,u_expetrial.MODELQUANTITY as MODELQUANTITYYVALUE
+,case when (u_expetrial.MODELQUANTITY is null or u_expetrial.MODELQUANTITY = 0) then '' else 'Model Description' end MODELDESC
+,u_expetrial.MODELDESC as MODELDESCVALUE
+,case when (u_expetrial.CAPQUANTITY is null or u_expetrial.CAPQUANTITY = 0) then '' else 'Cap Quantity' end CAPQUANTITY
+,u_expetrial.CAPQUANTITY as CAPQUANTITYYVALUE
+,case when (u_expetrial.CAPQUANTITY is null or u_expetrial.CAPQUANTITY = 0) then '' else 'Cap Description' end CAPDESC
+,u_expetrial.CAPDESC as CAPDESCVALUE
+,case when (u_expetrial.PALLETQUANTITY is null or u_expetrial.PALLETQUANTITY = 0) then '' else 'Pallet Quantity' end PALLETQUANTITY
+,u_expetrial.PALLETQUANTITY as PALLETQUANTITYYVALUE
+,case when (u_expetrial.PALLETQUANTITY is null or u_expetrial.PALLETQUANTITY = 0) then '' else 'Pallet Description' end PALLETDESC
+,u_expetrial.PALLETDESC as PALLETDESCVALUE
+,case when (u_expetrial.EMPTYJUGQUANTITY is null or u_expetrial.EMPTYJUGQUANTITY = 0) then '' else 'Empty Jug Quantity' end EMPTYJUGQUANTITY
+,u_expetrial.EMPTYJUGQUANTITY as EMPTYJUGQUANTITYYVALUE
+,case when (u_expetrial.EMPTYJUGQUANTITY is null or u_expetrial.EMPTYJUGQUANTITY = 0) then '' else 'Empty Jug Description' end EMPTYJUGDESC
+,u_expetrial.EMPTYJUGDESC as EMPTYJUGDESCVALUE
+,case when (u_expetrial.OTHERQUANTITY is null or u_expetrial.OTHERQUANTITY = 0) then '' else 'Other Quantity' end OTHERQUANTITY
+,u_expetrial.OTHERQUANTITY as OTHERQUANTITYYVALUE
+,case when (u_expetrial.OTHERQUANTITY is null or u_expetrial.OTHERQUANTITY = 0) then '' else 'Other Description' end OTHERDESC
+,u_expetrial.OTHERDESC as OTHERDESCVALUE
+
+,u_expetrial.LINKEDPILOTREQUEST1
+,u_expetrial.LINKEDPILOTREQUEST2
+,u_expetrial.LINKEDPILOTREQUEST3
+,u_expetrial.notes
+
+from u_expetrial
+Join u_pilotrequest On u_expetrial.pilotrequestid = u_pilotrequest.u_pilotrequestid
+Left Join sysuser On sysuser.sysuserid = u_pilotrequest.CREATEBY
+Left Join refvalue On refvalue.refvalueid = u_pilotrequest.country  and refvalue.reftypeid = 'Country'
+Left Join u_injctiontrial On u_injctiontrial.pilotrequestid = u_pilotrequest.u_pilotrequestid
+Left Join u_blowingtrial On u_blowingtrial.pilotrequestid = u_pilotrequest.u_pilotrequestid
+Left Join u_captrial On u_captrial.pilotrequestid = u_pilotrequest.u_pilotrequestid
+Left Join u_bottletrial On u_bottletrial.pilotrequestid = u_pilotrequest.u_pilotrequestid
+Left Join u_pallettrial On u_pallettrial.pilotrequestid = u_pilotrequest.u_pilotrequestid
+Left Join address On address.addressid = case when CHARINDEX('|',u_expetrial.CONTACTID) = 0 then u_expetrial.CONTACTID else SUBSTRING(u_expetrial.CONTACTID,1,CHARINDEX('|',u_expetrial.CONTACTID)-1)end
+                  And address.addresstype = case when CHARINDEX('|',u_expetrial.CONTACTID) = 0 then 'Pilot' else SUBSTRING(u_expetrial.CONTACTID,1,CHARINDEX('|',u_expetrial.CONTACTID)+1) end
+
+Left Join refvalue refvalueaddress On refvalueaddress.refvalueid = address.country  and refvalueaddress.reftypeid = 'Country'
+Left Join refvalue refvaluebilling On refvaluebilling.refvalueid = address.U_BILLINGcountry  and refvaluebilling.reftypeid = 'Country'
+
+Where u_expetrial.u_expetrialid = $P{expetrial}]]>
+	</queryString>
+	<field name="U_PILOTREQUESTID" class="java.lang.String"/>
+	<field name="PILOTREQUESTDESC" class="java.lang.String"/>
+	<field name="PROJECT_NAME" class="java.lang.String"/>
+	<field name="CREATEBY" class="java.lang.String"/>
+	<field name="REQUESTER" class="java.lang.String"/>
+	<field name="BRAND" class="java.lang.String"/>
+	<field name="WEIGHT" class="java.math.BigDecimal"/>
+	<field name="MATERIAL" class="java.lang.String"/>
+	<field name="VOLUME" class="java.math.BigDecimal"/>
+	<field name="COUNTRY" class="java.lang.String"/>
+	<field name="REFVALUEDESC" class="java.lang.String"/>
+	<field name="CREATEDT" class="java.sql.Timestamp"/>
+	<field name="PILOTREQUEST_STATUS" class="java.lang.String"/>
+	<field name="NECK" class="java.lang.String"/>
+	<field name="NECKCOMMENT" class="java.lang.String"/>
+	<field name="TESTOBJECTIVE" class="java.lang.String"/>
+	<field name="U_INJCTIONTRIALID" class="java.lang.String"/>
+	<field name="INJCTIONTRIAL_STATUS" class="java.lang.String"/>
+	<field name="U_BLOWINGTRIALID" class="java.lang.String"/>
+	<field name="BLOWINGTRIAL_STATUS" class="java.lang.String"/>
+	<field name="U_CAPTRIALID" class="java.lang.String"/>
+	<field name="CAPTRIAL_STATUS" class="java.lang.String"/>
+	<field name="U_BOTTLETRIALID" class="java.lang.String"/>
+	<field name="BOTTLETRIAL_STATUS" class="java.lang.String"/>
+	<field name="U_EXPETRIALID" class="java.lang.String"/>
+	<field name="EXPETRIAL_STATUS" class="java.lang.String"/>
+	<field name="PILOTREQUEST_NOTES" class="java.lang.String"/>
+	<field name="U_PALLETTRIALID" class="java.lang.String"/>
+	<field name="PALLETTRIAL_STATUS" class="java.lang.String"/>
+	<field name="EXPETRIALDESC" class="java.lang.String"/>
+	<field name="EXPETRIAL_CREATEDT" class="java.sql.Timestamp"/>
+	<field name="DELIVERYTIMELIMIT" class="java.sql.Timestamp"/>
+	<field name="AVAILABILITYTIMELIMIT" class="java.sql.Timestamp"/>
+	<field name="CONTACTID" class="java.lang.String"/>
+	<field name="U_COMPANY" class="java.lang.String"/>
+	<field name="FIRSTNAME" class="java.lang.String"/>
+	<field name="U_BILLINGFIRSTNAME" class="java.lang.String"/>
+	<field name="LASTNAME" class="java.lang.String"/>
+	<field name="U_BILLINGLASTNAME" class="java.lang.String"/>
+	<field name="ADDRESS1" class="java.lang.String"/>
+	<field name="ADDRESS2" class="java.lang.String"/>
+	<field name="ADDRESS3" class="java.lang.String"/>
+	<field name="CITY" class="java.lang.String"/>
+	<field name="STATE" class="java.lang.String"/>
+	<field name="POSTALCODE" class="java.lang.String"/>
+	<field name="COUNTRY_A" class="java.lang.String"/>
+	<field name="REFVALUEADDRESS" class="java.lang.String"/>
+	<field name="PHONE" class="java.lang.String"/>
+	<field name="FAX" class="java.lang.String"/>
+	<field name="EMAIL" class="java.lang.String"/>
+	<field name="ADDRESS1_B" class="java.lang.String"/>
+	<field name="ADDRESS2_B" class="java.lang.String"/>
+	<field name="ADDRESS3_B" class="java.lang.String"/>
+	<field name="CITY_B" class="java.lang.String"/>
+	<field name="STATE_B" class="java.lang.String"/>
+	<field name="POSTALCODE_B" class="java.lang.String"/>
+	<field name="COUNTRY_B" class="java.lang.String"/>
+	<field name="REFVALUEBILLING" class="java.lang.String"/>
+	<field name="PHONE_B" class="java.lang.String"/>
+	<field name="FAX_B" class="java.lang.String"/>
+	<field name="EMAIL_B" class="java.lang.String"/>
+	<field name="EMPTYBOTTLEQUANTITY" class="java.lang.String"/>
+	<field name="EMPTYBOTTLEQUANTITYVALUE" class="java.math.BigDecimal"/>
+	<field name="EMPTYBOTTLEDESC" class="java.lang.String"/>
+	<field name="EMPTYBOTTLEDESCVALUE" class="java.lang.String"/>
+	<field name="FULLJUGQUANTITY" class="java.lang.String"/>
+	<field name="FULLJUGQUANTITYVALUE" class="java.math.BigDecimal"/>
+	<field name="FULLJUGDESC" class="java.lang.String"/>
+	<field name="FULLJUGDESCVALUE" class="java.lang.String"/>
+	<field name="FULLBOTTLEQUANTITY" class="java.lang.String"/>
+	<field name="FULLBOTTLEQUANTITYYVALUE" class="java.math.BigDecimal"/>
+	<field name="FULLBOTTLEDESC" class="java.lang.String"/>
+	<field name="FULLBOTTLEDESCVALUE" class="java.lang.String"/>
+	<field name="CUPQUANTITY" class="java.lang.String"/>
+	<field name="CUPQUANTITYYVALUE" class="java.math.BigDecimal"/>
+	<field name="CUPDESC" class="java.lang.String"/>
+	<field name="CUPDESCVALUE" class="java.lang.String"/>
+	<field name="MATERIALQUANTITY" class="java.lang.String"/>
+	<field name="MATERIALQUANTITYYVALUE" class="java.math.BigDecimal"/>
+	<field name="MATERIALDESC" class="java.lang.String"/>
+	<field name="MATERIALDESCVALUE" class="java.lang.String"/>
+	<field name="EQUIPMENTQUANTITY" class="java.lang.String"/>
+	<field name="EQUIPMENTQUANTITYYVALUE" class="java.math.BigDecimal"/>
+	<field name="EQUIPMENTDESC" class="java.lang.String"/>
+	<field name="EQUIPMENTDESCVALUE" class="java.lang.String"/>
+	<field name="PREFORMQUANTITY" class="java.lang.String"/>
+	<field name="PREFORMQUANTITYYVALUE" class="java.math.BigDecimal"/>
+	<field name="PREFORMDESC" class="java.lang.String"/>
+	<field name="PREFORMDESCVALUE" class="java.lang.String"/>
+	<field name="MODELQUANTITY" class="java.lang.String"/>
+	<field name="MODELQUANTITYYVALUE" class="java.math.BigDecimal"/>
+	<field name="MODELDESC" class="java.lang.String"/>
+	<field name="MODELDESCVALUE" class="java.lang.String"/>
+	<field name="CAPQUANTITY" class="java.lang.String"/>
+	<field name="CAPQUANTITYYVALUE" class="java.math.BigDecimal"/>
+	<field name="CAPDESC" class="java.lang.String"/>
+	<field name="CAPDESCVALUE" class="java.lang.String"/>
+	<field name="PALLETQUANTITY" class="java.lang.String"/>
+	<field name="PALLETQUANTITYYVALUE" class="java.math.BigDecimal"/>
+	<field name="PALLETDESC" class="java.lang.String"/>
+	<field name="PALLETDESCVALUE" class="java.lang.String"/>
+	<field name="EMPTYJUGQUANTITY" class="java.lang.String"/>
+	<field name="EMPTYJUGQUANTITYYVALUE" class="java.math.BigDecimal"/>
+	<field name="EMPTYJUGDESC" class="java.lang.String"/>
+	<field name="EMPTYJUGDESCVALUE" class="java.lang.String"/>
+	<field name="OTHERQUANTITY" class="java.lang.String"/>
+	<field name="OTHERQUANTITYYVALUE" class="java.math.BigDecimal"/>
+	<field name="OTHERDESC" class="java.lang.String"/>
+	<field name="OTHERDESCVALUE" class="java.lang.String"/>
+	<field name="LINKEDPILOTREQUEST1" class="java.lang.String"/>
+	<field name="LINKEDPILOTREQUEST2" class="java.lang.String"/>
+	<field name="LINKEDPILOTREQUEST3" class="java.lang.String"/>
+	<field name="NOTES" class="java.lang.String"/>
+	<detail>
+		<band splitType="Stretch"/>
+		<band splitType="Stretch"/>
+		<band splitType="Stretch">
+			<subreport>
+				<reportElement x="0" y="0" width="555" height="0" uuid="a8826f54-8316-415d-a90a-1d2c7be4986b"/>
+				<subreportParameter name="SAPPHIRE_ReportPath">
+					<subreportParameterExpression><![CDATA[$P{SAPPHIRE_ReportPath}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="expetrial">
+					<subreportParameterExpression><![CDATA[$P{expetrial}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath}+"/ExpeditionTrial_SR3.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+</jasperReport>

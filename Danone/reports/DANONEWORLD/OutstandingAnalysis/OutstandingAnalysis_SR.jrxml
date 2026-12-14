@@ -1,0 +1,426 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2022-02-01T15:15:05 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="OutstandingAnalysis_SR" pageWidth="571" pageHeight="842" columnWidth="571" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="55a39718-3cb1-4671-b3d1-c4b29a17a4f6">
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="DANONEWORLD_DEV"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="162"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="831"/>
+	<property name="ireport.zoom" value="2.5937424601000028"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="Samplestatus" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="parameter1" class="java.lang.String">
+		<defaultValueExpression><![CDATA[$P{Samplestatus}.equals("''") ?
+""
+:
+($P{Samplestatus}.equals("All")?
+    " and samplestatus in ('Received','InProgress','Completed') "
+    :
+    " and samplestatus in ("+$P{Samplestatus}+") "
+)]]></defaultValueExpression>
+	</parameter>
+	<parameter name="site" class="java.lang.String">
+		<defaultValueExpression><![CDATA["B-IR-MACR-3601"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="batchid_list" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'" + $P{batchs}.replaceAll(";", "','") + "'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="batchs" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="department_list" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'" + $P{department}.replaceAll(";", "','") + "'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="department" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="producttype_list" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'" + $P{producttype}.replaceAll(";", "','") + "'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="producttype" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="end_proddt" class="java.util.Date">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="start_proddt" class="java.util.Date">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="priority_list" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'" + $P{priority}.replaceAll(";", "','") + "'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="priority" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="samplestatus_cond" class="java.lang.String">
+		<defaultValueExpression><![CDATA[$P{Samplestatus}.equals("''") ?
+""
+:
+($P{Samplestatus}.equals("'All'")?
+    " and samplestatus in ('Received','InProgress','Completed') "
+    :
+    " and samplestatus in ("+$P{Samplestatus}+") "
+)]]></defaultValueExpression>
+	</parameter>
+	<parameter name="batchid_cond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{batchs}.equals( "" ) || $P{batchs}== null
+?
+" "
+:
+" and s_sample.batchid in ('"+$P{batchs}.replaceAll(";", "','")+"') "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="department_cond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{department}.equals( "" ) || $P{department}== null
+?
+" "
+:
+" and sdidata.u_departmentid  in ('" + $P{department}.replaceAll(";", "','") + "') "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="producttype_cond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{producttype}.equals( "" ) || $P{producttype}== null
+?
+" "
+:
+" and s_product.u_producttype in ('" + $P{producttype}.replaceAll(";", "','") + "') "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="priority_cond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{priority}.equals( "" ) || $P{priority}== null
+?
+" "
+:
+" and s_sample.Priority in ('" + $P{priority}.replaceAll(";", "','") + "') "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="laboratories" class="java.lang.String">
+		<defaultValueExpression><![CDATA[($P{department}.equals( "" ) || $P{department}== null)
+?
+" "
+:
+$P{department}.replaceAll(";", "<br>")]]></defaultValueExpression>
+	</parameter>
+	<parameter name="site_cond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{site}.equals( "" ) || $P{site}== null
+?
+" "
+:
+" and s_sample.securitydepartment = '" + $P{site} + "' "]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT
+paramlistid as PARAMLISTID ,
+variantid as VARIANTID,
+sum(NBRS) as  NBRS,
+sum(NBR) as NBR,
+sum(A) AA,
+sum(B) M,
+sum(C) K,
+sum(D) J,
+sum(E) I,
+sum(F) H,
+sum(G) G,
+sum(H) F,
+sum(I) E,
+sum(K) C,
+sum(M) B,
+sum(Z) D
+
+from
+(SELECT distinct  s_sample.s_sampleid ,Paramlist.paramlistid, Paramlist.paramlistversionid, Paramlist.variantid,
+case when  sdidata.s_datasetstatus not in ('Completed','Cancelled') then 1 else 0 end  NBRS,
+case when  s_sample.reviewrequiredflag='Y'  and s_sample.samplestatus='Completed' then 1 else 0 end NBR,
+case when s_sample.u_theor_duedt  <= (GETDATE() -5) then 1 else 0 end A,
+case when s_sample.u_theor_duedt  > (GETDATE() +5) then 1 else 0 end B,
+case when  s_sample.u_theor_duedt > GETDATE() +4 AND s_sample.u_theor_duedt <= GETDATE() +5 then 1 else 0 end C,
+
+case when  u_theor_duedt > GETDATE() +3
+    AND u_theor_duedt <= GETDATE() +4 then 1 else 0 end D,
+case when  u_theor_duedt > GETDATE() +2
+    AND u_theor_duedt <= GETDATE() +3 then 1 else 0 end E,
+case when   u_theor_duedt > GETDATE() +1
+    AND u_theor_duedt <= GETDATE() +2 then 1 else 0 end F,
+case when     u_theor_duedt > GETDATE()
+    AND u_theor_duedt <= GETDATE() +1 then 1 else 0 end G,
+case when     u_theor_duedt >(GETDATE()) -1
+    AND u_theor_duedt <= GETDATE() then 1 else 0 end H,
+case when     u_theor_duedt > GETDATE() - 2
+    AND u_theor_duedt <= GETDATE() - 1 then 1 else 0 end I,
+
+ case when     u_theor_duedt > GETDATE() - 4
+    AND u_theor_duedt <= GETDATE() - 3 then 1 else 0 end K,
+    case when      u_theor_duedt > GETDATE() - 5 AND u_theor_duedt <= GETDATE() - 4 then 1 else 0 end M,
+    case when         u_theor_duedt > GETDATE() - 3
+    AND u_theor_duedt <= GETDATE() - 2 then 1 else 0 end Z
+
+  FROM s_sample
+
+  JOIN sdidata
+    ON sdidata.keyid1 = s_sample.s_sampleid
+    AND sdidata.sdcid = 'Sample'
+and sdidata.s_datasetstatus not in ('Completed','Cancelled')
+
+  JOIN Paramlist
+    ON sdidata.paramlistid = Paramlist.paramlistid
+    AND sdidata.paramlistversionid = Paramlist.paramlistversionid
+	AND sdidata.variantid = Paramlist.variantid
+
+   LEFT JOIN s_product
+     ON s_product.s_productid = s_sample.productid
+
+   WHERE 1=1
+  $P!{site_cond}
+	  $P!{samplestatus_cond}
+	  $P!{producttype_cond}
+	  $P!{department_cond}
+
+	   AND ( cast(s_sample.receiveddt as date) >= $P{start_proddt}  or isnull(Len($P{start_proddt}), 0) = 0  )
+	  AND ( cast(s_sample.receiveddt as date) <= $P{end_proddt} or isnull(Len($P{end_proddt}), 0) = 0  )
+	  $P!{batchid_cond}
+	  $P!{priority_cond}
+
+  )t
+  GROUP BY paramlistid, paramlistversionid, variantid
+ORDER BY paramlistid]]>
+	</queryString>
+	<field name="PARAMLISTID" class="java.lang.String"/>
+	<field name="VARIANTID" class="java.lang.String"/>
+	<field name="NBRS" class="java.lang.Integer"/>
+	<field name="NBR" class="java.lang.Integer"/>
+	<field name="AA" class="java.lang.Integer"/>
+	<field name="M" class="java.lang.Integer"/>
+	<field name="K" class="java.lang.Integer"/>
+	<field name="J" class="java.lang.Integer"/>
+	<field name="I" class="java.lang.Integer"/>
+	<field name="H" class="java.lang.Integer"/>
+	<field name="G" class="java.lang.Integer"/>
+	<field name="F" class="java.lang.Integer"/>
+	<field name="E" class="java.lang.Integer"/>
+	<field name="C" class="java.lang.Integer"/>
+	<field name="B" class="java.lang.Integer"/>
+	<field name="D" class="java.lang.Integer"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="25" splitType="Stretch">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-11" stretchType="RelativeToBandHeight" x="0" y="0" width="56" height="25" uuid="17b052c9-5c83-4d2b-a629-58f0a8ac0e79"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PARAMLISTID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-11" stretchType="RelativeToBandHeight" x="118" y="0" width="45" height="25" uuid="eb38c335-82e3-4190-bd4b-2ec6ebf7c15d"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{NBRS}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-11" stretchType="RelativeToBandHeight" x="163" y="0" width="45" height="25" uuid="63d5d5e9-2343-4f25-b5e9-0eb78a327b54"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{NBR}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-11" stretchType="RelativeToBandHeight" x="208" y="0" width="30" height="25" uuid="b59db569-ec87-4deb-98a3-81bf3c3c79e3"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{AA}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-11" stretchType="RelativeToBandHeight" x="238" y="0" width="30" height="25" uuid="95e3e14e-2eb4-4745-8477-44dbec775e66"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{B}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-11" stretchType="RelativeToBandHeight" x="268" y="0" width="30" height="25" uuid="0078df1b-8bc8-4f71-a629-a476e8f1e0c2"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{C}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-11" stretchType="RelativeToBandHeight" x="298" y="0" width="30" height="25" uuid="292f8a90-4f4d-4088-b70a-a91198031d20"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{D}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-11" stretchType="RelativeToBandHeight" x="328" y="0" width="30" height="25" uuid="e494ab2a-8615-4cd1-9161-22ff53f75ae0"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{E}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-11" stretchType="RelativeToBandHeight" x="358" y="0" width="30" height="25" uuid="9e82c371-4a77-46a7-b831-b29c19b7743f"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{F}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-11" stretchType="RelativeToBandHeight" x="388" y="0" width="30" height="25" uuid="10529065-1398-40b9-9005-af698042ecde"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{G}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-11" stretchType="RelativeToBandHeight" x="418" y="0" width="30" height="25" uuid="d27f3ac4-0c45-4110-91fe-db9f1bc321e8"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{H}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-11" stretchType="RelativeToBandHeight" x="478" y="0" width="30" height="25" uuid="e816aa4c-885d-4707-a516-e010047720bb"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{J}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-11" stretchType="RelativeToBandHeight" x="508" y="0" width="31" height="25" uuid="ae5c1505-7a94-46b8-b770-1eb31d2c2325"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{K}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-11" stretchType="RelativeToBandHeight" x="539" y="0" width="32" height="25" uuid="35be9b3f-d117-4870-be9a-02d2c41cea62"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{M}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-11" stretchType="RelativeToBandHeight" x="448" y="0" width="30" height="25" uuid="9b0b4179-74bc-4734-a631-2994047dd5b3"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{I}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-11" stretchType="RelativeToBandHeight" x="56" y="0" width="62" height="25" uuid="4819d33a-975d-4ca0-b93b-a3560d7b6320"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{VARIANTID}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="LAB_REPORT_SR3" pageWidth="566" pageHeight="741" columnWidth="566" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="89a020d0-9c30-4f0d-bcb3-fc8ecabc8047">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["E:/SPLIMS_Project/DANONE_DEV/reports/DANONEWORLD/SAB_AqualabBulletin_COFRAC"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="param1" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select
+distinct
+s_sample.s_sampleid
+,sdidataitem.paramid
+,sdidataitem.u_cofrac_cancellation
+
+from s_sample
+join sdidata on sdidata.keyid1 = s_sample.s_sampleid and sdidata.sdcid = 'Sample' and sdidata.s_datasetstatus = 'Completed'
+Left Join paramlistitem On paramlistitem.Paramlistid = sdidata.Paramlistid
+                          And paramlistitem.Paramlistversionid = sdidata.Paramlistversionid
+                          And paramlistitem.Variantid = sdidata.Variantid
+                          And paramlistitem.u_cofrac = 'Y'
+Join Sdidataitem     On Sdidataitem.Sdcid = sdidata.sdcid
+                          And Sdidataitem.Keyid1 = Sdidata.Keyid1
+                          And Sdidataitem.Paramlistid = Sdidata.Paramlistid
+                          And Sdidataitem.Paramlistversionid = Sdidata.Paramlistversionid
+                          And Sdidataitem.Variantid = Sdidata.Variantid
+                          And sdidataitem.dataset = sdidata.dataset
+                          and Sdidataitem.paramid = paramlistitem.paramid
+                          and Sdidataitem.paramtype = paramlistitem.paramtype
+                          And (sdidataitem.u_cofrac is null or sdidataitem.u_cofrac = 'N')
+
+
+where requestid = $P{param1}
+--And samplestatus = 'Reviewed'
+And Sdidataitem.paramtype = 'Printed'
+
+order by s_sample.s_sampleid]]>
+	</queryString>
+	<field name="S_SAMPLEID" class="java.lang.String"/>
+	<field name="PARAMID" class="java.lang.String"/>
+	<field name="U_COFRAC_CANCELLATION" class="java.lang.String"/>
+	<group name="virtual">
+		<groupExpression><![CDATA[""]]></groupExpression>
+		<groupHeader>
+			<band height="28">
+				<staticText>
+					<reportElement key="staticText-18" x="0" y="0" width="566" height="28" uuid="ccd0f7e6-870b-4278-86cc-43d09cb1b1b6"/>
+					<box topPadding="12" leftPadding="2">
+						<leftPen lineWidth="0.5" lineStyle="Solid"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement>
+						<font size="8" isBold="true" isUnderline="false" pdfFontName="Times-Bold"/>
+					</textElement>
+					<text><![CDATA[Invalidated COFRAC parameters : ]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="sampleid">
+		<groupExpression><![CDATA[$F{S_SAMPLEID}]]></groupExpression>
+		<groupHeader>
+			<band height="16">
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement key="textField-1" stretchType="RelativeToTallestObject" x="0" y="0" width="566" height="16" uuid="f27681e7-6638-4cab-a38a-1e5d8afde742"/>
+					<box leftPadding="2">
+						<leftPen lineWidth="0.5" lineStyle="Solid"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font size="8" isBold="true" pdfFontName="Times-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{S_SAMPLEID}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<detail>
+		<band height="16" splitType="Prevent">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-1" stretchType="RelativeToTallestObject" x="0" y="0" width="566" height="16" uuid="6c5089d7-d0f1-4ebc-b38b-51efb39c0a21"/>
+				<box leftPadding="2">
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true" pdfFontName="Times-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PARAMID}+" "+($F{U_COFRAC_CANCELLATION}==null ? "" : $F{U_COFRAC_CANCELLATION})]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

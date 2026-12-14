@@ -1,0 +1,1242 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-10-06T13:25:32 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="LabReport" language="groovy" pageWidth="1500" pageHeight="802" columnWidth="1500" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" isIgnorePagination="true" uuid="cb28d0b1-5442-4221-af2c-ed0550bb0e8e">
+	<property name="ireport.zoom" value="0.75"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<parameter name="SAPPHIRE_KEYID1List" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[list of KeyIDs in format 'asdf','asdf',etc or a subselect]]></parameterDescription>
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[Folder where this Report File is located]]></parameterDescription>
+		<defaultValueExpression><![CDATA["E:\\SPLIMS_Project\\DANONEWORLD_DEV\\reports\\DANONEWORLD\\CALILABReport"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="samplestatus" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sdcid" class="java.lang.String"/>
+	<parameter name="laboratory" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sampletypes_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'" + $P{sampletypes}.replaceAll(";","','") + "'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="visits" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="keyid1" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pi" class="java.lang.String"/>
+	<parameter name="studies" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sampletypes" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="samplestatus_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'" + $P{samplestatus}.replaceAll(";","','") + "'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="consenttype" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pi_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'" + $P{pi}.replaceAll(";","','") + "'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="studies_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'"+ $P{studies}.replaceAll(";","','") +"'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="subjects_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'" + $P{subjects}.replaceAll(";","','") + "'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="displaytime" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sites" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="subjects" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="datewithouttime" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="visits_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'" + $P{visits}.replaceAll(";","','") + "'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="consenttype_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'"+$P{consenttype}.replaceAll(";","','") + "'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="keyid1_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'"+ $P{keyid1}.replaceAll(";","','") +"'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sites_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'" + $P{sites}.replaceAll(";","','") + "'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="additionalfiltre" class="java.lang.String">
+		<defaultValueExpression><![CDATA[" s_sample.s_sampleid = s_sample.s_sampleid "]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select
+
+s_sample.sstudyid as "SSTUDYID"
+,s_study.projectid AS "PROJECTID"
+,s_study.u_contactperson AS "U_CONTACTPERSON"
+,BoxPos.storageunitlabel AS "BOXPOS"
+,Box.storageunitlabel AS "BOX"
+,RackPlate.storageunitlabel AS "RACKPLATE"
+,Rack.storageunitlabel AS "RACK"
+,Shelf.storageunitlabel AS "SHELF"
+,Freezer.storageunitlabel AS "FREEZER"
+,trackitem.trackitemid AS "TRACKITEMID"
+,s_sample.s_sampleid AS "S_SAMPLEID"
+,s_clinicalevent.clinicaleventdesc AS "CLINICALEVENTDESC"
+,s_sample.sampletypeid AS "SAMPLETYPEID"
+,s_sample.u_subjectid AS "U_SUBJECTID"
+,s_sample.u_phenotype AS "U_PHENOTYPE"
+,s_sample.collectiondt AS "COLLECTIONDT"
+
+from
+
+storageunit BoxPos
+left join storageunit Box
+on BoxPos.parentid = Box.storageunitid
+/*and Shelf.storageunittype = 'Box'*/
+left join storageunit RackPlate
+on Box.parentid = RackPlate.storageunitid
+/*and Shelf.storageunittype = 'RackPlate'*/
+left join storageunit Rack
+on RackPlate.parentid = Rack.storageunitid
+/*and Shelf.storageunittype = 'Rack'*/
+left join storageunit Shelf
+on rack.parentid = shelf.storageunitid
+/*and Shelf.storageunittype = 'Shelf'*/
+left join storageunit Freezer
+on Shelf.parentid = Freezer.storageunitid
+/*and Shelf.storageunittype = 'Freezer'*/
+
+join trackitem on trackitem.currentstorageunitid = BoxPos.storageunitid
+
+join s_sample on s_sample.s_sampleid = trackitem.linkkeyid1 and trackitem.linksdcid = 'Sample'
+join S_STUDYSITE On S_STUDYSITE.S_STUDYSITEid = s_sample.u_studysiteid
+left join s_study on s_sample.sstudyid = s_study.s_studyid
+
+join department  On department.departmentid = S_STUDYSITE.departmentid
+left join s_clinicalevent on s_clinicalevent.s_clinicaleventid = s_sample.u_visitid
+
+where BoxPos.storageunittype = 'BoxPos'
+AND (s_sample.S_SAMPLEID IN ($P!{keyid1_sql}) OR isnull(len($P{keyid1}), 0) = 0)
+and (s_sample.SSTUDYID IN ($P!{studies_sql}) OR isnull(len($P{studies}), 0) = 0)
+AND (s_sample.U_SUBJECTID IN ($P!{subjects_sql}) OR isnull(len($P{subjects}), 0) = 0)
+AND (department.departmentid IN ($P!{sites_sql}) OR isnull(len($P{sites}), 0) = 0)
+AND (s_sample.U_VISITID IN ($P!{visits_sql}) OR isnull(len($P{visits}), 0) = 0)
+AND (department.U_CONTACT IN ($P!{pi_sql}) OR isnull(len($P{pi}), 0) = 0)
+AND (s_sample.SAMPLETYPEID IN ($P!{sampletypes_sql}) OR isnull(len($P{sampletypes}), 0) = 0)
+AND (s_sample.u_cali_status IN ($P!{samplestatus_sql}) OR isnull(len($P{samplestatus}), 0) = 0)
+AND (s_sample.u_laboratory=$P{laboratory} or isnull(len($P{laboratory}), 0) = 0)
+
+and (s_sample.u_consenttype1 in ($P!{consenttype_sql}) or
+     s_sample.u_consenttype2 in ($P!{consenttype_sql}) or
+     s_sample.u_consenttype3 in ($P!{consenttype_sql}) or
+     isnull(len($P{consenttype}), 0) = 0          )
+
+and ($P!{additionalfiltre})
+order by
+s_sample.sstudyid
+,Freezer.storageunitlabel
+,Shelf.storageunitlabel
+,Rack.storageunitlabel
+,RackPlate.storageunitlabel
+,Box.storageunitlabel
+,BoxPos.storageunitlabel]]>
+	</queryString>
+	<field name="SSTUDYID" class="java.lang.String"/>
+	<field name="PROJECTID" class="java.lang.String"/>
+	<field name="U_CONTACTPERSON" class="java.lang.String"/>
+	<field name="BOXPOS" class="java.lang.String"/>
+	<field name="BOX" class="java.lang.String"/>
+	<field name="RACKPLATE" class="java.lang.String"/>
+	<field name="RACK" class="java.lang.String"/>
+	<field name="SHELF" class="java.lang.String"/>
+	<field name="FREEZER" class="java.lang.String"/>
+	<field name="TRACKITEMID" class="java.lang.String"/>
+	<field name="S_SAMPLEID" class="java.lang.String"/>
+	<field name="CLINICALEVENTDESC" class="java.lang.String"/>
+	<field name="SAMPLETYPEID" class="java.lang.String"/>
+	<field name="U_SUBJECTID" class="java.lang.String"/>
+	<field name="U_PHENOTYPE" class="java.lang.String"/>
+	<field name="COLLECTIONDT" class="java.sql.Timestamp"/>
+	<group name="study_title">
+		<groupExpression><![CDATA[$F{SSTUDYID}]]></groupExpression>
+		<groupHeader>
+			<band height="412">
+				<staticText>
+					<reportElement mode="Opaque" x="600" y="160" width="100" height="132" forecolor="#FFFFFF" backcolor="#000000" uuid="2e2194f6-8ac9-44a0-8917-672040911a7d"/>
+					<box leftPadding="0" bottomPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle" rotation="Left">
+						<font fontName="Arial" size="12" isBold="true" isItalic="false" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Sample Code On Box]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="700" y="160" width="100" height="132" forecolor="#FFFFFF" backcolor="#000000" uuid="d6d38fa1-880f-45df-88b4-0f4396900cdc"/>
+					<box leftPadding="0" bottomPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle" rotation="Left">
+						<font fontName="Arial" size="12" isBold="true" isItalic="false" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Content]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="800" y="160" width="100" height="132" forecolor="#FFFFFF" backcolor="#376091" uuid="9c179c56-4ea5-49a7-b94d-a8d1f524cf01"/>
+					<box leftPadding="0" bottomPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle" rotation="Left">
+						<font fontName="Arial" size="12" isBold="true" isItalic="false" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Analyse]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="900" y="160" width="100" height="132" forecolor="#FFFFFF" backcolor="#376091" uuid="39e880cf-272f-4f3e-a060-9fc4bb1c7dcd"/>
+					<box leftPadding="0" bottomPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle" rotation="Left">
+						<font fontName="Arial" size="12" isBold="true" isItalic="false" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Analyse]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="1000" y="160" width="100" height="132" forecolor="#FFFFFF" backcolor="#376091" uuid="d207e622-3ac4-4afb-bc0b-24220567a640"/>
+					<box leftPadding="0" bottomPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle" rotation="Left">
+						<font fontName="Arial" size="12" isBold="true" isItalic="false" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Analyse]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="800" y="292" width="100" height="20" uuid="197b83a7-80cf-4b71-b4ec-f7c69fc60cbe"/>
+					<box leftPadding="0">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arial.ttf"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="600" y="292" width="100" height="20" uuid="1d81b924-92bd-4091-a64d-be49e161f5b0"/>
+					<box leftPadding="0">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arial.ttf"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="900" y="292" width="100" height="20" uuid="3e241118-ec7a-4b5b-a79c-fcfbf8564226"/>
+					<box leftPadding="0">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arial.ttf"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="700" y="292" width="100" height="20" uuid="80c047f7-d2f4-4276-bff7-504d9f5d271b"/>
+					<box leftPadding="0">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arial.ttf"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1000" y="292" width="100" height="20" uuid="a0cb88a9-a3b2-4c8b-bcca-97f69c6878ed"/>
+					<box leftPadding="0">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arial.ttf"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="800" y="312" width="100" height="20" uuid="e8e90acf-de60-42f3-b8f0-746d401d97d6"/>
+					<box leftPadding="0">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arial.ttf"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="600" y="312" width="100" height="20" uuid="1f2282d2-047d-4b1c-9af2-58c7c2d76020"/>
+					<box leftPadding="0">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arial.ttf"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="900" y="312" width="100" height="20" uuid="5fbd8eb6-204b-42c0-b0e1-8b9eb761c83e"/>
+					<box leftPadding="0">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arial.ttf"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="700" y="312" width="100" height="20" uuid="64055a4d-02c3-4df9-97e2-78dcd9fe3561"/>
+					<box leftPadding="0">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arial.ttf"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1000" y="312" width="100" height="20" uuid="45bb5f14-ff25-4553-b57a-5923b8e56d94"/>
+					<box leftPadding="0">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arial.ttf"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="600" y="140" width="500" height="20" uuid="7ed14163-858a-452c-944d-639993ebf18c"/>
+					<box leftPadding="0">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="12" isBold="true" pdfFontName="arial.ttf"/>
+					</textElement>
+					<text><![CDATA[Parameters that have to be analysed per visit per subject]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="800" y="352" width="300" height="20" uuid="5427817d-a4fd-45e1-9474-640cee964e46"/>
+					<box leftPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arial.ttf"/>
+					</textElement>
+					<text><![CDATA[Parameters to be Analysed]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="800" y="372" width="300" height="20" uuid="09e13239-8907-4016-a6ce-25b949a636ec"/>
+					<box leftPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arial.ttf"/>
+					</textElement>
+					<text><![CDATA[Optionnal parameters, if enough serum]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="600" y="352" width="200" height="20" uuid="18384055-676e-4ef3-b12b-8efb5de8daf0"/>
+					<box leftPadding="0" rightPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arial.ttf"/>
+					</textElement>
+					<text><![CDATA[X]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="600" y="372" width="200" height="20" uuid="69cd9868-5006-478c-85b3-4876502bacc6"/>
+					<box leftPadding="0" rightPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arial.ttf"/>
+					</textElement>
+					<text><![CDATA[0]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement x="700" y="60" width="200" height="20" uuid="754a3f23-58a0-412c-b57b-69e748f9fdf4"/>
+					<box leftPadding="0">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arial.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{PROJECTID}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement x="700" y="80" width="200" height="20" uuid="a850e173-6f3f-4590-8348-db7104030efa"/>
+					<box leftPadding="0">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arial.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{U_CONTACTPERSON}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement x="700" y="40" width="200" height="20" uuid="5f448a3e-642e-4485-b106-ce595a8f44a6"/>
+					<box leftPadding="0">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arial.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{SSTUDYID}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="600" y="40" width="100" height="20" uuid="2cf09ca3-0d2e-42bf-8fa4-7e0e4e4e0e9c"/>
+					<box leftPadding="0">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Study Name:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="600" y="60" width="100" height="20" uuid="c7124e7f-888c-4ec3-a26d-25e8138ff63a"/>
+					<box leftPadding="0">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Project:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="600" y="80" width="100" height="20" uuid="43838b86-7b9b-41c5-a48e-7e031e5b4d25"/>
+					<box leftPadding="0">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[CS Manager:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="600" y="100" width="100" height="20" uuid="60605ef9-3d26-400e-a74e-808755a54040"/>
+					<box leftPadding="0">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Date Shipment:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="700" y="100" width="200" height="20" uuid="35e345be-25d6-4fc2-aa5b-02a3ff4dc624"/>
+					<box leftPadding="0">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="arial.ttf"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="600" y="20" width="100" height="20" uuid="66291db9-9f09-4c65-8485-cd44843a6397"/>
+					<box leftPadding="0">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="14" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Sample Log]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="study_column">
+		<groupExpression><![CDATA[$F{SSTUDYID}]]></groupExpression>
+		<groupHeader>
+			<band height="100">
+				<staticText>
+					<reportElement mode="Opaque" x="600" y="0" width="100" height="100" forecolor="#FFFFFF" backcolor="#000000" uuid="b10ad3b3-0f1b-4ecb-9b48-e292e6974cc1"/>
+					<box topPadding="0" leftPadding="0" bottomPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle" rotation="Left">
+						<font fontName="Arial" size="12" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Shiping Box Number]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="700" y="0" width="100" height="100" forecolor="#FFFFFF" backcolor="#000000" uuid="00bbd7f4-6862-4e93-a1ac-fb95dffe15c2"/>
+					<box topPadding="0" leftPadding="0" bottomPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle" rotation="Left">
+						<font fontName="Arial" size="12" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Position]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="900" y="0" width="100" height="100" forecolor="#FFFFFF" backcolor="#000000" uuid="17d40a8f-69ca-42dd-b1d3-c31bc9da715f"/>
+					<box topPadding="0" leftPadding="0" bottomPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle" rotation="Left">
+						<font fontName="Arial" size="12" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Subject ID]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="1200" y="0" width="100" height="100" forecolor="#FFFFFF" backcolor="#000000" uuid="08a525fb-c2bf-4971-a705-8cec308c0b04"/>
+					<box topPadding="0" leftPadding="0" bottomPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle" rotation="Left">
+						<font fontName="Arial" size="12" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Phenotype sample tube]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="1300" y="0" width="100" height="100" forecolor="#FFFFFF" backcolor="#000000" uuid="cc973602-8221-4897-be04-1b945c6475bf"/>
+					<box topPadding="0" leftPadding="0" bottomPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle" rotation="Left">
+						<font fontName="Arial" size="12" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Collection Date]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="500" y="0" width="100" height="100" forecolor="#FFFFFF" backcolor="#000000" uuid="164136e4-16c7-4ee7-b16e-d154bf389c8b"/>
+					<box topPadding="0" leftPadding="0" bottomPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle" rotation="Left">
+						<font fontName="Arial" size="12" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Position in box]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="400" y="0" width="100" height="100" forecolor="#FFFFFF" backcolor="#000000" uuid="4741f554-8548-4d1f-8e59-eaf388f5a3bb"/>
+					<box topPadding="0" leftPadding="0" bottomPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle" rotation="Left">
+						<font fontName="Arial" size="12" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Box number]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="300" y="0" width="100" height="100" forecolor="#FFFFFF" backcolor="#000000" uuid="b37d974b-29a4-4a67-93c1-c622c47f27d1"/>
+					<box topPadding="0" leftPadding="0" bottomPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle" rotation="Left">
+						<font fontName="Arial" size="12" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Shelf Position]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="200" y="0" width="100" height="100" forecolor="#FFFFFF" backcolor="#000000" uuid="4a1f5771-c671-43d1-834d-8fbb9bb1da68"/>
+					<box topPadding="0" leftPadding="0" bottomPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle" rotation="Left">
+						<font fontName="Arial" size="12" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Shelf]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="100" y="0" width="100" height="100" forecolor="#FFFFFF" backcolor="#000000" uuid="9e291133-f7df-4e8a-83d5-b2e05ffd6165"/>
+					<box topPadding="0" leftPadding="0" bottomPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle" rotation="Left">
+						<font fontName="Arial" size="12" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Rack]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="0" y="0" width="100" height="100" forecolor="#FFFFFF" backcolor="#000000" uuid="b1011a7e-3a6b-4667-8acf-bbb250df4c82"/>
+					<box topPadding="0" leftPadding="0" bottomPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle" rotation="Left">
+						<font fontName="Arial" size="12" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Freezer]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="1400" y="0" width="100" height="100" forecolor="#FFFFFF" backcolor="#000000" uuid="32d2b415-02f5-41c5-b3da-97f95e8ae001"/>
+					<box topPadding="0" leftPadding="0" bottomPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle" rotation="Left">
+						<font fontName="Arial" size="12" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Comments]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="1000" y="0" width="100" height="100" forecolor="#FFFFFF" backcolor="#000000" uuid="07ae563c-c916-4ece-85a1-630aa911f2a4"/>
+					<box topPadding="0" leftPadding="0" bottomPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle" rotation="Left">
+						<font fontName="Arial" size="12" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Visit Name]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="1100" y="0" width="100" height="100" forecolor="#FFFFFF" backcolor="#000000" uuid="59987c68-4517-41b0-bbf4-7dd0b51c4ac6"/>
+					<box topPadding="0" leftPadding="0" bottomPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle" rotation="Left">
+						<font fontName="Arial" size="12" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Sample Type]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="800" y="0" width="100" height="100" forecolor="#FFFFFF" backcolor="#000000" uuid="c9161aa7-0841-4efa-920e-f38487e67df6"/>
+					<box topPadding="0" leftPadding="0" bottomPadding="4">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle" rotation="Left">
+						<font fontName="Arial" size="12" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Sample ID]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<pageHeader>
+		<band height="100" splitType="Stretch">
+			<image onErrorType="Blank">
+				<reportElement x="900" y="0" width="300" height="100" uuid="9b732ec4-bd08-4724-a932-b7ce3dedb6ed"/>
+				<imageExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/../images/NUTRICIA_RESEARCH.jpg"]]></imageExpression>
+			</image>
+		</band>
+	</pageHeader>
+	<detail>
+		<band height="20" splitType="Stretch">
+			<printWhenExpression><![CDATA[($V{COLUMN_COUNT}/2).toString().contains(".5")]]></printWhenExpression>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="600" y="0" width="100" height="20" backcolor="#B8CCE4" uuid="bcc10dda-f94f-4efa-909d-4d6edff5ab4e"/>
+				<box leftPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[""]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="700" y="0" width="100" height="20" backcolor="#B8CCE4" uuid="c8f3bd71-02db-4841-9327-f725ecc38f06"/>
+				<box leftPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[""]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="900" y="0" width="100" height="20" backcolor="#B8CCE4" uuid="c7beb8d8-e800-4665-88d9-56b8efe3b793"/>
+				<box leftPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_SUBJECTID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="1200" y="0" width="100" height="20" backcolor="#B8CCE4" uuid="fa91d9f9-23d8-4495-b60e-cfe2e9f846b5"/>
+				<box leftPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_PHENOTYPE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="1300" y="0" width="100" height="20" backcolor="#B8CCE4" uuid="351ed85f-a630-4772-9e51-f8619d36757c"/>
+				<box leftPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{COLLECTIONDT}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="500" y="0" width="100" height="20" backcolor="#B8CCE4" uuid="91617dcf-696a-4b0e-bb72-ac68440677b9"/>
+				<box leftPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{BOXPOS}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="400" y="0" width="100" height="20" backcolor="#B8CCE4" uuid="6435e042-4982-4a62-8435-81469178ddef"/>
+				<box leftPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{BOX}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="300" y="0" width="100" height="20" backcolor="#B8CCE4" uuid="bfd51664-d24b-44df-b3c8-a58f2798cdb2"/>
+				<box leftPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{RACKPLATE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="100" y="0" width="100" height="20" backcolor="#B8CCE4" uuid="e7419da4-ca88-4512-87ae-2846a65dc60d"/>
+				<box leftPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SHELF}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="0" y="0" width="100" height="20" backcolor="#B8CCE4" uuid="7162e876-4672-43f3-b3d3-e4b233bf9dfa"/>
+				<box leftPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{FREEZER}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="1400" y="0" width="100" height="20" backcolor="#B8CCE4" uuid="bbeda032-2c24-406a-9790-a5270b0bd632"/>
+				<box leftPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[""]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="200" y="0" width="100" height="20" backcolor="#B8CCE4" uuid="8f293732-6134-484d-8029-c11bec898587"/>
+				<box leftPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{RACK}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="1000" y="0" width="100" height="20" backcolor="#B8CCE4" uuid="83031ac5-2b9e-4c42-a62a-8bab0bc66ab7"/>
+				<box leftPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{CLINICALEVENTDESC}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="1100" y="0" width="100" height="20" backcolor="#B8CCE4" uuid="18aeebb7-f572-47ba-94ed-89f6c8a4dd9b"/>
+				<box leftPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SAMPLETYPEID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="800" y="0" width="100" height="20" backcolor="#B8CCE4" uuid="14c90eca-7f4c-4515-9b8b-5df3caf9ac9e"/>
+				<box leftPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{S_SAMPLEID}]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="20">
+			<printWhenExpression><![CDATA[!($V{COLUMN_COUNT}/2).toString().contains(".5")]]></printWhenExpression>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="400" y="0" width="100" height="20" backcolor="#FFFFFF" uuid="5dd31c74-227e-4c02-9555-24a5c692de49"/>
+				<box leftPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{BOX}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="1400" y="0" width="100" height="20" backcolor="#FFFFFF" uuid="5f9e03a9-b853-4289-9d9c-ed147c4d9e4f"/>
+				<box leftPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[""]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="1300" y="0" width="100" height="20" backcolor="#FFFFFF" uuid="c9dad707-18f7-4f19-8a4b-00f7dc2bf780"/>
+				<box leftPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{COLLECTIONDT}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="0" y="0" width="100" height="20" backcolor="#FFFFFF" uuid="5305a30a-85b0-449e-8d59-f8c66ead3323"/>
+				<box leftPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{FREEZER}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="700" y="0" width="100" height="20" backcolor="#FFFFFF" uuid="c66039c9-f2b0-421a-896b-01d0e6943793"/>
+				<box leftPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[""]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="600" y="0" width="100" height="20" backcolor="#FFFFFF" uuid="c7c989b5-1d25-4ac4-9699-eeff861a3b42"/>
+				<box leftPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[""]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="900" y="0" width="100" height="20" backcolor="#FFFFFF" uuid="fb976490-b7c5-4e9e-af0f-78d2e5c71edb"/>
+				<box leftPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_SUBJECTID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="200" y="0" width="100" height="20" backcolor="#FFFFFF" uuid="a9e5037f-3773-4039-85c3-a41bcbff604b"/>
+				<box leftPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{RACK}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="1200" y="0" width="100" height="20" backcolor="#FFFFFF" uuid="f876872f-121a-4119-a6b4-febe78d80f13"/>
+				<box leftPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_PHENOTYPE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="500" y="0" width="100" height="20" backcolor="#FFFFFF" uuid="29b1f3e2-8a7a-416b-8ca2-6f2a90faaade"/>
+				<box leftPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{BOXPOS}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="300" y="0" width="100" height="20" backcolor="#FFFFFF" uuid="7e2dd039-b25f-4496-9dab-3de353cac29c"/>
+				<box leftPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{RACKPLATE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="100" y="0" width="100" height="20" backcolor="#FFFFFF" uuid="03bd5dd7-3464-41fc-8c99-84e7cfd1641e"/>
+				<box leftPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SHELF}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="1100" y="0" width="100" height="20" backcolor="#FFFFFF" uuid="3891c3ae-b44f-48b2-b932-de97777754b1"/>
+				<box leftPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SAMPLETYPEID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="1000" y="0" width="100" height="20" backcolor="#FFFFFF" uuid="4e6987d0-2d5f-4743-a740-eac0d197fc0d"/>
+				<box leftPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{CLINICALEVENTDESC}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="800" y="0" width="100" height="20" backcolor="#FFFFFF" uuid="65a793de-db46-45a9-9f43-c76d703f49c9"/>
+				<box leftPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{S_SAMPLEID}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

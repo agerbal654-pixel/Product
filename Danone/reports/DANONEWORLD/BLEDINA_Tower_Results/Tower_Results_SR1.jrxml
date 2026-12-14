@@ -1,0 +1,431 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Tower_Results_SR1" pageWidth="9548" pageHeight="842" orientation="Landscape" columnWidth="9548" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<subDataset name="SubDataset1">
+		<parameter name="batch" class="java.lang.String" isForPrompting="false"/>
+		<parameter name="processor" class="sapphire.accessor.TranslationProcessor"/>
+		<parameter name="langue" class="java.lang.String"/>
+		<parameter name="key_dataentry_condsql" class="java.lang.String" isForPrompting="false"/>
+		<queryString>
+			<![CDATA[select
+'1' orderby
+,'Min' Entete_ligne
+,SDIDATA.PARAMLISTID
+,PARAM.PARAMDESC
+,SDIDATAITEM.DISPLAYUNITS ENTEREDUNITS
+,MIN(SDIDATAITEM.ENTEREDVALUE) ENTEREDVALUE
+from s_sample
+join s_batch on  s_sample.batchid = s_batch.s_batchid
+and s_batch.s_batchid = $P{batch}
+join sdidata on sdidata.keyid1 = s_sample.s_sampleid and sdidata.sdcid = 'Sample'
+
+JOIN SDIDATAITEM SDIDATAITEM
+    on SDIDATAITEM.PARAMLISTID=SDIDATA.PARAMLISTID
+    and SDIDATAITEM.PARAMLISTVERSIONID=SDIDATA.PARAMLISTVERSIONID
+    and SDIDATAITEM.VARIANTID=SDIDATA.VARIANTID
+    and SDIDATAITEM.SDCID=SDIDATA.SDCID
+    and SDIDATAITEM.KEYID1=SDIDATA.KEYID1
+    and SDIDATAITEM.DATASET=SDIDATA.DATASET
+    and SDIDATAITEM.KEYID1 || SDIDATAITEM.PARAMLISTID || SDIDATAITEM.PARAMLISTVERSIONID || SDIDATAITEM.VARIANTID || SDIDATAITEM.DATASET || SDIDATAITEM.PARAMID || SDIDATAITEM.PARAMTYPE || SDIDATAITEM.REPLICATEID $P!{key_dataentry_condsql}
+
+  join workitemitem
+    on workitemitem.keyid1=SDIDATA.PARAMLISTID
+    and workitemitem.keyid2=SDIDATA.PARAMLISTVERSIONID
+    and workitemitem.keyid3=SDIDATA.VARIANTID
+    and workitemitem.workitemid = '3002-CRITICAL-PARAM'
+
+left JOIN param on param.paramid = sdidataitem.paramid
+group by '1', 'Min', SDIDATA.PARAMLISTID, PARAM.PARAMDESC, SDIDATAITEM.DISPLAYUNITS
+
+union all
+
+select
+'2' orderby
+,'Max' Entete_ligne
+,SDIDATA.PARAMLISTID
+,PARAM.PARAMDESC
+,SDIDATAITEM.DISPLAYUNITS ENTEREDUNITS
+,MAX(SDIDATAITEM.ENTEREDVALUE) ENTEREDVALUE
+from s_sample
+join s_batch on  s_sample.batchid = s_batch.s_batchid
+and s_batch.s_batchid = $P{batch}
+join sdidata on sdidata.keyid1 = s_sample.s_sampleid and sdidata.sdcid = 'Sample'
+
+JOIN SDIDATAITEM SDIDATAITEM
+    on SDIDATAITEM.PARAMLISTID=SDIDATA.PARAMLISTID
+    and SDIDATAITEM.PARAMLISTVERSIONID=SDIDATA.PARAMLISTVERSIONID
+    and SDIDATAITEM.VARIANTID=SDIDATA.VARIANTID
+    and SDIDATAITEM.SDCID=SDIDATA.SDCID
+    and SDIDATAITEM.KEYID1=SDIDATA.KEYID1
+    and SDIDATAITEM.DATASET=SDIDATA.DATASET
+    and SDIDATAITEM.KEYID1 || SDIDATAITEM.PARAMLISTID || SDIDATAITEM.PARAMLISTVERSIONID || SDIDATAITEM.VARIANTID || SDIDATAITEM.DATASET || SDIDATAITEM.PARAMID || SDIDATAITEM.PARAMTYPE || SDIDATAITEM.REPLICATEID $P!{key_dataentry_condsql}
+
+  join workitemitem
+    on workitemitem.keyid1=SDIDATA.PARAMLISTID
+    and workitemitem.keyid2=SDIDATA.PARAMLISTVERSIONID
+    and workitemitem.keyid3=SDIDATA.VARIANTID
+    and workitemitem.workitemid = '3002-CRITICAL-PARAM'
+
+left JOIN param on param.paramid = sdidataitem.paramid
+
+group by '2', SDIDATA.PARAMLISTID, PARAM.PARAMDESC, SDIDATAITEM.DISPLAYUNITS
+
+union all
+
+select
+'3' orderby
+,'Moyenne' Entete_ligne
+,SDIDATA.PARAMLISTID
+,PARAM.PARAMDESC
+,SDIDATAITEM.DISPLAYUNITS ENTEREDUNITS
+--,(MIN(SDIDATAITEM.ENTEREDVALUE) + MAX(SDIDATAITEM.ENTEREDVALUE))/2 ENTEREDVALUE
+,AVG(SDIDATAITEM.ENTEREDVALUE) ENTEREDVALUE
+from s_sample
+join s_batch on  s_sample.batchid = s_batch.s_batchid
+and s_batch.s_batchid = $P{batch}
+join sdidata on sdidata.keyid1 = s_sample.s_sampleid and sdidata.sdcid = 'Sample'
+
+JOIN SDIDATAITEM SDIDATAITEM
+    on SDIDATAITEM.PARAMLISTID=SDIDATA.PARAMLISTID
+    and SDIDATAITEM.PARAMLISTVERSIONID=SDIDATA.PARAMLISTVERSIONID
+    and SDIDATAITEM.VARIANTID=SDIDATA.VARIANTID
+    and SDIDATAITEM.SDCID=SDIDATA.SDCID
+    and SDIDATAITEM.KEYID1=SDIDATA.KEYID1
+    and SDIDATAITEM.DATASET=SDIDATA.DATASET
+    and SDIDATAITEM.KEYID1 || SDIDATAITEM.PARAMLISTID || SDIDATAITEM.PARAMLISTVERSIONID || SDIDATAITEM.VARIANTID || SDIDATAITEM.DATASET || SDIDATAITEM.PARAMID || SDIDATAITEM.PARAMTYPE || SDIDATAITEM.REPLICATEID $P!{key_dataentry_condsql}
+
+  join workitemitem
+    on workitemitem.keyid1=SDIDATA.PARAMLISTID
+    and workitemitem.keyid2=SDIDATA.PARAMLISTVERSIONID
+    and workitemitem.keyid3=SDIDATA.VARIANTID
+    and workitemitem.workitemid = '3002-CRITICAL-PARAM'
+
+left JOIN param on param.paramid = sdidataitem.paramid
+
+group by '3', SDIDATA.PARAMLISTID, PARAM.PARAMDESC, SDIDATAITEM.DISPLAYUNITS
+
+order by orderby]]>
+		</queryString>
+		<field name="ORDERBY" class="java.lang.String"/>
+		<field name="ENTETE_LIGNE" class="java.lang.String"/>
+		<field name="PARAMLISTID" class="java.lang.String"/>
+		<field name="PARAMDESC" class="java.lang.String"/>
+		<field name="ENTEREDUNITS" class="java.lang.String"/>
+		<field name="ENTEREDVALUE" class="java.math.BigDecimal"/>
+	</subDataset>
+	<parameter name="batch" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="langue" class="java.lang.String"/>
+	<parameter name="processor" class="sapphire.accessor.TranslationProcessor"/>
+	<parameter name="key_dataentry_condsql" class="java.lang.String" isForPrompting="false"/>
+	<queryString>
+		<![CDATA[select 1 from dual]]>
+	</queryString>
+	<field name="1" class="java.math.BigDecimal"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="60" splitType="Stretch">
+			<crosstab>
+				<reportElement key="crosstab-1" x="0" y="0" width="9548" height="60"/>
+				<crosstabDataset>
+					<dataset>
+						<datasetRun subDataset="SubDataset1">
+							<datasetParameter name="batch">
+								<datasetParameterExpression><![CDATA[$P{batch}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="processor">
+								<datasetParameterExpression><![CDATA[$P{processor}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="langue">
+								<datasetParameterExpression><![CDATA[$P{langue}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="key_dataentry_condsql">
+								<datasetParameterExpression><![CDATA[$P{key_dataentry_condsql}]]></datasetParameterExpression>
+							</datasetParameter>
+							<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+						</datasetRun>
+					</dataset>
+				</crosstabDataset>
+				<crosstabHeaderCell>
+					<cellContents backcolor="#CCCCCC" mode="Opaque">
+						<box>
+							<pen lineWidth="0.5"/>
+							<topPen lineWidth="0.5"/>
+							<leftPen lineWidth="0.5"/>
+							<bottomPen lineWidth="0.5"/>
+							<rightPen lineWidth="0.5"/>
+						</box>
+						<staticText>
+							<reportElement key="staticText-1" stretchType="RelativeToBandHeight" x="0" y="0" width="100" height="65" forecolor="#000000"/>
+							<box leftPadding="2">
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font fontName="Tahoma" size="8" isBold="true" pdfFontName="tahomabd.ttf"/>
+							</textElement>
+							<text><![CDATA[Mesures]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-1" stretchType="RelativeToBandHeight" x="100" y="0" width="100" height="25" forecolor="#000000"/>
+							<box leftPadding="2">
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font fontName="Tahoma" size="8" isBold="true" pdfFontName="tahomabd.ttf"/>
+							</textElement>
+							<text><![CDATA[Analyse]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-1" stretchType="RelativeToBandHeight" x="100" y="25" width="100" height="25" forecolor="#000000"/>
+							<box leftPadding="2">
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font fontName="Tahoma" size="8" isBold="true" pdfFontName="tahomabd.ttf"/>
+							</textElement>
+							<text><![CDATA[Paramètre]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-1" stretchType="RelativeToBandHeight" x="100" y="50" width="100" height="15" forecolor="#000000"/>
+							<box leftPadding="2">
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font fontName="Tahoma" size="8" isBold="true" pdfFontName="tahomabd.ttf"/>
+							</textElement>
+							<text><![CDATA[Unité]]></text>
+						</staticText>
+					</cellContents>
+				</crosstabHeaderCell>
+				<rowGroup name="ENTETE_LIGNE" width="200">
+					<bucket>
+						<bucketExpression class="java.lang.String"><![CDATA[$F{ENTETE_LIGNE}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents backcolor="#000080" mode="Opaque">
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" stretchType="RelativeToBandHeight" x="0" y="0" width="200" height="15" forecolor="#FFFFFF"/>
+								<box leftPadding="2">
+									<pen lineWidth="0.0"/>
+									<topPen lineWidth="0.0"/>
+									<leftPen lineWidth="0.0"/>
+									<bottomPen lineWidth="0.0"/>
+									<rightPen lineWidth="0.0"/>
+								</box>
+								<textElement textAlignment="Left" verticalAlignment="Middle">
+									<font fontName="Tahoma" size="8" isBold="true" pdfFontName="tahomabd.ttf"/>
+								</textElement>
+								<textFieldExpression class="java.lang.String"><![CDATA[$V{ENTETE_LIGNE}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<columnGroup name="PARAMLISTID" height="25" headerPosition="Center">
+					<bucket>
+						<bucketExpression class="java.lang.String"><![CDATA[$F{PARAMLISTID}]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents backcolor="#000080" mode="Opaque">
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" x="0" y="0" width="80" height="25" forecolor="#FFFFFF"/>
+								<box leftPadding="2">
+									<pen lineWidth="0.0"/>
+									<topPen lineWidth="0.0"/>
+									<leftPen lineWidth="0.0"/>
+									<bottomPen lineWidth="0.0"/>
+									<rightPen lineWidth="0.0"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Tahoma" size="8" isBold="true" pdfFontName="tahomabd.ttf"/>
+								</textElement>
+								<textFieldExpression class="java.lang.String"><![CDATA[$V{PARAMLISTID}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents/>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<columnGroup name="PARAMDESC" height="25" headerPosition="Center">
+					<bucket>
+						<bucketExpression class="java.lang.String"><![CDATA[$P{processor}!=null ? $P{processor}.translate($F{PARAMDESC},$P{langue}) : $F{PARAMDESC}]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents backcolor="#000080" mode="Opaque">
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" x="0" y="0" width="80" height="25" forecolor="#FFFFFF"/>
+								<box leftPadding="2">
+									<pen lineWidth="0.0"/>
+									<topPen lineWidth="0.0"/>
+									<leftPen lineWidth="0.0"/>
+									<bottomPen lineWidth="0.0"/>
+									<rightPen lineWidth="0.0"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Tahoma" size="8" isBold="true" pdfFontName="tahomabd.ttf"/>
+								</textElement>
+								<textFieldExpression class="java.lang.String"><![CDATA[$V{PARAMDESC}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents/>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<columnGroup name="UNITE" height="15">
+					<bucket>
+						<bucketExpression class="java.lang.String"><![CDATA[$F{ENTEREDUNITS}]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents backcolor="#000080" mode="Opaque">
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" mode="Transparent" x="0" y="0" width="80" height="15" forecolor="#FFFFFF"/>
+								<box leftPadding="2">
+									<pen lineWidth="0.0"/>
+									<topPen lineWidth="0.0"/>
+									<leftPen lineWidth="0.0"/>
+									<bottomPen lineWidth="0.0"/>
+									<rightPen lineWidth="0.0"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Tahoma" size="8" isBold="true" pdfFontName="tahomabd.ttf"/>
+								</textElement>
+								<textFieldExpression class="java.lang.String"><![CDATA[$V{UNITE}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents/>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<measure name="ENTEREDVALUE_Nothing" class="java.math.BigDecimal">
+					<measureExpression><![CDATA[$F{ENTEREDVALUE}]]></measureExpression>
+				</measure>
+				<crosstabCell width="80" height="15">
+					<cellContents mode="Transparent">
+						<box>
+							<pen lineWidth="0.5"/>
+							<topPen lineWidth="0.5"/>
+							<leftPen lineWidth="0.5"/>
+							<bottomPen lineWidth="0.5"/>
+							<rightPen lineWidth="0.5"/>
+						</box>
+						<textField isStretchWithOverflow="true" pattern="#,##0.00" isBlankWhenNull="true">
+							<reportElement key="textField" stretchType="RelativeToBandHeight" x="0" y="0" width="80" height="15"/>
+							<box>
+								<pen lineWidth="0.0"/>
+								<topPen lineWidth="0.0"/>
+								<leftPen lineWidth="0.0"/>
+								<bottomPen lineWidth="0.0"/>
+								<rightPen lineWidth="0.0"/>
+							</box>
+							<textElement textAlignment="Right" verticalAlignment="Middle">
+								<font fontName="Tahoma" size="8" pdfFontName="tahoma.ttf"/>
+							</textElement>
+							<textFieldExpression class="java.math.BigDecimal"><![CDATA[$V{ENTEREDVALUE_Nothing}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="0" height="15" columnTotalGroup="PARAMDESC">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="15" columnTotalGroup="PARAMLISTID">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="80" height="0" rowTotalGroup="ENTETE_LIGNE">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="ENTETE_LIGNE" columnTotalGroup="PARAMDESC">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="ENTETE_LIGNE" columnTotalGroup="PARAMLISTID">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="15" columnTotalGroup="UNITE">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="ENTETE_LIGNE" columnTotalGroup="UNITE">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<whenNoDataCell>
+					<cellContents mode="Transparent"/>
+				</whenNoDataCell>
+			</crosstab>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

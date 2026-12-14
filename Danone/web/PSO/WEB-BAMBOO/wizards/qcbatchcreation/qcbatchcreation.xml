@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+ *  Copyright (c) 2000-2003 LabVantage Solutions, Inc.  All rights reserved.
+ *
+ *  No part of this work may be reproduced or distributed without the
+ *  permission of LabVantage Solutions, Inc.
+ *
+ * 	If you are not authorized by LabVantage to utilize this
+ * 	software and/or documentation, you must immediately discontinue any
+ * 	further use or viewing of this software and documentation.
+ * 	Violaters will be prosecuted to the fullest extent of the law by
+ * 	LabVantage Solutions, Inc.
+ *
+ * 	Developed by LabVantage Solutions, Inc.
+ * 	1160 US Highway 22 East
+ * 	Bridgewater, NJ
+-->
+
+<!--
+ **
+ *  Description:
+ *
+ *  SDC(s) accessed/modified: N/A
+ *
+ *  Allowable proerty definition: N/A
+ *
+ *  Elements Used:   N/A
+ *
+ *  Next page:  N/A
+ *
+ *  Previous page:   N/A
+ *
+ *  Comments: The wizard xml file contains information about which pages to display in
+ *            and in what order. In the Wizard XML Path property of the page wzQCBatchCreateBegin based on Page Type
+ *            wzInvokeWizard the path of this xml file is specified.
+ *
+ *  @author mdidwania
+ *  @version
+ *      Copyright (c) 2000-2003 LabVantage Solutions, Inc.  All rights reserved.
+ *
+ *          $Author: dsoares $
+ *
+ *          $Source: /extra/CVS/profserv/DanoneWorld/web/PSO/WEB-BAMBOO/wizards/qcbatchcreation/qcbatchcreation.xml,v $
+ *          $Revision: 1.1.1.1 $
+ *          $Date: 2021/07/30 07:15:01 $
+ *          $State: Exp $
+ *
+ *          $Id: qcbatchcreation.xml,v 1.1.1.1 2021/07/30 07:15:01 dsoares Exp $
+ *
+-->
+<wizard title="Worklist Creation" showtitlebar="true" progressbar="false" progressbarjumping="true" progressbarlaststep="false">
+	<step id="page1" src="rc?command=page&amp;page=wzQCBatchCreate1" help="Select a worklist method to associate with this worklist" />
+    <step id="page2" src="rc?command=page&amp;page=wzQCBatchCreateDtail&amp;mode=SampleSelection" help="Select the samples to be included in the worklist">
+        <return value="2D" nextstepid="page4"/>         
+    </step>
+    <step id="page3" src="rc?command=page&amp;page=wzQCBatchCreateDtal2&amp;mode=MethodApplied" help="Rearrange the samples to be included in the worklist, if desired" />
+    <step id="page4" src="rc?command=page&amp;page=wzQCBatchCreateLast" help="Finishing off, please wait..." cancel="false"/>
+</wizard>
+<!--
+<step id="page4" src="rc?command=file&amp;file=WEB-OPAL/wizards/qcbatchcreation/qcbatch_wizardapplyqcmethod.jsp" help="Finishing off, please wait..." />
+    <wizard title="Standard Wizard" showtitlebar="true" progressbar="false" progressbarjumping="true" progressbarlaststep="false">
+	<step id="page1" src="rc?command=file&amp;file=WEB-CORE/testpages/wizard/standard1.jsp" help="Shows how to set and recall properties" />
+	<step id="page2" src="rc?command=file&amp;file=WEB-CORE/testpages/wizard/standard2.jsp" help="You can see your properties" />
+	<step id="page3" src="rc?command=file&amp;file=WEB-CORE/testpages/wizard/standard3.jsp" help="Final Remarks" />
+	<step id="page4" src="rc?command=file&amp;file=WEB-CORE/testpages/wizard/standard4.jsp" help="You shouldn't see this page" />
+</wizard>
+-->

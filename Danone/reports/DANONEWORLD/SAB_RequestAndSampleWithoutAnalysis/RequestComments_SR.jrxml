@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-09-22T17:13:18 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="RequestComments_SR" pageWidth="535" pageHeight="325" orientation="Landscape" whenNoDataType="NoPages" columnWidth="535" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="6e5bf030-08b7-48e1-aea8-500ea9276b77">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<parameter name="request" class="java.lang.String">
+		<parameterDescription><![CDATA[request]]></parameterDescription>
+		<defaultValueExpression><![CDATA["RQ-1006-000001"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT 
+  srq.s_requestid AS "S_REQUESTID",
+  srq.u_rejected_remarks AS "U_REJECTED_REMARKS", 
+  srq.u_cancelled_remarks AS "U_CANCELLED_REMARKS", 
+  srq.u_closed_remarks AS "U_CLOSED_REMARKS"
+FROM s_request srq
+WHERE s_requestid = $P{request}]]>
+	</queryString>
+	<field name="S_REQUESTID" class="java.lang.String"/>
+	<field name="U_REJECTED_REMARKS" class="java.lang.String"/>
+	<field name="U_CANCELLED_REMARKS" class="java.lang.String"/>
+	<field name="U_CLOSED_REMARKS" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="77" splitType="Stretch">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" x="6" y="6" width="515" height="20" uuid="b9a8c66e-586d-40cf-8b01-d0b341854c6d"/>
+				<textElement>
+					<font fontName="Arial" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_REJECTED_REMARKS}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" x="6" y="29" width="515" height="20" uuid="f01b71e5-421a-4855-80a3-5dac913ff199"/>
+				<textElement>
+					<font fontName="Arial" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_CANCELLED_REMARKS}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" x="6" y="52" width="515" height="20" uuid="b072e4e6-18c5-4a83-84c6-8cf567626f5b"/>
+				<textElement>
+					<font fontName="Arial" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_CLOSED_REMARKS}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement key="line-2" stretchType="RelativeToBandHeight" x="0" y="0" width="1" height="77" uuid="59b9ce7c-c3bf-493d-930a-bd28e91dfbd2"/>
+			</line>
+			<line>
+				<reportElement key="line-3" stretchType="RelativeToBandHeight" x="535" y="0" width="1" height="77" uuid="9ecf42c6-4c26-46dc-b4d3-03cef6d5a3fc"/>
+			</line>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

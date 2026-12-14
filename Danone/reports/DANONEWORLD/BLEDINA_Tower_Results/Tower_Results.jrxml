@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="UTF-8"  ?>
+<!-- Created with iReport - A designer for JasperReports -->
+<!DOCTYPE jasperReport PUBLIC "//JasperReports//DTD Report Design//EN" "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
+<jasperReport
+		 name="Tower_Results"
+		 columnCount="1"
+		 printOrder="Vertical"
+		 orientation="Landscape"
+		 pageWidth="10000"
+		 pageHeight="595"
+		 columnWidth="9940"
+		 columnSpacing="0"
+		 leftMargin="30"
+		 rightMargin="30"
+		 topMargin="20"
+		 bottomMargin="20"
+		 whenNoDataType="NoPages"
+		 scriptletClass="sapphire.report.JasperReportScriptlet"
+		 isTitleNewPage="false"
+		 isSummaryNewPage="false"
+		 isIgnorePagination="true">
+	<property name="ireport.scriptlethandling" value="2" />
+	<property name="ireport.encoding" value="UTF-8" />
+	<import value="java.util.*" />
+	<import value="net.sf.jasperreports.engine.*" />
+	<import value="net.sf.jasperreports.engine.data.*" />
+
+	<parameter name="langue" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="SAPPHIRE_ReportPath" isForPrompting="false" class="java.lang.String">
+		<defaultValueExpression ><![CDATA["D:\\Buisness Intelligence\\z- EasyEclipse\\danone_dev\\reports\\DANONEWORLD\\BLEDINA_Tower_Results"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="param1" isForPrompting="true" class="java.lang.String">
+		<defaultValueExpression ><![CDATA["B-120727-000001"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="param3" isForPrompting="true" class="java.lang.String">
+		<defaultValueExpression ><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="batch_list_condsql" isForPrompting="false" class="java.lang.String">
+		<defaultValueExpression ><![CDATA[$P{param1}==null || $P{param1}.equals("") || $P{param1}.equals("''") ? 
+"like '%'" : 
+"in ('" + $P{param1}.replaceAll(";","','").replaceAll("%3B","','") + "') "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="key_dataentry_condsql" isForPrompting="false" class="java.lang.String">
+		<defaultValueExpression ><![CDATA[$P{param3}==null || $P{param3}.equals("") || $P{param3}.equals("''") || !$P{param3}.contains(";") ? 
+"like '%'" : 
+"in ('" + $P{param3}.replaceAll(";","").replaceAll("%3B","','") + "') "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_USERTIMEZONE" isForPrompting="false" class="java.lang.Object">
+		<defaultValueExpression ><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<queryString><![CDATA[select distinct
+s_batch.s_batchid
+,u_erpcode_product.u_erpnumber as prod_erp_code
+,u_erpcode_product.erpcodedesc as prod_erp_desc
+,s_batch.u_erp_code
+
+from s_sample
+join s_batch on  s_sample.batchid = s_batch.s_batchid  
+left join sdidata on sdidata.keyid1 = s_sample.s_sampleid and sdidata.sdcid = 'Sample'
+
+left JOIN SDIDATAITEM SDIDATAITEM 
+    on SDIDATAITEM.PARAMLISTID=SDIDATA.PARAMLISTID
+    and SDIDATAITEM.PARAMLISTVERSIONID=SDIDATA.PARAMLISTVERSIONID
+    and SDIDATAITEM.VARIANTID=SDIDATA.VARIANTID
+    and SDIDATAITEM.SDCID=SDIDATA.SDCID
+    and SDIDATAITEM.KEYID1=SDIDATA.KEYID1
+    and SDIDATAITEM.DATASET=SDIDATA.DATASET
+
+left join u_erpcode u_erpcode_product on s_batch.productid = u_erpcode_product.u_keyid1
+and  u_erpcode_product.U_SDCID='Product'
+and  u_erpcode_product.u_departmentid = s_batch.securitydepartment
+where s_batch.s_batchid $P!{batch_list_condsql}
+and SDIDATAITEM.KEYID1 || SDIDATAITEM.PARAMLISTID || SDIDATAITEM.PARAMLISTVERSIONID || SDIDATAITEM.VARIANTID || SDIDATAITEM.DATASET || SDIDATAITEM.PARAMID || SDIDATAITEM.PARAMTYPE || SDIDATAITEM.REPLICATEID $P!{key_dataentry_condsql}
+group by s_batch.s_batchid, u_erpcode_product.u_erpnumber, u_erpcode_product.erpcodedesc, s_batch.u_erp_code, SDIDATAITEM.DISPLAYUNITS]]></queryString>
+
+	<field name="S_BATCHID" class="java.lang.String"/>
+	<field name="PROD_ERP_CODE" class="java.lang.String"/>
+	<field name="PROD_ERP_DESC" class="java.lang.String"/>
+	<field name="U_ERP_CODE" class="java.lang.String"/>
+
+	<variable name="processor" class="sapphire.accessor.TranslationProcessor" resetType="Report" calculation="Nothing">
+		<variableExpression><![CDATA[$V{processor}]]></variableExpression>
+		<initialValueExpression><![CDATA[($P{REPORT_PARAMETERS_MAP}.get("translationProcessor"))]]></initialValueExpression>
+	</variable>
+
+		<group  name="batch" isStartNewPage="true" isResetPageNumber="true" >
+			<groupExpression><![CDATA[$F{S_BATCHID}]]></groupExpression>
+			<groupHeader>
+			<band height="120"  isSplitAllowed="true" >
+				<staticText>
+					<reportElement
+						x="0"
+						y="33"
+						width="106"
+						height="29"
+						key="staticText-1"/>
+					<box leftPadding="2"></box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahomabd.ttf" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Code Produit]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="0"
+						y="62"
+						width="106"
+						height="29"
+						key="staticText-2"/>
+					<box leftPadding="2"></box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahomabd.ttf" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Désignation Produit]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="0"
+						y="91"
+						width="106"
+						height="29"
+						key="staticText-3"/>
+					<box leftPadding="2"></box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahomabd.ttf" isBold="true"/>
+					</textElement>
+				<text><![CDATA[N° Lot 1]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="106"
+						y="33"
+						width="286"
+						height="29"
+						key="textField-1"/>
+					<box leftPadding="2"></box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf" isBold="false"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{PROD_ERP_CODE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="106"
+						y="62"
+						width="286"
+						height="29"
+						key="textField-2"/>
+					<box leftPadding="2"></box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf" isBold="false"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$V{processor}!=null ? $V{processor}.translate($F{PROD_ERP_DESC},$P{langue}) : $F{PROD_ERP_DESC}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="106"
+						y="91"
+						width="286"
+						height="29"
+						key="textField-3"/>
+					<box leftPadding="2"></box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf" isBold="false"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{U_ERP_CODE}]]></textFieldExpression>
+				</textField>
+				<frame>					<reportElement
+						x="344"
+						y="118"
+						width="0"
+						height="0"
+						key="frame-1"/>
+					<box></box>
+				</frame>				<staticText>
+					<reportElement
+						x="0"
+						y="0"
+						width="782"
+						height="33"
+						key="staticText-5"/>
+					<box leftPadding="2"></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf" size="18" isBold="false" isUnderline="true"/>
+					</textElement>
+				<text><![CDATA[Feuille Résultat de tour 2]]></text>
+				</staticText>
+				<subreport  isUsingCache="true">
+					<reportElement
+						x="392"
+						y="33"
+						width="9548"
+						height="87"
+						key="subreport-1"/>
+					<subreportParameter  name="batch">
+						<subreportParameterExpression><![CDATA[$F{S_BATCHID}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="processor">
+						<subreportParameterExpression><![CDATA[$V{processor}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="langue">
+						<subreportParameterExpression><![CDATA[$P{langue}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="key_dataentry_condsql">
+						<subreportParameterExpression><![CDATA[$P{key_dataentry_condsql}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression  class="java.lang.String"><![CDATA[$P{SAPPHIRE_ReportPath} + "/Tower_Results_SR1.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
+			</groupHeader>
+			<groupFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+			</groupFooter>
+		</group>
+		<background>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</background>
+		<title>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</title>
+		<pageHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageHeader>
+		<columnHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnHeader>
+		<detail>
+			<band height="50"  isSplitAllowed="true" >
+				<subreport  isUsingCache="true">
+					<reportElement
+						x="0"
+						y="0"
+						width="9940"
+						height="50"
+						key="subreport-2"
+						positionType="Float"/>
+					<subreportParameter  name="batch">
+						<subreportParameterExpression><![CDATA[$F{S_BATCHID}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="langue">
+						<subreportParameterExpression><![CDATA[$P{langue}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="processor">
+						<subreportParameterExpression><![CDATA[$V{processor}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="key_dataentry_condsql">
+						<subreportParameterExpression><![CDATA[$P{key_dataentry_condsql}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression  class="java.lang.String"><![CDATA[$P{SAPPHIRE_ReportPath} + "/Tower_Results_SR2.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
+		</detail>
+		<columnFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnFooter>
+		<pageFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageFooter>
+		<summary>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</summary>
+</jasperReport>

@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2023-03-03T10:52:00 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="AQUALAB_COA_COFRAC_SR" pageWidth="567" pageHeight="842" columnWidth="567" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="0c30020a-657c-406f-8710-2e89f7fcf9c9">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="ireport.zoom" value="1.4641000000000006"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="DanoneWorld"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["./"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="param1" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_CONNECTIONID" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[]]></parameterDescription>
+	</parameter>
+	<parameter name="rq_status" class="java.lang.String"/>
+	<parameter name="sample_status_cond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[!$P{rq_status}.equals("Completed") && !$P{rq_status}.equals("Closed") ? " AND s_sample.samplestatus <> 'Cancelled' " : " AND (s_sample.samplestatus = 'Reviewed' or s_sample.samplestatus = 'Closed') "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="dataset_status_cond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[!$P{rq_status}.equals("Completed") && !$P{rq_status}.equals("Closed") ? "" : " and sdidata.s_datasetstatus = 'Completed' "]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select
+s_sample.requestid AS "REQUESTID"
+, s_sample.s_sampleid AS "S_SAMPLEID"
+, ISNULL(sampledesc,' ') as "DESCRIPTION"
+, CONCAT(ISNULL(s_sample.u_size_units,' '), '/', ISNULL(s_sample.u_sampling_pack,' ')) as "SIZEPACKAGING"
+, s_sample.receiveddt AS "RECEIVEDDT"
+, s_sample.u_sampling_dt AS "U_SAMPLING_DT"
+,s_sample.collectiondt AS "COLLECTIONDT"
+, s_sample. u_production_dt AS "U_PRODUCTION_DT"
+, min(Sdidataitem.u_start_testing_dt)  as "U_START_TESTING_DT"
+, s_sample.U_SOURCE as "U_SOURCE"
+
+from s_sample
+
+Left join  sdidata on sdidata.keyid1 = s_sample.s_sampleid
+             and sdidata.sdcid = 'Sample'
+             $P!{dataset_status_cond} 
+Join Sdidataitem     On Sdidataitem.Sdcid = sdidata.sdcid
+                          And Sdidataitem.Keyid1 = Sdidata.Keyid1
+                          And Sdidataitem.Paramlistid = Sdidata.Paramlistid
+                          And Sdidataitem.Paramlistversionid = Sdidata.Paramlistversionid
+                          And Sdidataitem.Variantid = Sdidata.Variantid
+                          And sdidataitem.dataset = sdidata.dataset
+
+where  s_sample.requestid = $P{param1} 
+ $P!{sample_status_cond} 
+and Sdidataitem.paramtype = 'Printed'
+group by
+s_sample.requestid
+, s_sample.s_sampleid
+, ISNULL(sampledesc,' ')
+, CONCAT(ISNULL(s_sample.u_size_units,' '), '/', ISNULL(s_sample.u_sampling_pack,' '))
+, s_sample.receiveddt
+, s_sample.u_sampling_dt
+,s_sample.collectiondt
+, s_sample. u_production_dt
+, s_sample.U_SOURCE
+order by s_sample.requestid , s_sample.s_sampleid]]>
+	</queryString>
+	<field name="REQUESTID" class="java.lang.String"/>
+	<field name="S_SAMPLEID" class="java.lang.String"/>
+	<field name="DESCRIPTION" class="java.lang.String"/>
+	<field name="SIZEPACKAGING" class="java.lang.String"/>
+	<field name="RECEIVEDDT" class="java.sql.Timestamp"/>
+	<field name="U_SAMPLING_DT" class="java.sql.Timestamp"/>
+	<field name="COLLECTIONDT" class="java.sql.Timestamp"/>
+	<field name="U_PRODUCTION_DT" class="java.sql.Timestamp"/>
+	<field name="U_START_TESTING_DT" class="java.sql.Timestamp"/>
+	<field name="U_SOURCE" class="java.lang.String"/>
+	<columnHeader>
+		<band height="40" splitType="Stretch">
+			<staticText>
+				<reportElement key="staticText-1" x="0" y="0" width="100" height="40" uuid="46986a98-32ac-4eb9-8c10-f4db02571139"/>
+				<box>
+					<topPen lineWidth="0.75"/>
+					<bottomPen lineWidth="0.75"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true" pdfFontName="Times-Bold"/>
+				</textElement>
+				<text><![CDATA[Sample number]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-2" x="100" y="0" width="195" height="40" uuid="a11351bc-8bac-4524-b1f8-86e8dc76955d">
+					<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
+				</reportElement>
+				<box>
+					<topPen lineWidth="0.75"/>
+					<bottomPen lineWidth="0.75"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true" pdfFontName="Times-Bold"/>
+				</textElement>
+				<text><![CDATA[Description]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-3" x="475" y="0" width="90" height="40" uuid="328a409d-552a-413d-b686-ebe8dfff999b"/>
+				<box leftPadding="3" rightPadding="3">
+					<topPen lineWidth="0.75"/>
+					<bottomPen lineWidth="0.75"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true" pdfFontName="Times-Bold"/>
+				</textElement>
+				<text><![CDATA[Sample Matrix]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-3" x="295" y="0" width="90" height="40" uuid="8222a3e7-e613-43a7-a08a-f981fe3520a0"/>
+				<box>
+					<topPen lineWidth="0.75"/>
+					<bottomPen lineWidth="0.75"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true" pdfFontName="Times-Bold"/>
+				</textElement>
+				<text><![CDATA[Reception Date]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-3" x="385" y="0" width="90" height="40" uuid="29a2dadc-f686-471b-99b6-1a57ae4504e2"/>
+				<box>
+					<topPen lineWidth="0.75"/>
+					<bottomPen lineWidth="0.75"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true" pdfFontName="Times-Bold"/>
+				</textElement>
+				<text><![CDATA[Sampling Date]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="16" splitType="Prevent">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-1" stretchType="RelativeToBandHeight" x="0" y="0" width="100" height="16" uuid="35962c0a-71d8-4638-8209-a2466b02a166"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{S_SAMPLEID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-2" stretchType="RelativeToBandHeight" x="100" y="0" width="195" height="16" uuid="c5f85c95-bb4e-4b22-9db1-47f95bb649aa"/>
+				<box leftPadding="4"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{DESCRIPTION}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+				<reportElement key="textField-3" stretchType="RelativeToBandHeight" x="475" y="0" width="90" height="16" uuid="dbbc3df0-e81c-4901-8b89-96f9d4c70671"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_SOURCE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement key="textField-3" stretchType="RelativeToBandHeight" x="295" y="0" width="90" height="16" uuid="f175c36c-7298-477e-bbdc-da602d670ff3">
+					<printWhenExpression><![CDATA[new Boolean($F{RECEIVEDDT} != null)]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B($F{RECEIVEDDT}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement key="textField-3" stretchType="RelativeToBandHeight" x="385" y="0" width="90" height="16" uuid="ec551658-4b14-460c-8a24-72ed2ddbc2a1">
+					<printWhenExpression><![CDATA[new Boolean($F{COLLECTIONDT} != null)]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B($F{COLLECTIONDT}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="5" splitType="Stretch">
+			<line>
+				<reportElement key="line-1" x="0" y="1" width="566" height="1" uuid="4daea0ab-6ad3-408f-91aa-3d5262461362"/>
+				<graphicElement>
+					<pen lineWidth="0.75" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+		</band>
+	</columnFooter>
+</jasperReport>

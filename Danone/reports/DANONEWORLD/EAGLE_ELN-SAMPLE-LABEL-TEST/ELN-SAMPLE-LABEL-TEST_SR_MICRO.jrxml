@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2022-07-08T01:07:03 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ELN-SAMPLE-LABEL-TEST" language="groovy" pageWidth="108" pageHeight="70" orientation="Landscape" columnWidth="108" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="9dfe5c40-5a4f-4506-8b6e-69f2b3eeea12">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="ireport.zoom" value="5.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["./"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sample" class="java.lang.String"/>
+	<parameter name="paramlist" class="java.lang.String"/>
+	<parameter name="paramlistversion" class="java.lang.String"/>
+	<parameter name="variant" class="java.lang.String"/>
+	<parameter name="dataset" class="java.math.BigDecimal"/>
+	<parameter name="param" class="java.lang.String"/>
+	<parameter name="paramtype" class="java.lang.String"/>
+	<parameter name="replicate" class="java.math.BigDecimal"/>
+	<parameter name="num_replicate" class="java.math.BigDecimal"/>
+	<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT
+s.S_SAMPLEID
+,s.COLLECTIONDT
+,supplier.ERPCODEDESC
+,sp.u_label
+
+,case when s.COLLECTIONDT is not null and pb.u_producttype in ('Finished','Semi Finished','Intermediate') then 'Aff_Date'
+when pb.u_producttype in ('Raw Material','Packs') then 'No_Aff_Code' end as Aff
+
+,pli.PARAMLISTID
+,pli.PARAMID
+,Sdidataitem.replicateid
+
+FROM s_sample s
+LEFT JOIN s_BATCH b ON b.S_BATCHID=s.BATCHID
+LEFT JOIN U_ERPCODE supplier ON supplier.U_SDCID = 'Supplier'
+                    AND supplier.U_KEYID1 = b.U_SUPPLIERID
+                    and supplier.u_departmentid = b.securitydepartment
+LEFT JOIN s_product pb ON pb.S_PRODUCTID=b.PRODUCTID
+Left Join s_samplepoint sp On sp.s_samplepointid = s.u_origine
+JOIN SDIDATA sd ON sd.KEYID1=s.S_SAMPLEID
+                     AND sd.SDCID = 'Sample'
+
+Join Sdidataitem     On Sdidataitem.Sdcid = sd.sdcid
+                          And Sdidataitem.Keyid1 = sd.Keyid1
+                          And Sdidataitem.Paramlistid = sd.Paramlistid
+                          And Sdidataitem.Paramlistversionid = sd.Paramlistversionid
+                          And Sdidataitem.Variantid = sd.Variantid
+                          And sdidataitem.dataset = sd.dataset
+
+JOIN paramlistitem pli
+    ON pli.PARAMLISTID=SDIDATAITEM.PARAMLISTID
+    and pli.PARAMLISTVERSIONID=SDIDATAITEM.PARAMLISTVERSIONID
+    and pli.VARIANTID=SDIDATAITEM.VARIANTID
+    and pli.PARAMID=SDIDATAITEM.PARAMID
+    and pli.PARAMTYPE=SDIDATAITEM.PARAMTYPE
+
+join (select s_sampleid from (select ROW_NUMBER() over (order by s_sampleid) rownum, s_sampleid from s_sample) sample where rownum <= $P{num_replicate}) data1 on 1=1
+
+WHERE s.s_sampleid = $P{sample}
+And sd.Paramlistid = $P{paramlist}
+And sd.PARAMLISTVERSIONID = $P{paramlistversion}
+and sd.VARIANTID = $P{variant}
+and sd.dataset = $P{dataset}
+and SDIDATAITEM.PARAMID = $P{param}
+and SDIDATAITEM.PARAMTYPE = $P{paramtype}
+and SDIDATAITEM.replicateid = $P{replicate}
+
+ORDER BY s.s_sampleid
+,sd.Paramlistid
+,sd.PARAMLISTVERSIONID
+,sd.VARIANTID
+,sd.dataset
+,SDIDATAITEM.PARAMID
+,SDIDATAITEM.PARAMTYPE
+,SDIDATAITEM.replicateid]]>
+	</queryString>
+	<field name="S_SAMPLEID" class="java.lang.String"/>
+	<field name="COLLECTIONDT" class="java.sql.Timestamp"/>
+	<field name="ERPCODEDESC" class="java.lang.String"/>
+	<field name="U_LABEL" class="java.lang.String"/>
+	<field name="AFF" class="java.lang.String"/>
+	<field name="PARAMLISTID" class="java.lang.String"/>
+	<field name="PARAMID" class="java.lang.String"/>
+	<field name="REPLICATEID" class="java.math.BigDecimal"/>
+	<group name="Sample" isStartNewPage="true">
+		<groupExpression><![CDATA[$F{S_SAMPLEID}]]></groupExpression>
+		<groupHeader>
+			<band splitType="Stretch"/>
+		</groupHeader>
+		<groupFooter>
+			<band splitType="Stretch"/>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="70" splitType="Stretch">
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" mode="Opaque" x="0" y="33" width="108" height="10" backcolor="#FFFFFF" uuid="92c07f05-45b2-44cd-adf9-d4b0980dddc2"/>
+				<box>
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="5" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PARAMLISTID}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField-22" mode="Opaque" x="82" y="53" width="26" height="17" backcolor="#FFFFFF" uuid="242b1b32-a9e2-45b4-987d-ffe681b6c9ad"/>
+				<box>
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="5" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{REPLICATEID}]]></textFieldExpression>
+			</textField>
+			<textField pattern="" isBlankWhenNull="true">
+				<reportElement key="textField-36" mode="Transparent" x="0" y="53" width="82" height="17" backcolor="#FFFFFF" uuid="564b108d-1ddf-4b72-b19f-723450b49992">
+					<printWhenExpression><![CDATA[!$F{AFF}.equals("Aff_Date")]]></printWhenExpression>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="5" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{AFF}.equals("Aff_Code")?$F{ERPCODEDESC}:""]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" mode="Opaque" x="0" y="0" width="108" height="10" backcolor="#FFFFFF" uuid="09e2b8d0-424a-4884-a835-f8b9008720b3"/>
+				<box>
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.25" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="5" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{S_SAMPLEID}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" mode="Opaque" x="0" y="43" width="54" height="10" backcolor="#FFFFFF" uuid="3ace62b8-2b12-43a3-9bfa-cd078cb16c4b"/>
+				<box>
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="5" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PARAMID}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy HH:mm" isBlankWhenNull="true">
+				<reportElement key="textField-36" mode="Transparent" x="0" y="53" width="82" height="17" backcolor="#FFFFFF" uuid="832b5215-b14e-46f7-a2bb-77cd7d750938">
+					<printWhenExpression><![CDATA[$F{AFF}.equals("Aff_Date")]]></printWhenExpression>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="5" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($F{COLLECTIONDT}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" mode="Opaque" x="54" y="43" width="54" height="10" backcolor="#FFFFFF" uuid="ca5a47ad-15e4-4624-a90b-115026052670"/>
+				<box>
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="5" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_LABEL}]]></textFieldExpression>
+			</textField>
+			<componentElement>
+				<reportElement key="barcode-1" mode="Opaque" x="0" y="10" width="108" height="27" forecolor="#000000" backcolor="#FFFFFF" uuid="3762a8aa-3953-42cc-b9a8-f9ce308ece09"/>
+				<jr:barbecue xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" type="Code128B" drawText="false" checksumRequired="false" barHeight="92">
+					<jr:codeExpression><![CDATA[$F{S_SAMPLEID}]]></jr:codeExpression>
+					<jr:applicationIdentifierExpression><![CDATA["null"]]></jr:applicationIdentifierExpression>
+				</jr:barbecue>
+			</componentElement>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

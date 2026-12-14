@@ -1,0 +1,2138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2022-05-27T16:28:54 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="List_of_Results" language="groovy" pageWidth="7999" pageHeight="4595" orientation="Landscape" columnWidth="4999" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" isIgnorePagination="true" uuid="3a642890-fc2a-4f0d-a91c-ca25af16e15f">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="ireport.zoom" value="1.2100000000000026"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="173"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="820"/>
+	<import value="com.labvantage.sapphire.ejb.*"/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="com.labvantage.sapphire.BaseAccessor"/>
+	<import value="java.util.*"/>
+	<import value="com.labvantage.sapphire.ejb.BaseAccessManager"/>
+	<import value="com.labvantage.sapphire.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<import value="javax.ejb.*"/>
+	<parameter name="batch_start_date" class="java.util.Date"/>
+	<parameter name="batch_end_date" class="java.util.Date"/>
+	<parameter name="batch_conformity" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="batch_status" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sample_type_id" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="laboratory" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="supplier" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="analysis_category" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="product_type" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sub_family_group" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="material_group" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="product_erp_code" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="local_erp_number" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="vendor_batch" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="supplier_lot_number" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="production_order_id" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="purchase_order" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="supplier_coa_number" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="project_id" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sampling_start_date" class="java.util.Date">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sampling_end_date" class="java.util.Date">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="carton_pallet_bag_number" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="analysis_code" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="parameter_code" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="langue" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="incident_id" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="supplier_complaint_sent" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sample_status" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="product_status" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="department" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="conformite" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="supplier_site_code" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="global_condition_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[($P{department}==null || $P{department}.equals("") || $P{department}.equals("''") ?
+"" : " and s_batch.securitydepartment = '" +$P{department}+ "' ") +
+
+($P{batch_conformity}==null || $P{batch_conformity}.equals("") || $P{batch_conformity}.equals("''") ?
+"" : " and s_batch.u_conformity in (" +$P{batch_conformity}.replaceAll("%3B","','").replaceAll(";","','") + ") ")  +
+
+($P{batch_status}==null || $P{batch_status}.equals("") || $P{batch_status}.equals("''") ?
+"" : " and s_batch.batchstatus in (" +$P{batch_status}.replaceAll("%3B","','").replaceAll(";","','") + ") ") +
+
+($P{sample_type_id}==null || $P{sample_type_id}.equals("") || $P{sample_type_id}.equals("''") ?
+"" : " and S_SAMPLE.SAMPLETYPEID in (" +$P{sample_type_id}.replaceAll("%3B","','").replaceAll(";","','") + ") ")  +
+
+($P{laboratory}==null || $P{laboratory}.equals("") || $P{laboratory}.equals("''") ?
+"" : " and securitydepartment_sample.departmentid in ('" +$P{laboratory}.replaceAll("%3B","','").replaceAll(";","','") + "') ")  +
+
+($P{supplier}==null || $P{supplier}.equals("") || $P{supplier}.equals("''") ?
+"" : " and s_batch.u_supplierid in ('" +$P{supplier}.replaceAll("%3B","','").replaceAll(";","','") + "') ")  +
+
+($P{analysis_category}==null || $P{analysis_category}.equals("") || $P{analysis_category}.equals("''") ?
+"" : " and paramlist.u_category in (" +$P{analysis_category}.replaceAll("%3B","','").replaceAll(";","','") + ") ")  +
+
+($P{product_type}==null || $P{product_type}.equals("") || $P{product_type}.equals("''") ?
+"" : " and ref_producttype.refvalueid in (" +$P{product_type}.replaceAll("%3B","','").replaceAll(";","','") + ") ")  +
+
+($P{sub_family_group}==null || $P{sub_family_group}.equals("") || $P{sub_family_group}.equals("''") ?
+"" : " and U_FAMILY4.u_familyid in ('" +$P{sub_family_group}.replaceAll("%3B","','").replaceAll(";","','") + "') ")  +
+
+($P{material_group}==null || $P{material_group}.equals("") || $P{material_group}.equals("''") ?
+"" : " and U_FAMILY5.u_familyid in ('" +$P{material_group}.replaceAll("%3B","','").replaceAll(";","','") + "') ")  +
+
+($P{product_erp_code}==null || $P{product_erp_code}.equals("") || $P{product_erp_code}.equals("''") ?
+"" : " and u_erpcode_product.u_erpnumber in ('" +$P{product_erp_code}.replaceAll("%3B","','").replaceAll(";","','") + "') ")  +
+
+($P{local_erp_number}==null || $P{local_erp_number}.equals("") || $P{local_erp_number}.equals("''") ?
+"" : " and s_batch.u_erp_code in ('" +$P{local_erp_number}.replaceAll("%3B","','").replaceAll(";","','") + "') ")  +
+
+($P{vendor_batch}==null || $P{vendor_batch}.equals("") || $P{vendor_batch}.equals("''") ?
+"" : " and s_batch.u_vendor_batch in ('" +$P{vendor_batch}.replaceAll("%3B","','").replaceAll(";","','") + "') ")  +
+
+($P{supplier_lot_number}==null || $P{supplier_lot_number}.equals("") || $P{supplier_lot_number}.equals("''") ?
+"" : " and S_BATCH.U_SUPPLIERLOTNUMBER in ('" +$P{supplier_lot_number}.replaceAll("%3B","','").replaceAll(";","','") + "') ")  +
+
+($P{production_order_id}==null || $P{production_order_id}.equals("") || $P{production_order_id}.equals("''") ?
+"" : " and S_BATCH.U_WORKORDERID in ('" +$P{production_order_id}.replaceAll("%3B","','").replaceAll(";","','") + "') ")  +
+
+($P{purchase_order}==null || $P{purchase_order}.equals("") || $P{purchase_order}.equals("''") ?
+"" : " and S_BATCH.U_PURCHASE_ORDER in ('" +$P{purchase_order}.replaceAll("%3B","','").replaceAll(";","','") + "') ")  +
+
+($P{supplier_coa_number}==null || $P{supplier_coa_number}.equals("") || $P{supplier_coa_number}.equals("''") ?
+"" : " and S_BATCH.U_SUPPLIERCOANUMBER in ('" +$P{supplier_coa_number}.replaceAll("%3B","','").replaceAll(";","','") + "') ")  +
+
+($P{project_id}==null || $P{project_id}.equals("") || $P{project_id}.equals("''") ?
+"" : " and s_sample.projectid in ('" +$P{project_id}.replaceAll("%3B","','").replaceAll(";","','") + "') ")  +
+
+($P{carton_pallet_bag_number}==null || $P{carton_pallet_bag_number}.equals("") || $P{carton_pallet_bag_number}.equals("''") ?
+"" : " and S_SAMPLE.U_FIRST_CARTON in ('" +$P{carton_pallet_bag_number}.replaceAll("%3B","','").replaceAll(";","','") + "') ")  +
+
+($P{analysis_code}==null || $P{analysis_code}.equals("") || $P{analysis_code}.equals("''") ?
+"" : " and PARAMLIST.PARAMLISTID + '|' + PARAMLIST.PARAMLISTVERSIONID + '|' + PARAMLIST.VARIANTID + '|' + PARAMLIST.MODIFIABLEFLAG in ('" + $P{analysis_code}.replaceAll(";","','").replaceAll("%3B","','") + "') ")  +
+
+($P{parameter_code}==null || $P{parameter_code}.equals("") || $P{parameter_code}.equals("''") ?
+"" : " and PARAM.PARAMID in ('" + $P{parameter_code}.replaceAll(";","','").replaceAll("%3B","','") + "') ")  +
+
+($P{incident_id}==null || $P{incident_id}.equals("") || $P{incident_id}.equals("''") ?
+"" : " and INCIDENT.INCIDENTID in ('" +$P{incident_id}.replaceAll("%3B","','").replaceAll(";","','") + "') ")  +
+
+($P{supplier_complaint_sent}==null || $P{supplier_complaint_sent}.equals("") || $P{supplier_complaint_sent}.equals("''") ?
+"" : " and WORKORDER.U_SUPCOMPLSENT in (" +$P{supplier_complaint_sent}.replaceAll("%3B","','").replaceAll(";","','") + ") ")  +
+
+($P{supplier_site_code}==null || $P{supplier_site_code}.equals("") || $P{supplier_site_code}.equals("''") ?
+"" : " and S_BATCH.U_SUPPLIERSITEID in ('" +$P{supplier_site_code}.replaceAll("%3B","','").replaceAll(";","','") + "') ")  +
+
+($P{sample_status}==null || $P{sample_status}.equals("") || $P{sample_status}.equals("''") ?
+"" : " and S_SAMPLE.SAMPLESTATUS in (" +$P{sample_status}.replaceAll("%3B","','").replaceAll(";","','") + ") ")  +
+
+($P{product_status}==null || $P{product_status}.equals("") || $P{product_status}.equals("''") ?
+"" : " and ref_productstatus.refvalueid in (" +$P{product_status}.replaceAll("%3B","','").replaceAll(";","','") + ") ") +
+
+($P{conformite}==null || $P{conformite}.equals("") || $P{conformite}.equals("''") ?
+"" : " and SDIDATAITEMSPEC.condition in (" +$P{conformite}.replaceAll("%3B","','").replaceAll(";","','") + ") ")]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sampling_start_date_flag" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{sampling_start_date}==null ? "N" : "Y"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sampling_end_date_flag" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{sampling_end_date}==null ? "N" : "Y"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select
+
+securitydepartment_batch.departmentdesc Batch_Site_Description
+,u_erpcode_product.u_erpnumber PROD_ERP_CODE
+,u_erpcode_product.erpcodedesc PROD_ERP_DESC
+,ref_productstatus.refvaluedesc PRODUCTSTATUS
+,ref_producttype.refvaluedesc U_PRODUCTTYPE
+,U_FAMILY4.FAMILYDESC FAMILYDESC4
+,U_FAMILY5.FAMILYDESC FAMILYDESC5
+,U_FAMILY2.FAMILYDESC FAMILYDESC2
+,s_batch.s_batchid as S_BATCHID
+,s_batch.u_erp_code as U_ERP_CODE
+,s_batch.u_vendor_batch as U_VENDOR_BATCH
+,S_BATCH.U_SUPPLIERLOTNUMBER
+,S_BATCH. U_SUPPLIER_REF
+,u_erpcode_supplier.u_erpnumber as SUPP_ERP_CODE
+,u_erpcode_supplier.erpcodedesc as SUPP_ERP_DESC
+,u_erpcode_suppliersite.erpcodedesc as SUPPSITE_ERP_DESC
+,S_BATCH.U_PURCHASE_ORDER
+,S_BATCH.U_SUPPLIERCOANUMBER
+,S_BATCH.CREATEDT
+,S_BATCH.U_QUANTITY
+,S_BATCH.U_QUANTITY_UNITS
+,ref_batctstatus.refvaluedesc BATCHSTATUS
+,concat(S_BATCH.U_CONFORMRK , ' ' ,S_BATCH.U_STATUSRK , ' ' , S_BATCH.U_COARK) BATCH_COMMENTS
+,INCIDENT.INCIDENTID
+,INCIDENT.INCIDENTDT
+,ref_ParamountAnalyses.refvaluedesc U_PARAMOUNTANAL
+,ref_IncidentItemOrigin.refvaluedesc U_ORIGIN
+,ref_finalbatchstatus.refvaluedesc U_RECOMMENDATION
+,s_batch.u_workorderid AS U_WORKORDERID
+,S_BATCH.U_SUPPLIERSITEID
+,S_BATCH.U_CONFORMITY
+,workorder.WORKORDERID
+,case when workorder.u_category = 'Supplier complaint' and workorder.u_supcomplsent = 'Y' then 'Yes'
+when workorder.workorderid is null then ' '
+else 'No' end U_SUPCOMPLSENT
+,INCIDENT.U_DECISIONRK
+,S_SAMPLE.S_SAMPLEID
+,securitydepartment_sample.departmentdesc U_LABORATORY
+,S_SAMPLE.U_SAMPLING_DT
+,S_SAMPLE.U_SAMPLINGTIME
+,S_SAMPLE.U_FIRST_CARTON
+,s_sampletype.sampletypedesc SAMPLETYPEID
+,ref_ProcessPhase.refvaluedesc U_PROCESSPHASE
+,S_SAMPLEPOINT.U_LABEL SAMPLEPOINTID
+,ref_AnalysisCat.refvaluedesc U_CATEGORY
+,SDIDATA.PARAMLISTID
+,SDIDATA.VARIANTID
+,PARAMLIST.PARAMLISTDESC
+,SDIDATA.PARAMLISTVERSIONID
+,SDIDATAITEM.PARAMID
+,PARAM.PARAMDESC
+,isnull(SDIDATAITEM.ENTEREDTEXT,' ') ENTEREDTEXT
+,SDIDATAITEM.ENTEREDUNITS
+,isnull(SDIDATAITEM.DISPLAYVALUE,' ') DISPLAYVALUE
+,SDIDATAITEM.DISPLAYUNITS
+,sdidata.dataset AS DATASET
+,SDIDATAITEM.REPLICATEID
+,SDIDATAITEM.U_REMARKS
+,isnull(SDIDATAITEMSPEC.CONDITION,' ') CONDITION
+
+,REPLACE(REPLACE(REPLACE(Stuff ((select ',' +
+       CONCAT(SPECLIMITTYPE.limittypeid, ': ',
+          case when SPECPARAMLIMITS.operator1 is not null then SPECPARAMLIMITS.operator1 else '' end, ' ', case when SPECPARAMLIMITS.value1 is not null then SPECPARAMLIMITS.value1 else '' end, '  ',
+          case when SPECPARAMLIMITS.operator2 is not null then SPECPARAMLIMITS.operator2 else '' end, ' ', case when SPECPARAMLIMITS.value2 is not null then SPECPARAMLIMITS.value2 else '' end, '&')
+
+
+from s_sample s_sample1
+join s_batch on  s_sample1.batchid = s_batch.s_batchid
+and s_batch.batchstatus != 'C' and s_sample1.samplestatus != 'Cancelled'
+left join s_request on s_request.s_requestid = s_sample1.requestid
+left join s_product on s_batch.productid = s_product.s_productid
+join sdidata sdidata1 on sdidata1.keyid1 = s_sample1.s_sampleid and sdidata1.sdcid = 'Sample'
+join paramlist on sdidata1.paramlistid = paramlist.paramlistid
+and sdidata1.paramlistversionid = paramlist.paramlistversionid
+and sdidata1.variantid = paramlist.variantid
+
+JOIN SDIDATAITEM SDIDATAITEM1
+    on SDIDATAITEM1.PARAMLISTID=SDIDATA1.PARAMLISTID
+    and SDIDATAITEM1.PARAMLISTVERSIONID=SDIDATA1.PARAMLISTVERSIONID
+    and SDIDATAITEM1.VARIANTID=SDIDATA1.VARIANTID
+    and SDIDATAITEM1.SDCID=SDIDATA1.SDCID
+    and SDIDATAITEM1.KEYID1=SDIDATA1.KEYID1
+    and SDIDATAITEM1.DATASET=SDIDATA1.DATASET
+
+left JOIN SDIDATAITEMSPEC SDIDATAITEMSPEC
+    ON SDIDATAITEMSPEC.PARAMLISTID=SDIDATAITEM1.PARAMLISTID
+    and SDIDATAITEMSPEC.PARAMLISTVERSIONID=SDIDATAITEM1.PARAMLISTVERSIONID
+    and SDIDATAITEMSPEC.VARIANTID=SDIDATAITEM1.VARIANTID
+    and SDIDATAITEMSPEC.SDCID=SDIDATAITEM1.SDCID
+    and SDIDATAITEMSPEC.KEYID1=SDIDATAITEM1.KEYID1
+    and SDIDATAITEMSPEC.DATASET=SDIDATAITEM1.DATASET
+    and SDIDATAITEMSPEC.PARAMID=SDIDATAITEM1.PARAMID
+    and SDIDATAITEMSPEC.PARAMTYPE=SDIDATAITEM1.PARAMTYPE
+    and SDIDATAITEMSPEC.REPLICATEID=SDIDATAITEM1.REPLICATEID
+
+           --Lien vers SPECPARAMITEMS
+     left  Join Specparamitems Specparamitems
+    On Sdidataitemspec.Specid = Specparamitems.Specid
+    And Sdidataitemspec.Specversionid = Specparamitems.Specversionid
+    And Sdidataitemspec.Paramid=Specparamitems.Paramid
+    And Sdidataitemspec.Paramtype=Specparamitems.Paramtype
+    And ( (      Sdidataitemspec.Paramlistid=Specparamitems.Paramlistid
+            And Sdidataitemspec.Paramlistversionid=Specparamitems.Paramlistversionid
+            And Sdidataitemspec.Variantid = Specparamitems.Variantid
+            And (Specparamitems.Allowanyparamlistflag Is Null or Specparamitems.Allowanyparamlistflag = 'N') )
+      Or(     Sdidataitemspec.Paramlistid=Specparamitems.Paramlistid
+            And Sdidataitemspec.Variantid = Specparamitems.Variantid
+            And Specparamitems.Allowanyparamlistflag = 'V' )
+      Or Specparamitems.Allowanyparamlistflag = 'Y' )
+
+
+    --Lien vers SPECPARAMLIMITS
+       left   JOIN SPECPARAMLIMITS SPECPARAMLIMITS
+            ON  SPECPARAMLIMITS.SPECID=SPECPARAMITEMS.SPECID
+            And Specparamlimits.Specversionid=Specparamitems.Specversionid
+            And Specparamlimits.Paramlistid=Specparamitems.Paramlistid
+            And Specparamlimits.Paramlistversionid=Specparamitems.Paramlistversionid
+            and SPECPARAMLIMITS.variantid=SPECPARAMITEMS.variantid
+            and SPECPARAMLIMITS.PARAMID=SPECPARAMITEMS.PARAMID
+            And Specparamlimits.Paramtype=Specparamitems.Paramtype
+
+  --lien vers speclimittype
+       left   JOIN SPECLIMITTYPE SPECLIMITTYPE
+            ON SPECPARAMLIMITS.LIMITTYPESEQUENCE=SPECLIMITTYPE.LIMITTYPESEQUENCE
+            and SPECPARAMLIMITS.SPECID=SPECLIMITTYPE.SPECID
+            And Specparamlimits.Specversionid=Speclimittype.Specversionid
+
+left join param on param.paramid = SDIDATAITEM1.paramid
+left join refvalue ref_AnalysisCat on ref_AnalysisCat.reftypeid = 'AnalysisCat' and ref_AnalysisCat.refvalueid = PARAMLIST.U_CATEGORY
+left join u_erpcode u_erpcode_product on s_batch.productid = u_erpcode_product.u_keyid1
+and u_erpcode_product.u_sdcid = 'Product'
+and u_erpcode_product.u_departmentid = s_batch.securitydepartment
+left join u_erpcode u_erpcode_supplier on s_batch.u_supplierid = u_erpcode_supplier.u_keyid1
+and u_erpcode_supplier.u_sdcid = 'Supplier'
+and u_erpcode_supplier.u_departmentid = s_batch.securitydepartment
+left join u_erpcode u_erpcode_suppliersite on s_batch.u_suppliersiteid = u_erpcode_suppliersite.u_keyid1
+and u_erpcode_suppliersite.u_sdcid = 'SupplierSite'
+and u_erpcode_suppliersite.u_departmentid = s_batch.securitydepartment
+left join department on department.departmentid = sdidata1.u_departmentid
+left join u_workorder on u_workorder.requestid = s_request.s_requestid
+left join department securitydepartment_batch on securitydepartment_batch.departmentid = s_batch.securitydepartment
+left join department securitydepartment_sample on securitydepartment_sample.departmentid = sdidata1.u_departmentid
+left join u_family u_family4 on s_product.u_family4 = u_family4.u_familyid and u_family4.familytype = '4'
+left join u_family u_family5 on s_product.u_family5 = u_family5.u_familyid and u_family5.familytype = '5'
+left join u_family u_family2 on s_product.u_family2 = u_family2.u_familyid and u_family2.familytype = '2'
+left join refvalue ref_productstatus on ref_productstatus.reftypeid = 'ProductStatus' and ref_productstatus.refvalueid = S_PRODUCT.PRODUCTSTAGE
+left join refvalue ref_producttype on ref_producttype.reftypeid = 'ProductType' and ref_producttype.refvalueid = S_PRODUCT.U_PRODUCTTYPE
+left join refvalue ref_batctstatus on ref_batctstatus.reftypeid = 'BatchStatus' and ref_batctstatus.refvalueid = S_BATCH.BATCHSTATUS
+left join incident on incident.u_linkkeyid1 = s_batch.s_batchid
+left join workorder on workorder.sourcekeyid1 = incident.incidentid and workorder.sourcesdcid = 'LV_Incdt' and workorder.u_category = 'Supplier complaint'
+left join refvalue ref_finalbatchstatus on ref_finalbatchstatus.reftypeid = 'FinalBatchStatus' and ref_finalbatchstatus.refvalueid = INCIDENT.U_RECOMMENDATION
+left join refvalue ref_ParamountAnalyses on ref_ParamountAnalyses.reftypeid = 'ParamountAnalyses' and ref_ParamountAnalyses.refvalueid = INCIDENT.U_PARAMOUNTANAL
+left join refvalue ref_IncidentItemOrigin on ref_IncidentItemOrigin.reftypeid = 'IncidentItemOrigin' and ref_IncidentItemOrigin.refvalueid = INCIDENT.U_ORIGIN
+left join refvalue ref_ProcessPhase on ref_ProcessPhase.reftypeid = 'ProcessPhase' and ref_ProcessPhase.refvalueid = s_sample1.U_PROCESS_PHASE
+left join s_sampletype on s_sampletype.s_sampletypeid = s_sample1.sampletypeid
+left join s_samplepoint on s_samplepoint.s_samplepointid = s_sample1.samplepointid
+
+Where 1=1
+ $P!{global_condition_sql}
+ and ((cast(s_sample.u_sampling_dt as date) >= $P{sampling_start_date}) or ($P{sampling_start_date_flag}='N'))
+ and ((cast(s_sample.u_sampling_dt as date ) <= $P{sampling_end_date}) or ($P{sampling_end_date_flag}='N'))
+ and cast(s_batch.createdt as date) >= $P{batch_start_date}
+ and cast(s_batch.createdt as date) <= $P{batch_end_date}
+
+and s_sample1.s_sampleid = s_sample.s_sampleid
+and SDIDATA1.PARAMLISTID = SDIDATA.PARAMLISTID
+and SDIDATA1.VARIANTID = SDIDATA.VARIANTID
+and SDIDATA1.PARAMLISTVERSIONID = SDIDATA.PARAMLISTVERSIONID
+and SDIDATAITEM1.PARAMID = SDIDATAITEM.PARAMID
+and sdidata1.dataset = sdidata.dataset
+and SDIDATAITEM1.REPLICATEID = SDIDATAITEM.REPLICATEID
+
+order by SPECLIMITTYPE.limittypeid
+
+ for xml path ('')) ,1,1,''),'&lt;', '<'), '&gt;', '>'), '&amp;','&') as CONCATSPECS
+
+from s_sample
+
+join s_batch on  s_sample.batchid = s_batch.s_batchid
+and s_batch.batchstatus != 'C' and s_sample.samplestatus != 'Cancelled'
+left join s_request on s_request.s_requestid = s_sample.requestid
+left join s_product on s_batch.productid = s_product.s_productid
+join sdidata on sdidata.keyid1 = s_sample.s_sampleid and sdidata.sdcid = 'Sample'
+join paramlist on sdidata.paramlistid = paramlist.paramlistid
+and sdidata.paramlistversionid = paramlist.paramlistversionid
+and sdidata.variantid = paramlist.variantid
+
+JOIN SDIDATAITEM SDIDATAITEM
+    on SDIDATAITEM.PARAMLISTID=SDIDATA.PARAMLISTID
+    and SDIDATAITEM.PARAMLISTVERSIONID=SDIDATA.PARAMLISTVERSIONID
+    and SDIDATAITEM.VARIANTID=SDIDATA.VARIANTID
+    and SDIDATAITEM.SDCID=SDIDATA.SDCID
+    and SDIDATAITEM.KEYID1=SDIDATA.KEYID1
+    and SDIDATAITEM.DATASET=SDIDATA.DATASET
+
+left JOIN SDIDATAITEMSPEC SDIDATAITEMSPEC
+    ON SDIDATAITEMSPEC.PARAMLISTID=SDIDATAITEM.PARAMLISTID
+    and SDIDATAITEMSPEC.PARAMLISTVERSIONID=SDIDATAITEM.PARAMLISTVERSIONID
+    and SDIDATAITEMSPEC.VARIANTID=SDIDATAITEM.VARIANTID
+    and SDIDATAITEMSPEC.SDCID=SDIDATAITEM.SDCID
+    and SDIDATAITEMSPEC.KEYID1=SDIDATAITEM.KEYID1
+    and SDIDATAITEMSPEC.DATASET=SDIDATAITEM.DATASET
+    and SDIDATAITEMSPEC.PARAMID=SDIDATAITEM.PARAMID
+    and SDIDATAITEMSPEC.PARAMTYPE=SDIDATAITEM.PARAMTYPE
+    and SDIDATAITEMSPEC.REPLICATEID=SDIDATAITEM.REPLICATEID
+
+           --Lien vers SPECPARAMITEMS
+     left  Join Specparamitems Specparamitems
+    On Sdidataitemspec.Specid = Specparamitems.Specid
+    And Sdidataitemspec.Specversionid = Specparamitems.Specversionid
+    And Sdidataitemspec.Paramid=Specparamitems.Paramid
+    And Sdidataitemspec.Paramtype=Specparamitems.Paramtype
+    And ( (      Sdidataitemspec.Paramlistid=Specparamitems.Paramlistid
+            And Sdidataitemspec.Paramlistversionid=Specparamitems.Paramlistversionid
+            And Sdidataitemspec.Variantid = Specparamitems.Variantid
+            And (Specparamitems.Allowanyparamlistflag Is Null or Specparamitems.Allowanyparamlistflag = 'N') )
+      Or(     Sdidataitemspec.Paramlistid=Specparamitems.Paramlistid
+            And Sdidataitemspec.Variantid = Specparamitems.Variantid
+            And Specparamitems.Allowanyparamlistflag = 'V' )
+      Or Specparamitems.Allowanyparamlistflag = 'Y' )
+
+
+    --Lien vers SPECPARAMLIMITS
+       left   JOIN SPECPARAMLIMITS SPECPARAMLIMITS
+            ON  SPECPARAMLIMITS.SPECID=SPECPARAMITEMS.SPECID
+            And Specparamlimits.Specversionid=Specparamitems.Specversionid
+            And Specparamlimits.Paramlistid=Specparamitems.Paramlistid
+            And Specparamlimits.Paramlistversionid=Specparamitems.Paramlistversionid
+            and SPECPARAMLIMITS.variantid=SPECPARAMITEMS.variantid
+            and SPECPARAMLIMITS.PARAMID=SPECPARAMITEMS.PARAMID
+            And Specparamlimits.Paramtype=Specparamitems.Paramtype
+
+  --lien vers speclimittype
+       left   JOIN SPECLIMITTYPE SPECLIMITTYPE
+            ON SPECPARAMLIMITS.LIMITTYPESEQUENCE=SPECLIMITTYPE.LIMITTYPESEQUENCE
+            and SPECPARAMLIMITS.SPECID=SPECLIMITTYPE.SPECID
+            And Specparamlimits.Specversionid=Speclimittype.Specversionid
+
+left join param on param.paramid = sdidataitem.paramid
+left join refvalue ref_AnalysisCat on ref_AnalysisCat.reftypeid = 'AnalysisCat' and ref_AnalysisCat.refvalueid = PARAMLIST.U_CATEGORY
+left join u_erpcode u_erpcode_product on s_batch.productid = u_erpcode_product.u_keyid1
+and u_erpcode_product.u_sdcid = 'Product'
+and u_erpcode_product.u_departmentid = s_batch.securitydepartment
+left join u_erpcode u_erpcode_supplier on s_batch.u_supplierid = u_erpcode_supplier.u_keyid1
+and u_erpcode_supplier.u_sdcid = 'Supplier'
+and u_erpcode_supplier.u_departmentid = s_batch.securitydepartment
+left join u_erpcode u_erpcode_suppliersite on s_batch.u_suppliersiteid = u_erpcode_suppliersite.u_keyid1
+and u_erpcode_suppliersite.u_sdcid = 'SupplierSite'
+and u_erpcode_suppliersite.u_departmentid = s_batch.securitydepartment
+left join department on department.departmentid = sdidata.u_departmentid
+left join u_workorder on u_workorder.requestid = s_request.s_requestid
+left join department securitydepartment_batch on securitydepartment_batch.departmentid = s_batch.securitydepartment
+left join department securitydepartment_sample on securitydepartment_sample.departmentid = sdidata.u_departmentid
+left join u_family u_family4 on s_product.u_family4 = u_family4.u_familyid and u_family4.familytype = '4'
+left join u_family u_family5 on s_product.u_family5 = u_family5.u_familyid and u_family5.familytype = '5'
+left join u_family u_family2 on s_product.u_family2 = u_family2.u_familyid and u_family2.familytype = '2'
+left join refvalue ref_productstatus on ref_productstatus.reftypeid = 'ProductStatus' and ref_productstatus.refvalueid = S_PRODUCT.PRODUCTSTAGE
+left join refvalue ref_producttype on ref_producttype.reftypeid = 'ProductType' and ref_producttype.refvalueid = S_PRODUCT.U_PRODUCTTYPE
+left join refvalue ref_batctstatus on ref_batctstatus.reftypeid = 'BatchStatus' and ref_batctstatus.refvalueid = S_BATCH.BATCHSTATUS
+left join incident on incident.u_linkkeyid1 = s_batch.s_batchid
+left join workorder on workorder.sourcekeyid1 = incident.incidentid and workorder.sourcesdcid = 'LV_Incdt' and workorder.u_category = 'Supplier complaint'
+left join refvalue ref_finalbatchstatus on ref_finalbatchstatus.reftypeid = 'FinalBatchStatus' and ref_finalbatchstatus.refvalueid = INCIDENT.U_RECOMMENDATION
+left join refvalue ref_ParamountAnalyses on ref_ParamountAnalyses.reftypeid = 'ParamountAnalyses' and ref_ParamountAnalyses.refvalueid = INCIDENT.U_PARAMOUNTANAL
+left join refvalue ref_IncidentItemOrigin on ref_IncidentItemOrigin.reftypeid = 'IncidentItemOrigin' and ref_IncidentItemOrigin.refvalueid = INCIDENT.U_ORIGIN
+left join refvalue ref_ProcessPhase on ref_ProcessPhase.reftypeid = 'ProcessPhase' and ref_ProcessPhase.refvalueid = S_SAMPLE.U_PROCESS_PHASE
+left join s_sampletype on s_sampletype.s_sampletypeid = s_sample.sampletypeid
+left join s_samplepoint on s_samplepoint.s_samplepointid = s_sample.samplepointid
+
+Where 1=1
+ $P!{global_condition_sql}
+ and ((cast(s_sample.u_sampling_dt as date) >= $P{sampling_start_date}) or ($P{sampling_start_date_flag}='N'))
+ and ((cast(s_sample.u_sampling_dt as date ) <= $P{sampling_end_date}) or ($P{sampling_end_date_flag}='N'))
+ and cast(s_batch.createdt as date) >= $P{batch_start_date}
+ and cast(s_batch.createdt as date) <= $P{batch_end_date}
+
+group by
+securitydepartment_batch.departmentdesc
+,u_erpcode_product.u_erpnumber
+,u_erpcode_product.erpcodedesc
+,ref_productstatus.refvaluedesc
+,ref_producttype.refvaluedesc
+,U_FAMILY4.FAMILYDESC
+,U_FAMILY5.FAMILYDESC
+,U_FAMILY2.FAMILYDESC
+,s_batch.s_batchid
+,s_batch.u_erp_code
+,s_batch.u_vendor_batch
+,S_BATCH.U_SUPPLIERLOTNUMBER
+,S_BATCH. U_SUPPLIER_REF
+,u_erpcode_supplier.u_erpnumber
+,u_erpcode_supplier.erpcodedesc
+,u_erpcode_suppliersite.erpcodedesc
+,S_BATCH.U_PURCHASE_ORDER
+,S_BATCH.U_SUPPLIERCOANUMBER
+,S_BATCH.CREATEDT
+,S_BATCH.U_QUANTITY
+,S_BATCH.U_QUANTITY_UNITS
+,ref_batctstatus.refvaluedesc
+,concat(S_BATCH.U_CONFORMRK , ' ' ,S_BATCH.U_STATUSRK , ' ' , S_BATCH.U_COARK)
+,incident.incidentid
+,INCIDENT.INCIDENTDT
+,ref_ParamountAnalyses.refvaluedesc
+,ref_IncidentItemOrigin.refvaluedesc
+,ref_finalbatchstatus.refvaluedesc
+,s_batch.u_workorderid
+,S_BATCH.U_SUPPLIERSITEID
+,S_BATCH.U_CONFORMITY
+,workorder.WORKORDERID
+,case when workorder.u_category = 'Supplier complaint' and workorder.u_supcomplsent = 'Y' then 'Yes'
+when workorder.workorderid is null then ' '
+else 'No' end
+,INCIDENT.U_DECISIONRK
+,S_SAMPLE.S_SAMPLEID
+,securitydepartment_sample.departmentdesc
+,S_SAMPLE.U_SAMPLING_DT
+,S_SAMPLE.U_SAMPLINGTIME
+,S_SAMPLE.U_FIRST_CARTON
+,s_sampletype.sampletypedesc
+,ref_ProcessPhase.refvaluedesc
+,S_SAMPLEPOINT.U_LABEL
+,ref_AnalysisCat.refvaluedesc
+,SDIDATA.PARAMLISTID
+,SDIDATA.VARIANTID
+,PARAMLIST.PARAMLISTDESC
+,SDIDATA.PARAMLISTVERSIONID
+,SDIDATAITEM.PARAMID
+,PARAM.PARAMDESC
+,isnull(SDIDATAITEM.ENTEREDTEXT,' ')
+,SDIDATAITEM.ENTEREDUNITS
+,isnull(SDIDATAITEM.DISPLAYVALUE,' ')
+,SDIDATAITEM.DISPLAYUNITS
+,sdidata.dataset
+,SDIDATAITEM.REPLICATEID
+,SDIDATAITEM.U_REMARKS
+,isnull(SDIDATAITEMSPEC.CONDITION,' ')
+
+
+order by s_batch.s_batchid
+,s_sample.s_sampleid
+,incident.incidentid
+,s_batch.u_workorderid
+,sdidata.paramlistid
+,sdidata.paramlistversionid
+,sdidata.variantid
+,sdidata.dataset
+,sdidataitem.replicateid]]>
+	</queryString>
+	<field name="Batch_Site_Description" class="java.lang.String"/>
+	<field name="PROD_ERP_CODE" class="java.lang.String"/>
+	<field name="PROD_ERP_DESC" class="java.lang.String"/>
+	<field name="PRODUCTSTATUS" class="java.lang.String"/>
+	<field name="U_PRODUCTTYPE" class="java.lang.String"/>
+	<field name="FAMILYDESC4" class="java.lang.String"/>
+	<field name="FAMILYDESC5" class="java.lang.String"/>
+	<field name="FAMILYDESC2" class="java.lang.String"/>
+	<field name="S_BATCHID" class="java.lang.String"/>
+	<field name="U_ERP_CODE" class="java.lang.String"/>
+	<field name="U_VENDOR_BATCH" class="java.lang.String"/>
+	<field name="U_SUPPLIERLOTNUMBER" class="java.lang.String"/>
+	<field name="U_SUPPLIER_REF" class="java.lang.String"/>
+	<field name="SUPP_ERP_CODE" class="java.lang.String"/>
+	<field name="SUPP_ERP_DESC" class="java.lang.String"/>
+	<field name="SUPPSITE_ERP_DESC" class="java.lang.String"/>
+	<field name="U_PURCHASE_ORDER" class="java.lang.String"/>
+	<field name="U_SUPPLIERCOANUMBER" class="java.lang.String"/>
+	<field name="CREATEDT" class="java.sql.Timestamp"/>
+	<field name="U_QUANTITY" class="java.math.BigDecimal"/>
+	<field name="U_QUANTITY_UNITS" class="java.lang.String"/>
+	<field name="BATCHSTATUS" class="java.lang.String"/>
+	<field name="BATCH_COMMENTS" class="java.lang.String"/>
+	<field name="INCIDENTID" class="java.lang.String"/>
+	<field name="INCIDENTDT" class="java.sql.Timestamp"/>
+	<field name="U_PARAMOUNTANAL" class="java.lang.String"/>
+	<field name="U_ORIGIN" class="java.lang.String"/>
+	<field name="U_RECOMMENDATION" class="java.lang.String"/>
+	<field name="U_WORKORDERID" class="java.lang.String"/>
+	<field name="U_SUPPLIERSITEID" class="java.lang.String"/>
+	<field name="U_CONFORMITY" class="java.lang.String"/>
+	<field name="WORKORDERID" class="java.lang.String"/>
+	<field name="U_SUPCOMPLSENT" class="java.lang.String"/>
+	<field name="U_DECISIONRK" class="java.lang.String"/>
+	<field name="S_SAMPLEID" class="java.lang.String"/>
+	<field name="U_LABORATORY" class="java.lang.String"/>
+	<field name="U_SAMPLING_DT" class="java.sql.Timestamp"/>
+	<field name="U_SAMPLINGTIME" class="java.lang.String"/>
+	<field name="U_FIRST_CARTON" class="java.lang.String"/>
+	<field name="SAMPLETYPEID" class="java.lang.String"/>
+	<field name="U_PROCESSPHASE" class="java.lang.String"/>
+	<field name="SAMPLEPOINTID" class="java.lang.String"/>
+	<field name="U_CATEGORY" class="java.lang.String"/>
+	<field name="PARAMLISTID" class="java.lang.String"/>
+	<field name="VARIANTID" class="java.lang.String"/>
+	<field name="PARAMLISTDESC" class="java.lang.String"/>
+	<field name="PARAMLISTVERSIONID" class="java.lang.String"/>
+	<field name="PARAMID" class="java.lang.String"/>
+	<field name="PARAMDESC" class="java.lang.String"/>
+	<field name="ENTEREDTEXT" class="java.lang.String"/>
+	<field name="ENTEREDUNITS" class="java.lang.String"/>
+	<field name="DISPLAYVALUE" class="java.lang.String"/>
+	<field name="DISPLAYUNITS" class="java.lang.String"/>
+	<field name="DATASET" class="java.math.BigDecimal"/>
+	<field name="REPLICATEID" class="java.math.BigDecimal"/>
+	<field name="U_REMARKS" class="java.lang.String"/>
+	<field name="CONDITION" class="java.lang.String"/>
+	<field name="CONCATSPECS" class="java.lang.String"/>
+	<variable name="processor" class="sapphire.accessor.TranslationProcessor">
+		<variableExpression><![CDATA[$V{processor}]]></variableExpression>
+		<initialValueExpression><![CDATA[($P{REPORT_PARAMETERS_MAP}.get("translationProcessor"))]]></initialValueExpression>
+	</variable>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band height="30" splitType="Stretch">
+			<staticText>
+				<reportElement key="staticText-2" mode="Opaque" x="3" y="0" width="100" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="0902629d-1a2e-47f4-87ab-c975d203c3ea"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Product ERP Code]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-3" mode="Opaque" x="103" y="0" width="100" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="027af761-5fc3-4c45-a2a5-ab9dbe24cdc7"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Product Description]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-5" mode="Opaque" x="203" y="0" width="101" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="a41fdde1-5149-492a-bae3-58dc292051f9"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Product Status]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-6" mode="Opaque" x="304" y="0" width="163" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="c272d6c3-7ea9-4870-a172-4f028c0fdb7d"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Sub-Family Group (Family 2)]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-7" mode="Opaque" x="467" y="0" width="141" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="20211629-626c-4799-b430-ea398e26f34e"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Material Group (Family 3)]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-8" mode="Opaque" x="608" y="0" width="141" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="1b689977-d0af-46d6-b5f9-9193c6c69b04"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Size / Volume (Family 5)]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-9" mode="Opaque" x="749" y="0" width="82" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="ff102186-e5fc-4fc7-bbc1-48a96433ffce"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Local ERP Code]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-10" mode="Opaque" x="831" y="0" width="82" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="44dd8645-f3f1-42c5-a8e3-9814ae823f94"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Vendor batch]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-11" mode="Opaque" x="913" y="0" width="82" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="c9bd7b34-cbc4-4c56-ac0d-c228aa6eb86b"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Supplier Lot n°]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-12" mode="Opaque" x="995" y="0" width="109" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="a1e341e4-ad0e-446e-82c9-938370cc7d3d"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Supplier Reference]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-13" mode="Opaque" x="1104" y="0" width="109" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="1c3e5d1e-46be-4135-b514-b09705a5e0c1"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Supplier ERP Code]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-14" mode="Opaque" x="1213" y="0" width="109" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="35937a37-090c-4548-9c74-b2c23c43a060"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Supplier Description]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-15" mode="Opaque" x="1449" y="0" width="127" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="49ad5a10-3e6f-4a18-aaa4-06e736179503"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Supplier Site Description]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-16" mode="Opaque" x="1576" y="0" width="127" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="f60fcb89-08f5-411f-86b8-d8f888f2f61c"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Production Order ID]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-17" mode="Opaque" x="1703" y="0" width="92" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="bc201baa-659a-4fef-8bd8-a7dff7fc5160"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Purchase Order]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-18" mode="Opaque" x="1795" y="0" width="92" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="d69047ad-ead7-4ca4-b0d4-0ec9d8833ff5"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Supplier COA n°]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-19" mode="Opaque" x="1887" y="0" width="92" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="7fa29898-ace7-4282-9844-98329271967c"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Production Date]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-20" mode="Opaque" x="1979" y="0" width="92" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="cf09413a-078d-48a3-96ac-ca95ac7cbd2b"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Batch Quantity]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-21" mode="Opaque" x="2071" y="0" width="65" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="0219d79d-e263-4b07-a8e5-7319e60240a4"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Unit]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-22" mode="Opaque" x="2246" y="0" width="70" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="33c9e99d-da34-4ad1-9055-6ec1013a2ac9"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Batch Status]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-23" mode="Opaque" x="2316" y="0" width="93" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="bf1e8407-aa18-4742-9ff5-906aa0d8324b"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Batch Comments]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-24" mode="Opaque" x="2409" y="0" width="71" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="30502d52-a5e9-44ff-a784-38347e890a04"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Incident ID]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-25" mode="Opaque" x="2480" y="0" width="71" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="d330fb00-f7f9-4a86-b2ee-875866b3e400"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Incident Date]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-26" mode="Opaque" x="2551" y="0" width="139" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="c8c1e547-fa45-4b6b-b0c7-eec325f67349"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Paramount Analyses Type]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-27" mode="Opaque" x="2690" y="0" width="81" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="cda2d710-df9a-4f75-a78d-37ad7d9767ff"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Incident Origin]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-28" mode="Opaque" x="2771" y="0" width="102" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="16a32ba0-65ef-4003-b3f9-308ae409c664"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Recommendation]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-29" mode="Opaque" x="3014" y="0" width="141" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="01fb001b-8825-437d-a3dc-937dad540579"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Supplier Complaint Sent?]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-30" mode="Opaque" x="3155" y="0" width="178" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="3d72faf7-ad72-49fb-b7d2-907b794c948a"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Decision Comment]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-31" mode="Opaque" x="3333" y="0" width="92" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="e5e8fa86-1432-4562-8429-99c78d35af2f"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Sample ID]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-32" mode="Opaque" x="3425" y="0" width="92" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="9ae73d5e-8762-4357-a224-040fe6a93b10"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Laboratory]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-33" mode="Opaque" x="3517" y="0" width="92" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="c7b3d06b-64e4-4d31-9326-1c4ce146b28b"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Sampling Date]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-34" mode="Opaque" x="3609" y="0" width="92" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="72c5b6c1-22ba-4c45-82f9-f6029c879803"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Sampling Time]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-35" mode="Opaque" x="3701" y="0" width="156" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="238e7a46-ce84-4b80-8be2-327b7e1626af"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Carton / Pallet / Bag Number]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-36" mode="Opaque" x="3857" y="0" width="87" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="5d85bf10-fc36-4b56-9061-42317eb8052a"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Sample Type]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-40" mode="Opaque" x="3944" y="0" width="94" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="0026c9a3-1520-4079-922c-db97f02a65f7"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Analysis Code]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-41" mode="Opaque" x="4038" y="0" width="128" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="07cbdb82-5ff6-411b-9cac-dd905347013b"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Analysis Method]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-42" mode="Opaque" x="4166" y="0" width="163" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="be8f8ab9-cdf0-4e99-8b5c-214353b941b2"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Analysis Description]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-43" mode="Opaque" x="4329" y="0" width="163" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="474d32c0-98db-4f29-be22-4dda65a92404"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Analysis Version]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-44" mode="Opaque" x="4492" y="0" width="101" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="813cc54a-c2e1-4a02-957f-c75ae5dd7a9d"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Parameter Code]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-45" mode="Opaque" x="4593" y="0" width="125" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="1d350cd6-27ec-44f8-9ff3-a94b139e3eb8"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Parameter Description]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-46" mode="Opaque" x="4718" y="0" width="94" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="e2bd0a6b-6254-4887-9b69-32c4641281de"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Entered Result]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-47" mode="Opaque" x="4812" y="0" width="94" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="86db8da9-8c74-4bfa-bba6-379c345cd806"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Entered Unit]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-48" mode="Opaque" x="4906" y="0" width="103" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="6b069a1c-d829-42ee-b10b-f7d2fe073224"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Displayed Result]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-49" mode="Opaque" x="5009" y="0" width="103" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="142feaf0-4e08-4537-aa49-e5e305cbf8b3"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Displayed Unit]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-53" mode="Opaque" x="5301" y="0" width="213" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="c2c59a9d-a280-4843-9c4d-1aea9472e8a1"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Specification]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-29" mode="Opaque" x="2873" y="0" width="141" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="9f506b09-0fa5-4b9b-983d-51885c439ad7"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" isItalic="false" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Workorder ID]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-15" mode="Opaque" x="1322" y="0" width="127" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="8c8c6252-5a7f-4410-be7b-f589610d096c"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Supplier Site Code]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-20" mode="Opaque" x="2136" y="0" width="110" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="8c4627de-d99a-489f-89a9-460126488a3a"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Batch Conformity]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-49" mode="Opaque" x="5112" y="0" width="189" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="9f748770-aab4-4dab-8cf4-6591eed0cc71"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="true" pdfFontName=""/>
+				</textElement>
+				<text><![CDATA[Remarks]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="30" splitType="Stretch">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-2" stretchType="RelativeToBandHeight" mode="Transparent" x="3" y="0" width="100" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="41c7b778-2964-4368-ac00-3a0b447adb23"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PROD_ERP_CODE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-3" stretchType="RelativeToBandHeight" mode="Transparent" x="103" y="0" width="100" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="a57bd93d-3ea3-445c-b55b-7b3d780ca8ec"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{processor}!=null ? $V{processor}.translate($F{PROD_ERP_DESC},$P{langue}) : $F{PROD_ERP_DESC}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-5" stretchType="RelativeToBandHeight" mode="Transparent" x="203" y="0" width="101" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="6f0960cc-8243-4379-a152-53df20408da4"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PRODUCTSTATUS}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-6" stretchType="RelativeToBandHeight" mode="Transparent" x="304" y="0" width="163" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="42b63fff-1100-4219-a947-858877a7af16"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{processor}!=null ? $V{processor}.translate($F{FAMILYDESC4},$P{langue}) : $F{FAMILYDESC4}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-7" stretchType="RelativeToBandHeight" mode="Transparent" x="467" y="0" width="141" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="471ee207-2f52-451c-9487-d9ac6830ee58"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{processor}!=null ? $V{processor}.translate($F{FAMILYDESC5},$P{langue}) : $F{FAMILYDESC5}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-8" stretchType="RelativeToBandHeight" mode="Transparent" x="608" y="0" width="141" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="aacd09fe-a053-4a62-90c0-1379824bd094"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{processor}!=null ? $V{processor}.translate($F{FAMILYDESC2},$P{langue}) : $F{FAMILYDESC2}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-9" stretchType="RelativeToBandHeight" mode="Transparent" x="749" y="0" width="82" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="6b1deb20-9d71-4d5b-a798-07a70a17cd0f"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_ERP_CODE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-10" stretchType="RelativeToBandHeight" mode="Transparent" x="831" y="0" width="82" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="7568a7a3-5f69-4cd2-ab80-c13c7c7be830"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_VENDOR_BATCH}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-11" stretchType="RelativeToBandHeight" mode="Transparent" x="913" y="0" width="82" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="6eaeb4e0-d14f-4494-b5bb-e0103d3f4456"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_SUPPLIERLOTNUMBER}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-12" stretchType="RelativeToBandHeight" mode="Transparent" x="995" y="0" width="109" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="d8ce1754-6ddf-452f-bb7a-c66991fe8f35"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_SUPPLIER_REF}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-13" stretchType="RelativeToBandHeight" mode="Transparent" x="1104" y="0" width="109" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="0832b127-f922-4cca-812e-2b25b19fe4d2"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SUPP_ERP_CODE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-14" stretchType="RelativeToBandHeight" mode="Transparent" x="1213" y="0" width="109" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="8b10bea3-51c2-4267-9962-935851ba9b16"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SUPP_ERP_DESC}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-15" stretchType="RelativeToBandHeight" mode="Transparent" x="1449" y="0" width="127" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="8c22ae4c-de82-44de-9444-e6a7924f0e9b"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SUPPSITE_ERP_DESC}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-16" stretchType="RelativeToBandHeight" mode="Transparent" x="1576" y="0" width="127" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="6dd41dec-d3c9-43e7-99e3-c77b7579279e"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_WORKORDERID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-17" stretchType="RelativeToBandHeight" mode="Transparent" x="1703" y="0" width="92" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="699eeab9-2d2d-4dee-b042-0e2f3e7fad52"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_PURCHASE_ORDER}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-18" stretchType="RelativeToBandHeight" mode="Transparent" x="1795" y="0" width="92" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="0859fc5f-601f-4537-98fc-9d539ff7bca5"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_SUPPLIERCOANUMBER}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement key="textField-19" stretchType="RelativeToBandHeight" mode="Transparent" x="1887" y="0" width="92" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="b3e5db9f-c082-4ae2-ae9a-4b50dddd6e51"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{CREATEDT}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="###0" isBlankWhenNull="true">
+				<reportElement key="textField-20" stretchType="RelativeToBandHeight" mode="Transparent" x="1979" y="0" width="92" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="0475db4f-9cad-43fa-8808-832dbb3d1f94"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_QUANTITY}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-21" stretchType="RelativeToBandHeight" mode="Transparent" x="2071" y="0" width="65" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="a8abe7bf-1d4b-41b3-bbb5-32c98d08d029"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_QUANTITY_UNITS}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-22" stretchType="RelativeToBandHeight" mode="Transparent" x="2246" y="0" width="70" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="369a7b45-e30b-4ee7-a079-7870331ef1f1"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{BATCHSTATUS}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-23" stretchType="RelativeToBandHeight" mode="Transparent" x="2316" y="0" width="93" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="858e594a-236b-4281-abbd-c3a9ba1dc07b"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{BATCH_COMMENTS}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-24" stretchType="RelativeToBandHeight" mode="Transparent" x="2409" y="0" width="71" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="76469e5f-3e03-4e18-a878-94e0d707a4ba"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{INCIDENTID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement key="textField-25" stretchType="RelativeToBandHeight" mode="Transparent" x="2480" y="0" width="71" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="4b179d42-c3c7-4e14-8dfa-eb6cc0f8e188">
+					<printWhenExpression><![CDATA[new Boolean($F{INCIDENTDT}!=null)]]></printWhenExpression>
+				</reportElement>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-26" stretchType="RelativeToBandHeight" mode="Transparent" x="2551" y="0" width="139" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="9a4ca3ae-9f13-4635-b46f-23ff771c281f"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{processor}!=null ? $V{processor}.translate($F{U_PARAMOUNTANAL},$P{langue}) : $F{U_PARAMOUNTANAL}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-27" stretchType="RelativeToBandHeight" mode="Transparent" x="2690" y="0" width="81" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="253aef32-dd63-49b3-8e4a-907ce39ad5b4"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{processor}!=null ? $V{processor}.translate($F{U_ORIGIN},$P{langue}) : $F{U_ORIGIN}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-28" stretchType="RelativeToBandHeight" mode="Transparent" x="2771" y="0" width="102" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="a2bd48ca-f611-40f7-a361-ac55d33f36ee"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{processor}!=null ? $V{processor}.translate($F{U_RECOMMENDATION},$P{langue}) : $F{U_RECOMMENDATION}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-29" stretchType="RelativeToBandHeight" mode="Transparent" x="3014" y="0" width="141" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="315aef84-58b2-4012-91f8-f2dff3a08f6c"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_SUPCOMPLSENT}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-30" stretchType="RelativeToBandHeight" mode="Transparent" x="3155" y="0" width="178" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="df8d45c8-b11d-48c2-93c7-6fff8aba20ee"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_DECISIONRK}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-32" stretchType="RelativeToBandHeight" mode="Transparent" x="3425" y="0" width="92" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="e0fed0a8-aa64-43f0-a06e-b8f52b2c17ab"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_LABORATORY}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement key="textField-33" stretchType="RelativeToBandHeight" mode="Transparent" x="3517" y="0" width="92" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="9cb0f9a5-9c95-46dc-bdee-06e015efc2af"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_SAMPLING_DT}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-34" stretchType="RelativeToBandHeight" mode="Transparent" x="3609" y="0" width="92" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="16335595-ef73-44b1-a364-c61a3cecd130"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_SAMPLINGTIME}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-35" stretchType="RelativeToBandHeight" mode="Transparent" x="3701" y="0" width="156" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="12f9e643-5b56-43fe-8764-91cbeb91d006"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_FIRST_CARTON}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-36" stretchType="RelativeToBandHeight" mode="Transparent" x="3857" y="0" width="87" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="e3f03f3a-7fb7-40d2-9846-910612855c8c"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SAMPLETYPEID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-40" stretchType="RelativeToBandHeight" mode="Transparent" x="3944" y="0" width="94" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="aa418012-5ce8-455e-88b8-f5adb00c187a"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PARAMLISTID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-41" stretchType="RelativeToBandHeight" mode="Transparent" x="4038" y="0" width="128" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="9311faa0-2625-4ea7-8bc6-891604716841"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{VARIANTID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-42" stretchType="RelativeToBandHeight" mode="Transparent" x="4166" y="0" width="163" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="4f1ad675-155b-4984-9285-0acdb5d40ef1"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{processor}!=null ? $V{processor}.translate($F{PARAMLISTDESC},$P{langue}) : $F{PARAMLISTDESC}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-43" stretchType="RelativeToBandHeight" mode="Transparent" x="4329" y="0" width="163" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="a90c9a1a-a02e-4ec5-99b5-ce4414022f55"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PARAMLISTVERSIONID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-44" stretchType="RelativeToBandHeight" mode="Transparent" x="4492" y="0" width="101" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="f3caf185-27ec-49bd-b906-f6080c176b16"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PARAMID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-45" stretchType="RelativeToBandHeight" mode="Transparent" x="4593" y="0" width="125" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="16948857-b1f2-4cc9-8787-ecbb7850d3c1"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{processor}!=null ? $V{processor}.translate($F{PARAMDESC},$P{langue}) : $F{PARAMDESC}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-47" stretchType="RelativeToBandHeight" mode="Transparent" x="4812" y="0" width="94" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="a363014a-3d09-4aff-a6fc-51c7cd61a214"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ENTEREDUNITS}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-49" stretchType="RelativeToBandHeight" mode="Transparent" x="5009" y="0" width="103" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="03e00b08-994e-4735-ba55-c228a83c32e1"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{DISPLAYUNITS}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-52" stretchType="RelativeToBandHeight" mode="Transparent" x="5301" y="0" width="213" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="dc177319-f653-4274-9353-180aa15c42a0"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{CONCATSPECS}.replaceAll("&,","\n").replaceAll("&","\n")]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-29" stretchType="RelativeToBandHeight" mode="Transparent" x="2873" y="0" width="141" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="08de637a-6658-4d06-b071-e3c27a8bb435"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{WORKORDERID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement key="textField-53" stretchType="RelativeToBandHeight" mode="Transparent" x="2480" y="0" width="71" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="3941f135-1000-42f6-8441-21270b70ff2e">
+					<printWhenExpression><![CDATA[new Boolean($F{INCIDENTDT}==null)]]></printWhenExpression>
+				</reportElement>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{INCIDENTDT}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-54" positionType="Float" stretchType="RelativeToBandHeight" x="4718" y="0" width="94" height="30" isPrintInFirstWholeBand="true" forecolor="#FF3333" uuid="0b093736-e62e-4a41-90c1-82f7abf33521">
+					<printWhenExpression><![CDATA[new Boolean( $F{CONDITION}.equals("Fail") )]]></printWhenExpression>
+				</reportElement>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement markup="none">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{processor}!=null ? $V{processor}.translate($F{ENTEREDTEXT},$P{langue}) : $F{ENTEREDTEXT}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-55" positionType="Float" stretchType="RelativeToBandHeight" x="4718" y="0" width="94" height="30" isPrintInFirstWholeBand="true" forecolor="#33CC00" uuid="7d8d88e3-8066-4d49-a1d2-f16e86e3bccf">
+					<printWhenExpression><![CDATA[new Boolean( $F{CONDITION}.equals("Pass") )]]></printWhenExpression>
+				</reportElement>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement markup="none">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{processor}!=null ? $V{processor}.translate($F{ENTEREDTEXT},$P{langue}) : $F{ENTEREDTEXT}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-56" positionType="Float" stretchType="RelativeToBandHeight" x="4718" y="0" width="94" height="30" isPrintInFirstWholeBand="true" forecolor="#FFCC33" uuid="7defb392-3e7e-4832-87fc-9e67cf1a3ea0">
+					<printWhenExpression><![CDATA[new Boolean( $F{CONDITION}.equals("Tolerance") )]]></printWhenExpression>
+				</reportElement>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement markup="none">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{processor}!=null ? $V{processor}.translate($F{ENTEREDTEXT},$P{langue}) : $F{ENTEREDTEXT}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-57" positionType="Float" stretchType="RelativeToBandHeight" x="4718" y="0" width="94" height="30" isPrintInFirstWholeBand="true" forecolor="#000000" uuid="2efcfe63-fe74-43df-9c61-79d7a7c7dd09">
+					<printWhenExpression><![CDATA[new Boolean( $F{CONDITION}==null || (!$F{CONDITION}.equals("Fail") && !$F{CONDITION}.equals("Pass") && !$F{CONDITION}.equals("Tolerance")))]]></printWhenExpression>
+				</reportElement>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement markup="none">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{processor}!=null ? $V{processor}.translate($F{ENTEREDTEXT},$P{langue}) : $F{ENTEREDTEXT}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-58" positionType="Float" stretchType="RelativeToBandHeight" x="4906" y="0" width="103" height="30" isPrintInFirstWholeBand="true" forecolor="#FF3333" uuid="6981a275-b096-404e-98ae-a2723ed2dc71">
+					<printWhenExpression><![CDATA[new Boolean( $F{CONDITION}.equals("Fail") )]]></printWhenExpression>
+				</reportElement>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement markup="none">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{processor}!=null ? $V{processor}.translate($F{DISPLAYVALUE},$P{langue}) : $F{DISPLAYVALUE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-59" positionType="Float" stretchType="RelativeToBandHeight" x="4906" y="0" width="103" height="30" isPrintInFirstWholeBand="true" forecolor="#33CC00" uuid="0740dd58-c16b-4216-bbd7-9a35f93acaf8">
+					<printWhenExpression><![CDATA[new Boolean( $F{CONDITION}.equals("Pass") )]]></printWhenExpression>
+				</reportElement>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement markup="none">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{processor}!=null ? $V{processor}.translate($F{DISPLAYVALUE},$P{langue}) : $F{DISPLAYVALUE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-60" positionType="Float" stretchType="RelativeToBandHeight" x="4906" y="0" width="103" height="30" isPrintInFirstWholeBand="true" forecolor="#FFCC33" uuid="abc8a107-2c69-4865-bab2-d56cd3c26892">
+					<printWhenExpression><![CDATA[new Boolean( $F{CONDITION}.equals("Tolerance") )]]></printWhenExpression>
+				</reportElement>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement markup="none">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{processor}!=null ? $V{processor}.translate($F{DISPLAYVALUE},$P{langue}) : $F{DISPLAYVALUE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-61" positionType="Float" stretchType="RelativeToBandHeight" x="4906" y="0" width="103" height="30" isPrintInFirstWholeBand="true" forecolor="#000000" uuid="a347d63a-5678-45db-b1c1-529167fa38d0">
+					<printWhenExpression><![CDATA[new Boolean( $F{CONDITION}==null || (!$F{CONDITION}.equals("Fail") && !$F{CONDITION}.equals("Pass") && !$F{CONDITION}.equals("Tolerance")))]]></printWhenExpression>
+				</reportElement>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement markup="none">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{processor}!=null ? $V{processor}.translate($F{DISPLAYVALUE},$P{langue}) : $F{DISPLAYVALUE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-15" stretchType="RelativeToBandHeight" mode="Transparent" x="1322" y="0" width="127" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="efe5d88c-ab0c-4e85-8a37-beba2077ed0b"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_SUPPLIERSITEID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-21" stretchType="RelativeToBandHeight" mode="Transparent" x="2136" y="0" width="110" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="9fc1372c-81d9-4734-81ac-7de2e2e0a520"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_CONFORMITY}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-49" stretchType="RelativeToBandHeight" mode="Transparent" x="5112" y="0" width="189" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="48fdc339-18ef-4dc8-91ea-de03834dd8d5"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_REMARKS}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-31" stretchType="RelativeToBandHeight" mode="Transparent" x="3333" y="0" width="92" height="30" forecolor="#000000" backcolor="#FFFF00" uuid="c23f0958-2f33-45b0-b9d1-87750fa424ce"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Calibri" size="11" isBold="false" pdfFontName="Helvetica" isPdfEmbedded="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{S_SAMPLEID}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

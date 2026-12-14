@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2022-03-03T12:03:33 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="BASTASampleLabel" pageWidth="158" pageHeight="107" columnWidth="158" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" whenResourceMissingType="Error" uuid="c0ea430c-1514-4e9b-8888-46de19d89e9c">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="DanoneWorld Dev MSS"/>
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="ireport.zoom" value="2.357947691000002"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[Folder where this Report File is located]]></parameterDescription>
+		<defaultValueExpression><![CDATA["./"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sample" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sample_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'" + $P{sample}.replaceAll("%3B", "','").replaceAll(";","','") + "'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="study" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="study_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'" + $P{study}.replaceAll("%3B", "','").replaceAll(";","','") + "'"]]></defaultValueExpression>
+	</parameter>
+	<queryString language="SQL">
+		<![CDATA[SELECT 1 as "row_" -- Migration to MSS]]>
+	</queryString>
+	<field name="row_" class="java.lang.Integer"/>
+	<detail>
+		<band height="107" splitType="Stretch">
+			<subreport>
+				<reportElement x="1" y="0" width="158" height="107" uuid="634acf79-23df-4648-8c61-9da77f588a80">
+					<printWhenExpression><![CDATA[new Boolean(!$P{sample}.equals( "" ))]]></printWhenExpression>
+				</reportElement>
+				<subreportParameter name="SAPPHIRE_ReportPath">
+					<subreportParameterExpression><![CDATA[$P{SAPPHIRE_ReportPath}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="sample_sql">
+					<subreportParameterExpression><![CDATA[$P{sample_sql}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="sample">
+					<subreportParameterExpression><![CDATA[$P{sample}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/BASTASampleLabel_SR1.jasper"]]></subreportExpression>
+			</subreport>
+			<subreport>
+				<reportElement x="0" y="0" width="158" height="107" uuid="e48dbb83-4eef-4953-b7d0-4378de1798f8">
+					<printWhenExpression><![CDATA[new Boolean(!$P{study}.equals( "" ))]]></printWhenExpression>
+				</reportElement>
+				<subreportParameter name="study_sql">
+					<subreportParameterExpression><![CDATA[$P{study_sql}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="study">
+					<subreportParameterExpression><![CDATA[$P{study}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/BASTASampleLabel_SR2.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+</jasperReport>

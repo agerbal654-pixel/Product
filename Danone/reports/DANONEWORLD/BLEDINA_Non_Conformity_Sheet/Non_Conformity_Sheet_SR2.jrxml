@@ -1,0 +1,327 @@
+<?xml version="1.0" encoding="UTF-8"  ?>
+<!-- Created with iReport - A designer for JasperReports -->
+<!DOCTYPE jasperReport PUBLIC "//JasperReports//DTD Report Design//EN" "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
+<jasperReport
+		 name="Non_Conformity_Sheet_SR2"
+		 columnCount="1"
+		 printOrder="Vertical"
+		 orientation="Landscape"
+		 pageWidth="802"
+		 pageHeight="555"
+		 columnWidth="802"
+		 columnSpacing="0"
+		 leftMargin="0"
+		 rightMargin="0"
+		 topMargin="0"
+		 bottomMargin="0"
+		 whenNoDataType="NoPages"
+		 scriptletClass="sapphire.report.JasperReportScriptlet"
+		 isTitleNewPage="false"
+		 isSummaryNewPage="false">
+	<property name="ireport.scriptlethandling" value="2" />
+	<property name="ireport.encoding" value="UTF-8" />
+	<import value="java.util.*" />
+	<import value="net.sf.jasperreports.engine.*" />
+	<import value="net.sf.jasperreports.engine.data.*" />
+
+	<style 
+		name="Bledina stat_text"
+		isDefault="false"
+		forecolor="#000000"
+		vAlign="Middle"
+		fontName="Arial"
+		fontSize="10"
+		isBold="false"
+		isItalic="false"
+		isUnderline="false"
+		isStrikeThrough="false"
+		pdfFontName="arialbd.ttf"
+		isPdfEmbedded="false"
+		isBlankWhenNull="true"
+	>
+					<box leftPadding="2"></box>
+	</style>
+
+	<parameter name="incident" isForPrompting="true" class="java.lang.String">
+		<defaultValueExpression ><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="processor" isForPrompting="true" class="sapphire.accessor.TranslationProcessor"/>
+	<parameter name="langue" isForPrompting="true" class="java.lang.String"/>
+	<queryString><![CDATA[select 
+ACTIONPLAN.ACTIONPLANID
+,ACTIONPLAN.ACTIONPLANDESC
+,ACTIONPLAN.ACTIONPLANTYPE
+,ACTIONPLAN.ACTIONPLANSTATUS
+,ACTIONPLAN.MONITORNOTES
+from ACTIONPLAN
+
+where ACTIONPLAN.INCIDENTID = $P{incident}]]></queryString>
+
+	<field name="ACTIONPLANID" class="java.lang.String"/>
+	<field name="ACTIONPLANDESC" class="java.lang.String"/>
+	<field name="ACTIONPLANTYPE" class="java.lang.String"/>
+	<field name="ACTIONPLANSTATUS" class="java.lang.String"/>
+	<field name="MONITORNOTES" class="java.lang.String"/>
+
+
+		<group  name="actionplan" >
+			<groupExpression><![CDATA[$F{ACTIONPLANID}]]></groupExpression>
+			<groupHeader>
+			<band height="15"  isSplitAllowed="true" >
+			</band>
+			</groupHeader>
+			<groupFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+			</groupFooter>
+		</group>
+		<background>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</background>
+		<title>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</title>
+		<pageHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageHeader>
+		<columnHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnHeader>
+		<detail>
+			<band height="85"  isSplitAllowed="false" >
+				<staticText>
+					<reportElement
+						style="Bledina stat_text"
+						x="0"
+						y="32"
+						width="209"
+						height="15"
+						key="staticText"/>
+					<box leftPadding="2">					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+</box>
+					<textElement>
+						<font fontName="Tahoma" pdfFontName="tahomabd.ttf" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Type :]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						style="Bledina stat_text"
+						x="0"
+						y="62"
+						width="209"
+						height="15"
+						key="staticText"/>
+					<box leftPadding="2">					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+</box>
+					<textElement>
+						<font fontName="Tahoma" pdfFontName="tahomabd.ttf" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Notes :]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						style="Bledina stat_text"
+						x="209"
+						y="62"
+						width="230"
+						height="15"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box leftPadding="2">					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+</box>
+					<textElement markup="none">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf" isBold="false"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{MONITORNOTES}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						style="Bledina stat_text"
+						x="209"
+						y="32"
+						width="230"
+						height="15"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box leftPadding="2">					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+</box>
+					<textElement markup="none">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf" isBold="false"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{processor}!=null?
+    $P{processor}.translate($F{ACTIONPLANTYPE},$P{langue}):
+    $F{ACTIONPLANTYPE}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement
+						style="Bledina stat_text"
+						x="0"
+						y="2"
+						width="209"
+						height="15"
+						key="staticText"/>
+					<box leftPadding="2">					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+</box>
+					<textElement>
+						<font fontName="Tahoma" pdfFontName="tahomabd.ttf" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Plan d'action  n°:]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						style="Bledina stat_text"
+						x="209"
+						y="17"
+						width="230"
+						height="15"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box leftPadding="2">					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+</box>
+					<textElement markup="none">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf" isBold="false"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{ACTIONPLANDESC}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement
+						style="Bledina stat_text"
+						x="0"
+						y="47"
+						width="209"
+						height="15"
+						key="staticText"/>
+					<box leftPadding="2">					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+</box>
+					<textElement>
+						<font fontName="Tahoma" pdfFontName="tahomabd.ttf" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Statut :]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						style="Bledina stat_text"
+						x="209"
+						y="2"
+						width="230"
+						height="15"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box leftPadding="2">					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+</box>
+					<textElement markup="none">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf" isBold="false"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{ACTIONPLANID}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						style="Bledina stat_text"
+						x="209"
+						y="47"
+						width="230"
+						height="15"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box leftPadding="2">					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+</box>
+					<textElement markup="none">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf" isBold="false"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$P{processor}!=null?
+    $P{processor}.translate($F{ACTIONPLANSTATUS},$P{langue}):
+    $F{ACTIONPLANSTATUS}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement
+						style="Bledina stat_text"
+						x="0"
+						y="17"
+						width="209"
+						height="15"
+						key="staticText"/>
+					<box leftPadding="2">					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+</box>
+					<textElement>
+						<font fontName="Tahoma" pdfFontName="tahomabd.ttf" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Description :]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="0"
+						y="0"
+						width="802"
+						height="85"
+						key="staticText"
+						stretchType="RelativeToBandHeight"/>
+					<box>					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement>
+						<font isItalic="true"/>
+					</textElement>
+				<text><![CDATA[]]></text>
+				</staticText>
+			</band>
+		</detail>
+		<columnFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnFooter>
+		<pageFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageFooter>
+		<summary>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</summary>
+</jasperReport>

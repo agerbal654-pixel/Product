@@ -1,0 +1,810 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-12-17T12:37:57 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Quality_notification" language="groovy" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="3fb875df-00da-4f24-8187-035f5617fc37">
+	<property name="ireport.zoom" value="1.1269722013523684"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="455"/>
+	<property name="ireport.callouts" value="##Thu Nov 15 09:24:12 WET 2018"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<style name="style1" fontName="Arial" fontSize="16" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false"/>
+	<subDataset name="dataset1" uuid="c48219a4-8daf-4834-95f6-b258a92fac68">
+		<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+			<defaultValueExpression><![CDATA["C:\\Users\\ZAYD\\Desktop\\my_files\\new_projects"]]></defaultValueExpression>
+		</parameter>
+		<parameter name="SAPPHIRE_CurrentUser" class="java.lang.String" isForPrompting="false">
+			<parameterDescription><![CDATA[Current Sapphire SYSUSERID]]></parameterDescription>
+			<defaultValueExpression><![CDATA["<currentuser>"]]></defaultValueExpression>
+		</parameter>
+		<parameter name="SAPPHIRE_ReportRoot" class="java.lang.String" isForPrompting="false">
+			<parameterDescription><![CDATA[Root Folder where Report Files are Stored]]></parameterDescription>
+			<defaultValueExpression><![CDATA["./"]]></defaultValueExpression>
+		</parameter>
+		<parameter name="SAPPHIRE_KEYID1" class="java.lang.String">
+			<parameterDescription><![CDATA[KeyID1 of the record]]></parameterDescription>
+			<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+		</parameter>
+		<parameter name="SAPPHIRE_SDCID" class="java.lang.String" isForPrompting="false">
+			<parameterDescription><![CDATA[SDCID for this report]]></parameterDescription>
+		</parameter>
+		<parameter name="SAPPHIRE_KEYID2" class="java.lang.String" isForPrompting="false">
+			<parameterDescription><![CDATA[KeyID2 of the record]]></parameterDescription>
+		</parameter>
+		<parameter name="SAPPHIRE_KEYID3" class="java.lang.String" isForPrompting="false">
+			<parameterDescription><![CDATA[KeyID3 of the record]]></parameterDescription>
+		</parameter>
+		<parameter name="SAPPHIRE_ReportID" class="java.lang.String" isForPrompting="false">
+			<parameterDescription><![CDATA[KeyID of the Report SDI]]></parameterDescription>
+			<defaultValueExpression><![CDATA["<Report1>"]]></defaultValueExpression>
+		</parameter>
+		<parameter name="SAPPHIRE_ReportVersion" class="java.lang.String" isForPrompting="false">
+			<parameterDescription><![CDATA[Version Number of the Report SDI]]></parameterDescription>
+			<defaultValueExpression><![CDATA["<1>"]]></defaultValueExpression>
+		</parameter>
+		<parameter name="SAPPHIRE_ReportTitle" class="java.lang.String" isForPrompting="false">
+			<parameterDescription><![CDATA[Title of the Report SDI.  Comes from the Description]]></parameterDescription>
+			<defaultValueExpression><![CDATA["<ReportTitle>"]]></defaultValueExpression>
+		</parameter>
+		<parameter name="SAPPHIRE_DatabaseName" class="java.lang.String" isForPrompting="false">
+			<parameterDescription><![CDATA[Name of the Sapphire Database Connection]]></parameterDescription>
+			<defaultValueExpression><![CDATA["<databaseName>"]]></defaultValueExpression>
+		</parameter>
+		<parameter name="SAPPHIRE_ReportEventID" class="java.lang.String" isForPrompting="false">
+			<parameterDescription><![CDATA[ID of the Report Event for Controlled Reports]]></parameterDescription>
+		</parameter>
+		<queryString>
+			<![CDATA[select distinct
+
+
+
+
+------------------ issue :
+incd.u_bodyqn
+from
+incident incd
+ join s_batch b on incd.U_LINKSDCID = 'Batch'
+    and incd.U_LINKKEYID1 = b.S_BATCHID
+ left join u_suppliersite on u_suppliersite.u_suppliersiteid=b.u_suppliersiteid
+ left join u_supplier on u_supplier.u_supplierid=b.u_supplierid
+ JOIN s_product pd
+        on (pd.s_productid=b.productid
+        and pd.s_productversionid=b.productversionid)
+
+ join department batch_site
+	on b.securitydepartment = batch_site.departmentid
+
+join sdiaddress
+	on sdiaddress.keyid1 = b.securitydepartment
+	and sdiaddress.sdcid = 'Department'
+	and sdiaddress.addresstype = 'Contact'
+
+ join address address_batch_site
+	on sdiaddress.addressid = address_batch_site.addressid
+   and address_batch_site.addressid like concat(concat('%',(batch_site.departmentid) ),'%')
+
+  ------------------------ CBU----------------------------------------
+join department ON b.securitydepartment = department.departmentid
+join department dep_parent ON dep_parent.departmentid = department.U_PARENT_DEPARTMENT
+and dep_parent.u_level='CBU'
+join sdiaddress sdi_cbu
+	on sdi_cbu.keyid1 =dep_parent.departmentid
+and sdi_cbu.sdcid = 'Department' and sdi_cbu.addresstype = 'Contact'
+
+ join address address_cbu
+	on sdi_cbu.addressid = address_cbu.addressid
+  	and sdi_cbu.addresstype = address_cbu.addresstype
+  and address_cbu.addressid like concat(concat('%',dep_parent.departmentid ),'%')
+ join u_erpcode erpcode_product
+on b.productid = erpcode_product.u_keyid1
+and  erpcode_product.U_SDCID='Product'
+
+left join(
+select u_defectcategory.defectcategorydesc as desc1, u_defectcategoryincdt.u_defectcategory defectid1,u_defectcategoryincdt.U_INCIDENTID
+,u_defectcategory.u_defectclass
+from u_defectcategory,u_defectcategoryincdt
+where u_defectcategory.u_defectcategoryid = u_defectcategoryincdt.u_defectsubcategory  and u_incidentid=$P{SAPPHIRE_KEYID1}) defectct1 on defectct1.U_INCIDENTID=incd.INCIDENTID
+
+left join(
+select u_defectcategory.defectcategorydesc as desc2,u_defectcategory.u_defectcategoryid defectid1, u_defectcategoryincdt.u_defectsubcategory
+from u_defectcategory,u_defectcategoryincdt
+where u_defectcategory.u_defectcategoryid = u_defectcategoryincdt.u_defectcategory
+and u_incidentid=$P{SAPPHIRE_KEYID1}
+) defectct12 on defectct12.defectid1=defectct1.defectid1
+left join refvalue on  reftypeid='DefectPriority'
+and refvalue.refvalueid=incd.u_defectpriority
+
+where incd.incidentid=$P{SAPPHIRE_KEYID1}]]>
+		</queryString>
+		<field name="U_BODYQN" class="java.lang.String"/>
+	</subDataset>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["./"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_CurrentUser" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[Current Sapphire SYSUSERID]]></parameterDescription>
+		<defaultValueExpression><![CDATA["<currentuser>"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportRoot" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[Root Folder where Report Files are Stored]]></parameterDescription>
+		<defaultValueExpression><![CDATA["./"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_KEYID1" class="java.lang.String">
+		<parameterDescription><![CDATA[KeyID1 of the record]]></parameterDescription>
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_SDCID" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[SDCID for this report]]></parameterDescription>
+	</parameter>
+	<parameter name="SAPPHIRE_KEYID2" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[KeyID2 of the record]]></parameterDescription>
+	</parameter>
+	<parameter name="SAPPHIRE_KEYID3" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[KeyID3 of the record]]></parameterDescription>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportID" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[KeyID of the Report SDI]]></parameterDescription>
+		<defaultValueExpression><![CDATA["<Report1>"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportVersion" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[Version Number of the Report SDI]]></parameterDescription>
+		<defaultValueExpression><![CDATA["<1>"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportTitle" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[Title of the Report SDI.  Comes from the Description]]></parameterDescription>
+		<defaultValueExpression><![CDATA["<ReportTitle>"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_DatabaseName" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[Name of the Sapphire Database Connection]]></parameterDescription>
+		<defaultValueExpression><![CDATA["<databaseName>"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportEventID" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[ID of the Report Event for Controlled Reports]]></parameterDescription>
+	</parameter>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\Users\\ZAYD\\Desktop\\my_files\\new_projects\\Quality_notification\\"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select distinct
+
+incd.incidentid,incd.u_incidentdescription,incd.u_sendqndate,incd.u_sendqnby,incd.securitydepartment,
+address_batch_site.firstname
+	,address_batch_site.lastname
+  ,address_batch_site.address1
+	,address_batch_site.address2
+  ,address_cbu.address1 address1_cbu,
+  address_cbu.address2 address2_cbu,
+ address_cbu.firstname as firstname2,
+ address_cbu.lastname as lastname2
+,getdate() date_jour,address_cbu.city,address_batch_site.city city1,refvalue.refvalueid,refvalue.refdisplayvalue,
+
+
+u_suppliersite.u_suppliersiteid,u_suppliersite.suppliersitedesc,u_supplier.u_supplierid,u_supplier.supplierdesc,
+pd.productdesc,pd.u_erpcode,b.u_purchase_order,b.u_purchasingdoc,b.u_goodreceiptdate,
+b.u_quantity,b.u_quantity_units,b.u_erp_code,b.u_supplierlotnumber,b.createdt,b.u_bbd_ubd,erpcode_product.u_erpnumber pp,
+------------------  defect
+incd.u_complaintquantity,incd.u_returnedquantity,incd.u_defectpriority,
+
+
+------------------ issue :
+incd.u_bodyqn,incd.explanation
+from
+incident incd
+ join s_batch b on incd.U_LINKSDCID = 'Batch'
+    and incd.U_LINKKEYID1 = b.S_BATCHID
+ left join u_suppliersite on u_suppliersite.u_suppliersiteid=b.u_suppliersiteid
+ left join u_supplier on u_supplier.u_supplierid=b.u_supplierid
+ JOIN s_product pd
+        on (pd.s_productid=b.productid
+        and pd.s_productversionid=b.productversionid)
+
+ join department batch_site
+	on b.securitydepartment = batch_site.departmentid
+
+join sdiaddress
+	on sdiaddress.keyid1 = b.securitydepartment
+	and sdiaddress.sdcid = 'Department'
+	and sdiaddress.addresstype = 'Contact'
+
+ join address address_batch_site
+	on sdiaddress.addressid = address_batch_site.addressid
+   and address_batch_site.addressid like concat(concat('%',(batch_site.departmentid) ),'%')
+
+  ------------------------ CBU----------------------------------------
+join department ON b.securitydepartment = department.departmentid
+join department dep_parent ON dep_parent.departmentid = department.U_PARENT_DEPARTMENT
+and dep_parent.u_level='CBU'
+join sdiaddress sdi_cbu
+	on sdi_cbu.keyid1 =dep_parent.departmentid
+and sdi_cbu.sdcid = 'Department' and sdi_cbu.addresstype = 'Contact'
+
+ join address address_cbu
+	on sdi_cbu.addressid = address_cbu.addressid
+  	and sdi_cbu.addresstype = address_cbu.addresstype
+  and address_cbu.addressid like concat(concat('%',dep_parent.departmentid ),'%')
+ join u_erpcode erpcode_product
+on b.productid = erpcode_product.u_keyid1
+and  erpcode_product.U_SDCID='Product'
+
+left join(
+select u_defectcategory.defectcategorydesc as desc1, u_defectcategoryincdt.u_defectcategory defectid1,u_defectcategoryincdt.U_INCIDENTID
+,u_defectcategory.u_defectclass
+from u_defectcategory,u_defectcategoryincdt
+where u_defectcategory.u_defectcategoryid = u_defectcategoryincdt.u_defectsubcategory  and u_incidentid=$P{SAPPHIRE_KEYID1}) defectct1 on defectct1.U_INCIDENTID=incd.INCIDENTID
+
+left join(
+select u_defectcategory.defectcategorydesc as desc2,u_defectcategory.u_defectcategoryid defectid1, u_defectcategoryincdt.u_defectsubcategory
+from u_defectcategory,u_defectcategoryincdt
+where u_defectcategory.u_defectcategoryid = u_defectcategoryincdt.u_defectcategory
+and u_incidentid=$P{SAPPHIRE_KEYID1}
+) defectct12 on defectct12.defectid1=defectct1.defectid1
+left join refvalue on  reftypeid='DefectPriority'
+and refvalue.refvalueid=incd.u_defectpriority
+
+where incd.incidentid=$P{SAPPHIRE_KEYID1}]]>
+	</queryString>
+	<field name="INCIDENTID" class="java.lang.String"/>
+	<field name="U_INCIDENTDESCRIPTION" class="java.lang.String"/>
+	<field name="U_SENDQNDATE" class="java.sql.Timestamp"/>
+	<field name="U_SENDQNBY" class="java.lang.String"/>
+	<field name="SECURITYDEPARTMENT" class="java.lang.String"/>
+	<field name="FIRSTNAME" class="java.lang.String"/>
+	<field name="LASTNAME" class="java.lang.String"/>
+	<field name="ADDRESS1" class="java.lang.String"/>
+	<field name="ADDRESS2" class="java.lang.String"/>
+	<field name="ADDRESS1_CBU" class="java.lang.String"/>
+	<field name="ADDRESS2_CBU" class="java.lang.String"/>
+	<field name="FIRSTNAME2" class="java.lang.String"/>
+	<field name="LASTNAME2" class="java.lang.String"/>
+	<field name="DATE_JOUR" class="java.sql.Timestamp"/>
+	<field name="CITY" class="java.lang.String"/>
+	<field name="CITY1" class="java.lang.String"/>
+	<field name="REFVALUEID" class="java.lang.String"/>
+	<field name="REFDISPLAYVALUE" class="java.lang.String"/>
+	<field name="U_SUPPLIERSITEID" class="java.lang.String"/>
+	<field name="SUPPLIERSITEDESC" class="java.lang.String"/>
+	<field name="U_SUPPLIERID" class="java.lang.String"/>
+	<field name="SUPPLIERDESC" class="java.lang.String"/>
+	<field name="PRODUCTDESC" class="java.lang.String"/>
+	<field name="U_ERPCODE" class="java.lang.String"/>
+	<field name="U_PURCHASE_ORDER" class="java.lang.String"/>
+	<field name="U_PURCHASINGDOC" class="java.lang.String"/>
+	<field name="U_GOODRECEIPTDATE" class="java.sql.Timestamp"/>
+	<field name="U_QUANTITY" class="java.math.BigDecimal"/>
+	<field name="U_QUANTITY_UNITS" class="java.lang.String"/>
+	<field name="U_ERP_CODE" class="java.lang.String"/>
+	<field name="U_SUPPLIERLOTNUMBER" class="java.lang.String"/>
+	<field name="CREATEDT" class="java.sql.Timestamp"/>
+	<field name="U_BBD_UBD" class="java.sql.Timestamp"/>
+	<field name="PP" class="java.lang.String"/>
+	<field name="U_COMPLAINTQUANTITY" class="java.lang.String"/>
+	<field name="U_RETURNEDQUANTITY" class="java.lang.String"/>
+	<field name="U_DEFECTPRIORITY" class="java.lang.String"/>
+	<field name="U_BODYQN" class="java.lang.String"/>
+	<field name="EXPLANATION" class="java.lang.String"/>
+	<title>
+		<band height="199">
+			<staticText>
+				<reportElement x="0" y="0" width="555" height="20" uuid="cf579ba6-75cf-406a-af8d-5b5f03ca3704"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="14" isBold="true" pdfFontName="arialbd.ttf"/>
+				</textElement>
+				<text><![CDATA[Quality Notification ]]></text>
+			</staticText>
+			<frame>
+				<reportElement x="0" y="20" width="555" height="166" uuid="7f0944d6-b0fe-4226-a1a1-fdbb8a44a5cf"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<staticText>
+					<reportElement x="143" y="28" width="100" height="16" uuid="937c44fd-a5d7-4a86-b63d-3c15d9cd9149"/>
+					<textElement>
+						<font fontName="Arial" size="12"/>
+					</textElement>
+					<text><![CDATA[Description :]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="143" y="13" width="119" height="16" uuid="c3db2c78-d0ab-4b3a-bab5-5c5c9695d38a"/>
+					<textElement>
+						<font fontName="Arial" size="12"/>
+					</textElement>
+					<text><![CDATA[Notification Number :]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement x="472" y="57" width="83" height="16" uuid="f977d521-4ac8-4bbd-97da-bb705c38f2ea"/>
+					<textElement>
+						<font fontName="Arial" size="12"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{U_SENDQNBY}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement x="262" y="13" width="183" height="16" uuid="95c34f3e-fc21-40a8-aca2-f9ea5fe259b3"/>
+					<textElement>
+						<font fontName="Arial" size="12"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{INCIDENTID}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement x="262" y="29" width="292" height="28" uuid="e8bb3bd0-192e-4474-9566-b6a29d8e3eb6"/>
+					<textElement>
+						<font fontName="Arial" size="12"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{U_INCIDENTDESCRIPTION}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy" isBlankWhenNull="true">
+					<reportElement x="263" y="57" width="123" height="16" uuid="e0a80ddf-7797-4517-8d9b-cb97d3d95c5c"/>
+					<textElement>
+						<font fontName="Arial" size="12"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{U_SENDQNDATE}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="144" y="57" width="100" height="16" uuid="ed0cb378-473b-429b-b3bf-c9e96c6d0d2e"/>
+					<textElement>
+						<font fontName="Arial" size="12"/>
+					</textElement>
+					<text><![CDATA[Creation Date :]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="410" y="57" width="62" height="16" uuid="dad54123-86a6-4412-b219-e641418d4ade"/>
+					<textElement>
+						<font fontName="Arial" size="12"/>
+					</textElement>
+					<text><![CDATA[Raised By:]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement x="0" y="87" width="200" height="33" uuid="4c9dbbed-78c0-40c5-9c6b-6c252fb1783d"/>
+					<box leftPadding="2"/>
+					<textElement>
+						<font fontName="Arial" size="14" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{FIRSTNAME2}+" "+$F{LASTNAME2}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement x="240" y="87" width="286" height="33" uuid="844164cf-281a-4588-839e-bb27c3871a0b"/>
+					<textElement>
+						<font fontName="Arial" size="14" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{FIRSTNAME}+" "+$F{LASTNAME}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement x="0" y="125" width="226" height="40" uuid="632d9650-49f1-4610-9187-3a5cc90aaf19"/>
+					<box leftPadding="2"/>
+					<textElement>
+						<font fontName="Arial" size="12"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{ADDRESS1_CBU}+" "+$F{ADDRESS2_CBU}+"    "+$F{CITY}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement x="240" y="126" width="275" height="40" uuid="de19580f-a3db-4053-a61f-251dfcff71ee"/>
+					<textElement>
+						<font fontName="Arial" size="12"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{ADDRESS1}+" "+$F{ADDRESS2}+" "+$F{CITY1}]]></textFieldExpression>
+				</textField>
+				<image>
+					<reportElement x="0" y="0" width="137" height="87" uuid="079353c0-8846-48be-9c51-3077f010205a"/>
+					<imageExpression><![CDATA[$P{SAPPHIRE_ReportPath}+"/../images/danone_logo.png"]]></imageExpression>
+				</image>
+			</frame>
+		</band>
+	</title>
+	<detail>
+		<band height="476" splitType="Stretch">
+			<staticText>
+				<reportElement x="0" y="0" width="273" height="27" uuid="035cfe43-6abd-49ac-84ed-e3008a35b793"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="14" isBold="true" pdfFontName="arialbd.ttf"/>
+				</textElement>
+				<text><![CDATA[Vendor Details]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="273" y="0" width="282" height="27" uuid="d3ebfe55-94cb-434e-9c26-e5b591c683a6"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="14" isBold="true" pdfFontName="arialbd.ttf"/>
+				</textElement>
+				<text><![CDATA[Materials Details]]></text>
+			</staticText>
+			<frame>
+				<reportElement x="0" y="27" width="273" height="156" uuid="1f8067b3-76fc-4918-b896-6871c6df82c0"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<staticText>
+					<reportElement x="0" y="0" width="77" height="20" uuid="4eec8772-6586-4a17-9bc2-6cd0de4b90ea"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="12" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Vendor :]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement x="77" y="0" width="170" height="20" uuid="c5bf5d6e-2a7b-411d-a09f-a7bc62bcbd2f"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="12" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{U_SUPPLIERSITEID}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement x="0" y="21" width="210" height="47" uuid="56f51c66-0dee-423b-9ea0-327dd5afb794"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="12" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{SUPPLIERSITEDESC}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="0" y="86" width="121" height="20" uuid="9d684912-de64-49d3-bd8e-7ef9028cd5db"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="12" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Goods Supplier :]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement x="121" y="86" width="118" height="20" uuid="f83fea76-ed86-4163-99b0-1fa96553e101"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="12" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{U_SUPPLIERID}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement x="0" y="106" width="210" height="44" uuid="39bcc2ab-9050-4cdc-a73a-66c179c950ce"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="12"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{SUPPLIERDESC}]]></textFieldExpression>
+				</textField>
+			</frame>
+			<staticText>
+				<reportElement x="0" y="190" width="555" height="22" uuid="7a162b24-1bb9-4966-813e-417806dce05b"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="14" isBold="true" pdfFontName="arialbd.ttf"/>
+				</textElement>
+				<text><![CDATA[Defect List]]></text>
+			</staticText>
+			<frame>
+				<reportElement x="0" y="212" width="555" height="64" uuid="fdab4023-66ea-43bd-80d2-297e6231745a"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<staticText>
+					<reportElement x="0" y="0" width="100" height="16" uuid="dd0b6b7b-c003-43ce-8959-2e07da044622"/>
+					<textElement>
+						<font fontName="Arial" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Complaint Quantity :]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="0" y="15" width="100" height="16" uuid="7212ae58-6eb3-47dc-abbd-630569b888e6"/>
+					<textElement>
+						<font fontName="Arial" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Returned Quantity :]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="0" y="31" width="100" height="16" uuid="bff33442-7f28-4585-825f-0a82990f20b2"/>
+					<textElement>
+						<font fontName="Arial" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Defect Detection :]]></text>
+				</staticText>
+				<textField>
+					<reportElement x="100" y="0" width="296" height="16" uuid="9058cdb3-b06b-41d4-8e49-7565e006fe25"/>
+					<textElement>
+						<font fontName="Arial" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{U_COMPLAINTQUANTITY}==null?"":$F{U_COMPLAINTQUANTITY}+" " +($F{U_QUANTITY_UNITS}==null?"":$F{U_QUANTITY_UNITS})]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="100" y="15" width="296" height="16" uuid="bcd2d567-0460-414d-a766-3848e6fa3ec6"/>
+					<textElement>
+						<font fontName="Arial" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{U_RETURNEDQUANTITY}==null?"":$F{U_RETURNEDQUANTITY}+" "+($F{U_QUANTITY_UNITS}==null?"":$F{U_QUANTITY_UNITS})]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement x="100" y="31" width="296" height="16" uuid="3044afc3-6e0e-4f81-813e-6ee6a487c7cf"/>
+					<textElement>
+						<font fontName="Arial" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{REFVALUEID}+" " +":"+" "+$F{REFDISPLAYVALUE}]]></textFieldExpression>
+				</textField>
+				<subreport isUsingCache="true">
+					<reportElement key="subreport-1" stretchType="RelativeToBandHeight" x="100" y="50" width="454" height="13" uuid="5ee38057-c8cd-4364-9c83-3c3068707367"/>
+					<subreportParameter name="SAPPHIRE_KEYID1">
+						<subreportParameterExpression><![CDATA[$P{SAPPHIRE_KEYID1}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="SAPPHIRE_ReportPath">
+						<subreportParameterExpression><![CDATA[$P{SAPPHIRE_ReportPath}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/Quality_notification_SR1.jasper"]]></subreportExpression>
+				</subreport>
+				<staticText>
+					<reportElement x="0" y="48" width="100" height="16" uuid="805ca03e-1e86-4e80-a9a8-7b959dd13f01"/>
+					<textElement>
+						<font fontName="Arial" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Defect type :]]></text>
+				</staticText>
+			</frame>
+			<frame>
+				<reportElement x="273" y="27" width="282" height="156" uuid="1c6bb00b-b459-42c3-8728-b5d75b764a02"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<staticText>
+					<reportElement x="0" y="1" width="85" height="20" uuid="f6a64ad4-6533-4e07-99a0-aa051a4d80fb"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="12" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Description :]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement x="85" y="0" width="168" height="20" uuid="9d453d65-790f-44ca-b5db-d36f4d786107"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="12" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{PRODUCTDESC}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="0" y="28" width="146" height="16" uuid="52647922-5663-4127-994e-bdc3ec67319a"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="12"/>
+					</textElement>
+					<text><![CDATA[Internal Material Number:]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement x="154" y="28" width="111" height="16" uuid="6d2a7a54-4f73-47de-b100-7d15d7e4295c"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="12"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{PP}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="0" y="48" width="140" height="16" uuid="13043af3-1d4c-43a9-8f2f-8f2adbdf276d"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="12"/>
+					</textElement>
+					<text><![CDATA[Purchasing Document:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="0" y="63" width="140" height="16" uuid="d916ff41-1c07-42d4-aa85-09b5b922c921"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="12"/>
+					</textElement>
+					<text><![CDATA[Goods Receipt Date:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="0" y="94" width="140" height="16" uuid="ce162e6b-3f23-45d6-b0e1-66f8f0252a58"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="12"/>
+					</textElement>
+					<text><![CDATA[Internal Batch Number:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="0" y="78" width="140" height="16" uuid="5d2534e5-ceb1-415a-a2e7-52a503b77889"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="12"/>
+					</textElement>
+					<text><![CDATA[Total Quantity Delivered:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="0" y="109" width="140" height="16" uuid="d7e4124c-41c3-4cde-8657-70fabf26e442"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="12"/>
+					</textElement>
+					<text><![CDATA[Vendor Batch Number:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="0" y="124" width="140" height="16" uuid="66f10f19-cc8b-456f-9914-82e48e494f25"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="12"/>
+					</textElement>
+					<text><![CDATA[Production Date:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="0" y="139" width="140" height="16" uuid="1a92fc53-0d38-4d4d-b6e3-a719b68f3707"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="12"/>
+					</textElement>
+					<text><![CDATA[Shelf Life Expiry Date:]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement x="154" y="48" width="111" height="16" uuid="d672d293-f0f0-4e3e-97c8-400eba585c93"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="12"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{U_PURCHASE_ORDER}+" "+$F{U_PURCHASINGDOC}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy" isBlankWhenNull="true">
+					<reportElement x="154" y="63" width="111" height="16" uuid="d12c5135-0cd5-4b58-9db4-5f15e77254ae"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="12"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{U_GOODRECEIPTDATE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement x="154" y="79" width="111" height="16" uuid="4e6359f5-8a2c-45c3-85db-fd7ed93eaea6"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="12"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{U_QUANTITY}+" "+$F{U_QUANTITY_UNITS}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement x="154" y="94" width="111" height="16" uuid="b2aba0d4-7c65-46ae-bb02-a8a1f267174a"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="12"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{U_ERP_CODE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement x="154" y="109" width="111" height="16" uuid="87ac879a-8be9-426a-84bc-5c466cc585ec"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="12"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{U_SUPPLIERLOTNUMBER}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy" isBlankWhenNull="true">
+					<reportElement x="154" y="124" width="111" height="16" uuid="75fb810e-58e9-4bf7-8019-0f8fe22e07cc"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="12"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{CREATEDT}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy" isBlankWhenNull="true">
+					<reportElement x="154" y="140" width="111" height="16" uuid="cedba701-002b-4890-acae-3c2709b1239a"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font fontName="Arial" size="12"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{U_BBD_UBD}]]></textFieldExpression>
+				</textField>
+			</frame>
+			<frame>
+				<reportElement x="0" y="0" width="554" height="183" uuid="de06753f-a3e1-4888-bc38-90730ebf6fcd"/>
+			</frame>
+			<staticText>
+				<reportElement positionType="Float" x="0" y="286" width="555" height="20" uuid="adcb917e-7072-4b24-9aef-2ef5c64d45fe"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="14" isBold="true" pdfFontName="arialbd.ttf"/>
+				</textElement>
+				<text><![CDATA[Issue (Problem) – Action (Cost)]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement positionType="Float" x="0" y="306" width="555" height="16" uuid="fa8df34c-05ca-43e0-9fdc-ba7a802afa8e"/>
+				<box leftPadding="4">
+					<leftPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="12"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_INCIDENTDESCRIPTION}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement positionType="Float" x="0" y="392" width="555" height="56" uuid="aac49a40-3dd4-4ee8-8c7c-2aff3b64a6e5"/>
+				<box leftPadding="4">
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="12"/>
+				</textElement>
+				<textFieldExpression><![CDATA["\n"+$F{EXPLANATION}]]></textFieldExpression>
+			</textField>
+			<componentElement>
+				<reportElement positionType="Float" x="0" y="322" width="555" height="70" uuid="e2970293-9b66-4ba6-a6b6-c62fbc4ca1b8"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+					<datasetRun subDataset="dataset1" uuid="032ebe82-213c-4349-97e3-c77a1302fd4c">
+						<datasetParameter name="SAPPHIRE_KEYID1">
+							<datasetParameterExpression><![CDATA[$P{SAPPHIRE_KEYID1}]]></datasetParameterExpression>
+						</datasetParameter>
+						<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					</datasetRun>
+					<jr:listContents height="70" width="555">
+						<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+							<reportElement positionType="Float" x="0" y="0" width="555" height="70" uuid="859b747d-5d89-44aa-b084-a74460b6eae3"/>
+							<box leftPadding="3">
+								<pen lineWidth="0.0"/>
+								<topPen lineWidth="0.0"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.0"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement>
+								<font fontName="Arial" size="12"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{U_BODYQN}]]></textFieldExpression>
+						</textField>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="69" splitType="Stretch">
+			<staticText>
+				<reportElement x="0" y="7" width="555" height="58" uuid="ec205a39-2f71-47f5-b435-914f3ad003b4"/>
+				<box leftPadding="3" rightPadding="3"/>
+				<textElement textAlignment="Center">
+					<font fontName="Arial"/>
+				</textElement>
+				<text><![CDATA[Materials must be taken back by the supplier within 15 days maximum from the quality notification sending date. The supplier shall answer with the basic traceability and the immediate actions (blockage, ...) within 24h, in case of critical defect and final issue analysis and action plan shall be settled within 15 days and sent to Danone. In all other cases, supplier shall send his default analysis and his action plan within 15 days maximum to Danone. Please specify the quality notification number and PO number in any correspondence.]]></text>
+			</staticText>
+		</band>
+	</pageFooter>
+</jasperReport>

@@ -1,0 +1,770 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2022-01-24T15:22:33 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="DRPCSimplified" pageWidth="59940" pageHeight="9960" orientation="Landscape" columnWidth="59940" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="e5e1d4db-2540-4724-a865-b05a9bdc7501">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="DANONEWORLD_DEV"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<subDataset name="SubDataset" uuid="4bde2bd2-87b0-42a9-934a-aa5776a6dfc8">
+		<property name="com.jaspersoft.studio.data.defaultdataadapter" value="DANONEWORLD_DEV"/>
+		<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+		<parameter name="param1_list" class="java.lang.String" isForPrompting="false">
+			<defaultValueExpression><![CDATA["'"+$P{param1}.replaceAll(";","','").replaceAll("%3B","','")+"'"]]></defaultValueExpression>
+		</parameter>
+		<parameter name="param1" class="java.lang.String">
+			<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+		</parameter>
+		<queryString>
+			<![CDATA[select
+     s_sample.s_sampleid as S_SAMPLEID
+    ,s_sample.sampledesc as SAMPLEDESC
+    ,s_sample.requestid as REQUESTID
+    ,s_request.requestdesc as REQUESTDESC
+    ,S_SAMPLE.U_SUPPLIER
+    ,S_SAMPLE.U_SUPPLIER2
+    ,S_SAMPLE.U_SUPPLIER3
+    ,S_SAMPLE.U_REFERENCE1
+    ,S_SAMPLE.U_REFERENCE2
+    ,S_SAMPLE.U_REFERENCE3
+    ,S_SAMPLE.U_BATCH1
+    ,S_SAMPLE.U_BATCH2
+    ,S_SAMPLE.U_BATCH3
+    ,PARAMLIST.U_SPECIFICDESC as ANALYSIS_DESC
+    ,SDIDATAITEM.KEYID1
+    ,SDIDATAITEM.PARAMLISTID
+    ,SDIDATAITEM.PARAMLISTVERSIONID
+    ,SDIDATAITEM.VARIANTID
+    ,SDIDATAITEM.PARAMID
+    ,SDIDATAITEM.PARAMTYPE
+    ,data1.RESULT
+
+
+from s_sample
+
+left join s_request     on s_sample.requestid = s_request.s_requestid
+
+join sdidata       on sdidata.keyid1 = s_sample.s_sampleid
+                           and sdidata.sdcid = 'Sample'
+
+join sdidataitem   on sdidata.keyid1 = sdidataitem.keyid1
+                           and sdidata.paramlistid = sdidataitem.paramlistid
+                           and sdidata.paramlistversionid = sdidataitem.paramlistversionid
+                           and sdidata.variantid = sdidataitem.variantid
+                           and sdidata.dataset = sdidataitem.dataset
+                           and sdidataitem.sdcid = 'Sample'
+                            and SDIDATAITEM.PARAMTYPE = 'Average'
+
+join param         on sdidataitem.paramid = param.paramid
+
+join paramlist
+        on paramlist.paramlistid = Sdidata.paramlistid
+        and paramlist.paramlistversionid = Sdidata.paramlistversionid
+        and paramlist.variantid = Sdidata.variantid
+
+join paramlistitem
+        on paramlistitem.paramlistid = Sdidataitem.paramlistid
+        and paramlistitem.paramlistversionid = Sdidataitem.paramlistversionid
+        and paramlistitem.variantid = Sdidataitem.variantid
+        and paramlistitem.paramid = sdidataitem.paramid
+        and paramlistitem.paramtype = sdidataitem.paramtype
+        and paramlistitem.U_SPECIFICREPORT = 'Y'
+
+left join (
+
+select
+     s_sample.s_sampleid
+    ,s_sample.sampledesc
+    ,s_sample.requestid
+    ,s_request.requestdesc
+    ,S_SAMPLE.U_SUPPLIER
+    ,S_SAMPLE.U_SUPPLIER2
+    ,S_SAMPLE.U_SUPPLIER3
+    ,S_SAMPLE.U_REFERENCE1
+    ,S_SAMPLE.U_REFERENCE2
+    ,S_SAMPLE.U_REFERENCE3
+    ,S_SAMPLE.U_BATCH1
+    ,S_SAMPLE.U_BATCH2
+    ,S_SAMPLE.U_BATCH3
+    ,PARAMLIST.U_SPECIFICDESC as analysis_desc
+    ,SDIDATAITEM.KEYID1
+    ,SDIDATAITEM.PARAMLISTID
+    ,SDIDATAITEM.PARAMLISTVERSIONID
+    ,SDIDATAITEM.VARIANTID
+    --,STRING_AGG(sdidataitem.displayvalue, '-') WITHIN GROUP (order by sdidataitem.paramtype) result
+	,STUFF((SELECT  ', '+ displayvalue
+	       FROM(s_sample
+
+    left join s_request     on s_sample.requestid = s_request.s_requestid
+
+    join sdidata       on sdidata.keyid1 = s_sample.s_sampleid
+                           and sdidata.sdcid = 'Sample'
+
+    join sdidataitem   on sdidata.keyid1 = sdidataitem.keyid1
+                           and sdidata.paramlistid = sdidataitem.paramlistid
+                           and sdidata.paramlistversionid = sdidataitem.paramlistversionid
+                           and sdidata.variantid = sdidataitem.variantid
+                           and sdidata.dataset = sdidataitem.dataset
+                           and sdidataitem.sdcid = 'Sample'
+                           and (SDIDATAITEM.PARAMTYPE in ('Average','Printed') or sdidataitem.paramid = 'Sum identified comp')
+
+    join param         on sdidataitem.paramid = param.paramid
+
+    join paramlist
+        on paramlist.paramlistid = Sdidata.paramlistid
+        and paramlist.paramlistversionid = Sdidata.paramlistversionid
+        and paramlist.variantid = Sdidata.variantid
+
+    join paramlistitem
+        on paramlistitem.paramlistid = Sdidataitem.paramlistid
+        and paramlistitem.paramlistversionid = Sdidataitem.paramlistversionid
+        and paramlistitem.variantid = Sdidataitem.variantid
+        and paramlistitem.paramid = sdidataitem.paramid
+        and paramlistitem.paramtype = sdidataitem.paramtype
+        and paramlistitem.U_SPECIFICREPORT = 'Y')
+		   FOR XML PATH ('')),1,1,'') as result
+   from s_sample
+
+    left join s_request     on s_sample.requestid = s_request.s_requestid
+
+    join sdidata       on sdidata.keyid1 = s_sample.s_sampleid
+                           and sdidata.sdcid = 'Sample'
+
+    join sdidataitem   on sdidata.keyid1 = sdidataitem.keyid1
+                           and sdidata.paramlistid = sdidataitem.paramlistid
+                           and sdidata.paramlistversionid = sdidataitem.paramlistversionid
+                           and sdidata.variantid = sdidataitem.variantid
+                           and sdidata.dataset = sdidataitem.dataset
+                           and sdidataitem.sdcid = 'Sample'
+                           and (SDIDATAITEM.PARAMTYPE in ('Average','Printed') or sdidataitem.paramid = 'Sum identified comp')
+
+    join param         on sdidataitem.paramid = param.paramid
+
+    join paramlist
+        on paramlist.paramlistid = Sdidata.paramlistid
+        and paramlist.paramlistversionid = Sdidata.paramlistversionid
+        and paramlist.variantid = Sdidata.variantid
+
+    join paramlistitem
+        on paramlistitem.paramlistid = Sdidataitem.paramlistid
+        and paramlistitem.paramlistversionid = Sdidataitem.paramlistversionid
+        and paramlistitem.variantid = Sdidataitem.variantid
+        and paramlistitem.paramid = sdidataitem.paramid
+        and paramlistitem.paramtype = sdidataitem.paramtype
+        and paramlistitem.U_SPECIFICREPORT = 'Y'
+
+   where (s_request.s_requestid in ($P!{param1_list}) or s_request.U_PILOTREQUESTID in ($P!{param1_list}))
+       
+		and SUBSTRING(SDIDATAITEM.DISPLAYVALUE, 1, 1) != '<'
+        and SUBSTRING(SDIDATAITEM.DISPLAYVALUE, 1, 1) != '>'
+        and SUBSTRING(SDIDATAITEM.DISPLAYVALUE, 1, 1) != '<>'
+        and SDIDATAITEM.DISPLAYVALUE != 'n.d.'
+
+    group by
+    s_sample.s_sampleid
+    ,s_sample.sampledesc
+    ,s_sample.requestid
+    ,s_request.requestdesc
+    ,S_SAMPLE.U_SUPPLIER
+    ,S_SAMPLE.U_SUPPLIER2
+    ,S_SAMPLE.U_SUPPLIER3
+    ,S_SAMPLE.U_REFERENCE1
+    ,S_SAMPLE.U_REFERENCE2
+    ,S_SAMPLE.U_REFERENCE3
+    ,S_SAMPLE.U_BATCH1
+    ,S_SAMPLE.U_BATCH2
+    ,S_SAMPLE.U_BATCH3
+    ,PARAMLIST.U_SPECIFICDESC
+    ,SDIDATAITEM.KEYID1
+    ,SDIDATAITEM.PARAMLISTID
+    ,SDIDATAITEM.PARAMLISTVERSIONID
+    ,SDIDATAITEM.VARIANTID
+    ) data1
+
+        on data1.s_sampleid = s_sample.s_sampleid
+        and data1.PARAMLISTID = SDIDATAITEM.PARAMLISTID
+        and data1.PARAMLISTVERSIONID = SDIDATAITEM.PARAMLISTVERSIONID
+        and data1.VARIANTID = SDIDATAITEM.VARIANTID
+
+where (s_request.s_requestid in ($P!{param1_list}) or s_request.U_PILOTREQUESTID in ($P!{param1_list}))
+
+
+AND PARAMLIST.U_SPECIFICDESIGN ='Y'
+and SUBSTRING(SDIDATAITEM.DISPLAYVALUE, 1, 1) != '<'
+and SUBSTRING(SDIDATAITEM.DISPLAYVALUE, 1, 1) != '>'
+and SUBSTRING(SDIDATAITEM.DISPLAYVALUE, 1, 1) != '<>'
+and SDIDATAITEM.DISPLAYVALUE != 'n.d.'
+
+union
+
+select
+     s_sample.s_sampleid
+    ,s_sample.sampledesc
+    ,s_sample.requestid
+    ,s_request.requestdesc
+    ,S_SAMPLE.U_SUPPLIER
+    ,S_SAMPLE.U_SUPPLIER2
+    ,S_SAMPLE.U_SUPPLIER3
+    ,S_SAMPLE.U_REFERENCE1
+    ,S_SAMPLE.U_REFERENCE2
+    ,S_SAMPLE.U_REFERENCE3
+    ,S_SAMPLE.U_BATCH1
+    ,S_SAMPLE.U_BATCH2
+    ,S_SAMPLE.U_BATCH3
+    ,PARAMLIST.U_SPECIFICDESC as analysis_desc
+    ,SDIDATAITEM.KEYID1
+    ,SDIDATAITEM.PARAMLISTID
+    ,SDIDATAITEM.PARAMLISTVERSIONID
+    ,SDIDATAITEM.VARIANTID
+    ,SDIDATAITEM.PARAMID
+    ,SDIDATAITEM.PARAMTYPE
+    ,sdidataitem.displayvalue result
+
+from s_sample
+
+left join s_request     on s_sample.requestid = s_request.s_requestid
+
+join sdidata       on sdidata.keyid1 = s_sample.s_sampleid
+                       and sdidata.sdcid = 'Sample'
+
+join sdidataitem   on sdidata.keyid1 = sdidataitem.keyid1
+                       and sdidata.paramlistid = sdidataitem.paramlistid
+                       and sdidata.paramlistversionid = sdidataitem.paramlistversionid
+                       and sdidata.variantid = sdidataitem.variantid
+                       and sdidata.dataset = sdidataitem.dataset
+                       and sdidataitem.sdcid = 'Sample'
+                       and (SDIDATAITEM.PARAMTYPE in ('Average','Printed') or sdidataitem.paramid = 'Sum identified comp')
+
+join param         on sdidataitem.paramid = param.paramid
+
+join paramlist
+    on paramlist.paramlistid = Sdidata.paramlistid
+    and paramlist.paramlistversionid = Sdidata.paramlistversionid
+    and paramlist.variantid = Sdidata.variantid
+
+join paramlistitem
+    on paramlistitem.paramlistid = Sdidataitem.paramlistid
+    and paramlistitem.paramlistversionid = Sdidataitem.paramlistversionid
+    and paramlistitem.variantid = Sdidataitem.variantid
+    and paramlistitem.paramid = sdidataitem.paramid
+    and paramlistitem.paramtype = sdidataitem.paramtype
+    and paramlistitem.U_SPECIFICREPORT = 'Y'
+
+where (s_request.s_requestid in ($P!{param1_list}) or s_request.U_PILOTREQUESTID in ($P!{param1_list}))
+       
+	   and SUBSTRING(SDIDATAITEM.DISPLAYVALUE, 1, 1) != '<'
+        and SUBSTRING(SDIDATAITEM.DISPLAYVALUE, 1, 1) != '>'
+        and SUBSTRING(SDIDATAITEM.DISPLAYVALUE, 1, 1) != '<>'
+        and SDIDATAITEM.DISPLAYVALUE != 'n.d.'
+        AND (PARAMLIST.U_SPECIFICDESIGN = 'N' or PARAMLIST.U_SPECIFICDESIGN is null)
+
+order by
+analysis_desc
+,PARAMID
+,s_sampleid]]>
+		</queryString>
+		<field name="S_SAMPLEID" class="java.lang.String"/>
+		<field name="SAMPLEDESC" class="java.lang.String"/>
+		<field name="REQUESTID" class="java.lang.String"/>
+		<field name="REQUESTDESC" class="java.lang.String"/>
+		<field name="U_SUPPLIER" class="java.lang.String"/>
+		<field name="U_SUPPLIER2" class="java.lang.String"/>
+		<field name="U_SUPPLIER3" class="java.lang.String"/>
+		<field name="U_REFERENCE1" class="java.lang.String"/>
+		<field name="U_REFERENCE2" class="java.lang.String"/>
+		<field name="U_REFERENCE3" class="java.lang.String"/>
+		<field name="U_BATCH1" class="java.lang.String"/>
+		<field name="U_BATCH2" class="java.lang.String"/>
+		<field name="U_BATCH3" class="java.lang.String"/>
+		<field name="ANALYSIS_DESC" class="java.lang.String"/>
+		<field name="KEYID1" class="java.lang.String"/>
+		<field name="PARAMLISTID" class="java.lang.String"/>
+		<field name="PARAMLISTVERSIONID" class="java.lang.String"/>
+		<field name="VARIANTID" class="java.lang.String"/>
+		<field name="PARAMID" class="java.lang.String"/>
+		<field name="PARAMTYPE" class="java.lang.String"/>
+		<field name="RESULT" class="java.lang.String"/>
+	</subDataset>
+	<parameter name="param1" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="param1_list" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'"+$P{param1}.replaceAll(";","','").replaceAll("%3B","','")+"'"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select 1 as one]]>
+	</queryString>
+	<field name="one" class="java.lang.Integer"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="330" splitType="Stretch">
+			<crosstab>
+				<reportElement key="crosstab-1" x="10" y="0" width="59930" height="330" uuid="42dc604c-229b-4464-86d6-a2daa77ffb88"/>
+				<crosstabParameter name="samples_list">
+					<parameterValueExpression><![CDATA[$P{param1_list}]]></parameterValueExpression>
+				</crosstabParameter>
+				<crosstabDataset isDataPreSorted="true">
+					<dataset>
+						<datasetRun subDataset="SubDataset" uuid="fa703484-e192-41a6-bef2-1f482044cf47">
+							<datasetParameter name="param1_list">
+								<datasetParameterExpression><![CDATA[$P{param1_list}]]></datasetParameterExpression>
+							</datasetParameter>
+							<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+						</datasetRun>
+					</dataset>
+				</crosstabDataset>
+				<crosstabHeaderCell>
+					<cellContents mode="Transparent">
+						<staticText>
+							<reportElement key="staticText-2" mode="Opaque" x="0" y="210" width="180" height="30" backcolor="#CCCCFF" uuid="80b327ec-a44e-4b42-9911-f47adbf8fb63"/>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font isBold="true" pdfFontName="Helvetica-Bold"/>
+							</textElement>
+							<text><![CDATA[Analysis]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-2" mode="Opaque" x="180" y="210" width="200" height="30" backcolor="#CCCCFF" uuid="60e22c32-137e-4e6e-b754-6c24da0491d5"/>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font isBold="true" pdfFontName="Helvetica-Bold"/>
+							</textElement>
+							<text><![CDATA[Parameter]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-1" mode="Opaque" x="0" y="0" width="380" height="30" backcolor="#CCCCFF" uuid="e5b018ad-11f3-4e46-b71e-6a6ac76d887b"/>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font isBold="true" pdfFontName="Helvetica-Bold"/>
+							</textElement>
+							<text><![CDATA[Sample ID]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-1" mode="Opaque" x="0" y="30" width="380" height="30" backcolor="#CCCCFF" uuid="7a96bf78-d213-4547-b49b-7a9766d6118f"/>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font isBold="true" pdfFontName="Helvetica-Bold"/>
+							</textElement>
+							<text><![CDATA[Request ID]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-1" mode="Opaque" x="0" y="60" width="380" height="30" backcolor="#CCCCFF" uuid="15b2e179-d7af-483e-ba0c-e4ffce485a37"/>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font isBold="true" pdfFontName="Helvetica-Bold"/>
+							</textElement>
+							<text><![CDATA[Sample Description]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-1" mode="Opaque" x="0" y="90" width="380" height="30" backcolor="#CCCCFF" uuid="a73b31a8-d57f-46b3-936a-df67cf2f39c6"/>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font isBold="true" pdfFontName="Helvetica-Bold"/>
+							</textElement>
+							<text><![CDATA[Request Description]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-1" mode="Opaque" x="0" y="120" width="380" height="30" backcolor="#CCCCFF" uuid="c817486a-e6ea-4825-be5a-2c7a858dc476"/>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font isBold="true" pdfFontName="Helvetica-Bold"/>
+							</textElement>
+							<text><![CDATA[Supplier 1 : Reference / Batch number]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-1" mode="Opaque" x="0" y="150" width="380" height="30" backcolor="#CCCCFF" uuid="746cbc1d-8b2d-42d9-a32d-3c4d3da63f37"/>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font isBold="true" pdfFontName="Helvetica-Bold"/>
+							</textElement>
+							<text><![CDATA[Supplier 2 : Reference / Batch number]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-1" mode="Opaque" x="0" y="180" width="380" height="30" backcolor="#CCCCFF" uuid="dda117ce-25bd-413c-acab-b347bdcdfee1"/>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font isBold="true" pdfFontName="Helvetica-Bold"/>
+							</textElement>
+							<text><![CDATA[Supplier 3 : Reference / Batch number]]></text>
+						</staticText>
+					</cellContents>
+				</crosstabHeaderCell>
+				<rowGroup name="PARAMLISTID" width="180" headerPosition="Middle">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{ANALYSIS_DESC}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents backcolor="#FFFFFF" mode="Opaque">
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" stretchType="RelativeToBandHeight" x="0" y="0" width="180" height="30" uuid="db6e2cdf-f830-4a47-a970-8b8d29bf34c6"/>
+								<textElement textAlignment="Center" verticalAlignment="Middle"/>
+								<textFieldExpression><![CDATA[$V{PARAMLISTID}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="PARAMETER" width="200">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{PARAMID}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents backcolor="#FFFFFF" mode="Opaque">
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" stretchType="RelativeToBandHeight" x="0" y="0" width="200" height="30" uuid="493e39c9-baf2-4336-a2b4-116310cd8afb"/>
+								<textElement textAlignment="Center" verticalAlignment="Middle"/>
+								<textFieldExpression><![CDATA[$V{PARAMETER}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<columnGroup name="SAMPLE" height="30">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{S_SAMPLEID}]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents backcolor="#FFFFFF" mode="Opaque">
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" x="0" y="0" width="200" height="30" uuid="f2a7798a-7a9d-411a-9e00-64ec256650bc"/>
+								<textElement textAlignment="Center" verticalAlignment="Middle"/>
+								<textFieldExpression><![CDATA[$V{SAMPLE}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents/>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<columnGroup name="REQUEST" height="30">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{REQUESTID}]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents backcolor="#FFFFFF" mode="Opaque">
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" x="0" y="0" width="200" height="30" uuid="7a14cad8-599f-4f47-8199-537b6bc8f508"/>
+								<textElement textAlignment="Center" verticalAlignment="Middle"/>
+								<textFieldExpression><![CDATA[$V{REQUEST}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents/>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<columnGroup name="SAMPLEDESC" height="30">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{SAMPLEDESC}]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents backcolor="#FFFFFF" mode="Opaque">
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" x="0" y="0" width="200" height="30" uuid="87834b27-c626-4167-858f-b49f3b988163"/>
+								<textElement textAlignment="Center" verticalAlignment="Middle"/>
+								<textFieldExpression><![CDATA[$V{SAMPLEDESC}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents/>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<columnGroup name="REQUEST_DESC" height="30">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{REQUESTDESC}]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents backcolor="#FFFFFF" mode="Opaque">
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" x="0" y="0" width="200" height="30" uuid="725a6328-ba09-4eb8-8679-570b033e99e0"/>
+								<textElement textAlignment="Center" verticalAlignment="Middle"/>
+								<textFieldExpression><![CDATA[$V{REQUEST_DESC}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents/>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<columnGroup name="SUPPLIER1" height="30">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[($F{U_SUPPLIER} == null ? "" : $F{U_SUPPLIER})
+ + ": "
+ + ($F{U_REFERENCE1} == null ? "" : $F{U_REFERENCE1})
+ + "/"
+ + ($F{U_BATCH1} == null ? "" : $F{U_BATCH1})]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents backcolor="#FFFFFF" mode="Opaque">
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" x="0" y="0" width="200" height="30" uuid="4d0705bd-4531-4368-8e57-46bc8a7c21d7"/>
+								<textElement textAlignment="Center" verticalAlignment="Middle"/>
+								<textFieldExpression><![CDATA[$V{SUPPLIER1}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents/>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<columnGroup name="SUPPLIER2" height="30">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[($F{U_SUPPLIER2} == null ? "" : $F{U_SUPPLIER2})
+ + ": "
+ + ($F{U_REFERENCE2} == null ? "" : $F{U_REFERENCE2})
+ + "/"
+ + ($F{U_BATCH2} == null ? "" : $F{U_BATCH2})]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents backcolor="#FFFFFF" mode="Opaque">
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" x="0" y="0" width="200" height="30" uuid="8626eded-7f46-4968-89dc-0d7e5ad4cd86"/>
+								<textElement textAlignment="Center" verticalAlignment="Middle"/>
+								<textFieldExpression><![CDATA[$V{SUPPLIER2}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents/>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<columnGroup name="SUPPLIER3" height="30">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[($F{U_SUPPLIER3} == null ? "" : $F{U_SUPPLIER3})
+ + ": "
+ + ($F{U_REFERENCE3} == null ? "" : $F{U_REFERENCE3})
+ + "/"
+ + ($F{U_BATCH3} == null ? "" : $F{U_BATCH3})]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents backcolor="#FFFFFF" mode="Opaque">
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" x="0" y="0" width="200" height="30" uuid="70313ed4-0486-4252-a8ca-0e6b874c8f3b"/>
+								<textElement textAlignment="Center" verticalAlignment="Middle"/>
+								<textFieldExpression><![CDATA[$V{SUPPLIER3}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents/>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<columnGroup name="group1" height="30">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[""]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents>
+							<textField>
+								<reportElement mode="Opaque" x="0" y="0" width="200" height="30" backcolor="#CCCCFF" uuid="5504a508-93ca-4961-84a9-fc644937c5ac"/>
+								<box>
+									<pen lineWidth="0.5"/>
+									<topPen lineWidth="0.5"/>
+									<leftPen lineWidth="0.0"/>
+									<bottomPen lineWidth="0.5"/>
+									<rightPen lineWidth="0.5"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle"/>
+								<textFieldExpression><![CDATA[$V{group1}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents/>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<measure name="DISPLAYVALUE_Nothing" class="java.lang.String">
+					<measureExpression><![CDATA[$F{PARAMTYPE}.equals( "Average" )
+    ? sapphire.custom.danoneworld.jasperreport.ResultFormat.formatResultWithNoDuplicates($F{RESULT})
+        .replaceAll("\\.", ",")
+    : $F{RESULT}.replaceAll("\\.", ",")]]></measureExpression>
+				</measure>
+				<crosstabCell width="200" height="30">
+					<cellContents backcolor="#FFFFFF" mode="Opaque">
+						<box>
+							<pen lineWidth="0.5"/>
+							<topPen lineWidth="0.5"/>
+							<leftPen lineWidth="0.5"/>
+							<bottomPen lineWidth="0.5"/>
+							<rightPen lineWidth="0.5"/>
+						</box>
+						<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+							<reportElement key="textField" stretchType="RelativeToBandHeight" x="0" y="0" width="200" height="30" uuid="e36b49f7-5a69-4c4b-8d98-97ee09c0737f"/>
+							<textElement textAlignment="Center" verticalAlignment="Middle"/>
+							<textFieldExpression><![CDATA[$V{DISPLAYVALUE_Nothing}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="0" height="30" columnTotalGroup="SAMPLEDESC">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="200" height="0" rowTotalGroup="PARAMETER">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PARAMETER" columnTotalGroup="SAMPLEDESC">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="30" columnTotalGroup="SAMPLE">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PARAMETER" columnTotalGroup="SAMPLE">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="30" columnTotalGroup="REQUEST">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PARAMETER" columnTotalGroup="REQUEST">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="30" columnTotalGroup="REQUEST_DESC">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PARAMETER" columnTotalGroup="REQUEST_DESC">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="30" columnTotalGroup="SUPPLIER1">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PARAMETER" columnTotalGroup="SUPPLIER1">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="30" columnTotalGroup="SUPPLIER2">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PARAMETER" columnTotalGroup="SUPPLIER2">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="30" columnTotalGroup="SUPPLIER3">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PARAMETER" columnTotalGroup="SUPPLIER3">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="200" height="0" rowTotalGroup="PARAMLISTID">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PARAMLISTID" columnTotalGroup="SUPPLIER3">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PARAMLISTID" columnTotalGroup="SUPPLIER2">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PARAMLISTID" columnTotalGroup="SUPPLIER1">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PARAMLISTID" columnTotalGroup="REQUEST_DESC">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PARAMLISTID" columnTotalGroup="REQUEST">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PARAMLISTID" columnTotalGroup="SAMPLEDESC">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PARAMLISTID" columnTotalGroup="SAMPLE">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell columnTotalGroup="group1">
+					<cellContents/>
+				</crosstabCell>
+				<crosstabCell rowTotalGroup="PARAMLISTID" columnTotalGroup="group1">
+					<cellContents/>
+				</crosstabCell>
+				<crosstabCell rowTotalGroup="PARAMETER" columnTotalGroup="group1">
+					<cellContents/>
+				</crosstabCell>
+				<whenNoDataCell>
+					<cellContents mode="Transparent"/>
+				</whenNoDataCell>
+			</crosstab>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band height="1" splitType="Stretch"/>
+	</pageFooter>
+	<lastPageFooter>
+		<band height="1" splitType="Stretch"/>
+	</lastPageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

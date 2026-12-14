@@ -1,0 +1,1611 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 5.5.0  -->
+<!-- 2022-10-13T17:17:20 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="EDP_Pallet_Decision_report" pageWidth="2100" pageHeight="595" orientation="Landscape" whenNoDataType="NoDataSection" columnWidth="2100" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" isIgnorePagination="true" uuid="085c3e44-0881-4b0e-bbc9-e1334c1f6534">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="danonewold"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.property.dataset.dialog.DatasetDialog.sash.w1" value="676"/>
+	<property name="com.jaspersoft.studio.property.dataset.dialog.DatasetDialog.sash.w2" value="316"/>
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<style name="Crosstab_CH" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+			<topPen lineWidth="0.5" lineColor="#000000"/>
+			<leftPen lineWidth="0.5" lineColor="#000000"/>
+			<bottomPen lineWidth="0.5" lineColor="#000000"/>
+			<rightPen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="Crosstab_CG" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+			<topPen lineWidth="0.5" lineColor="#000000"/>
+			<leftPen lineWidth="0.5" lineColor="#000000"/>
+			<bottomPen lineWidth="0.5" lineColor="#000000"/>
+			<rightPen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="Crosstab_CT" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+			<topPen lineWidth="0.5" lineColor="#000000"/>
+			<leftPen lineWidth="0.5" lineColor="#000000"/>
+			<bottomPen lineWidth="0.5" lineColor="#000000"/>
+			<rightPen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="Crosstab_CD" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+			<topPen lineWidth="0.5" lineColor="#000000"/>
+			<leftPen lineWidth="0.5" lineColor="#000000"/>
+			<bottomPen lineWidth="0.5" lineColor="#000000"/>
+			<rightPen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="ResultConditionStyle" mode="Opaque">
+		<conditionalStyle>
+			<conditionExpression><![CDATA[$V{Condition_MEASURE}.equalsIgnoreCase( "Pass" )]]></conditionExpression>
+			<style mode="Opaque" forecolor="#000000" backcolor="#3ECF2D"/>
+		</conditionalStyle>
+		<conditionalStyle>
+			<conditionExpression><![CDATA[$V{Condition_MEASURE}.equalsIgnoreCase( "Warning" )]]></conditionExpression>
+			<style mode="Opaque" forecolor="#000000" backcolor="#FFBB00"/>
+		</conditionalStyle>
+		<conditionalStyle>
+			<conditionExpression><![CDATA[$V{Condition_MEASURE}.equalsIgnoreCase( "Fail" )]]></conditionExpression>
+			<style mode="Opaque" forecolor="#000000" backcolor="#FF0703"/>
+		</conditionalStyle>
+	</style>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:/Users/bmairifi/JaspersoftWorkspace/reports/DANONEWORLD/EDP_Analytical_Report"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sql_join_condition" class="java.lang.String">
+		<defaultValueExpression><![CDATA[($P{laboratory}==null || $P{laboratory}.equals("") || $P{laboratory}.equals("''") ?
+"" : " join department securitydepartment_sample on securitydepartment_sample.departmentid = sdidata.u_departmentid " )
++
+($P{product_type}==null || $P{product_type}.equals("") || $P{product_type}.equals("''") ?
+"" : " join refvalue ref_producttype on ref_producttype.reftypeid = 'ProductType' and ref_producttype.refvalueid = S_PRODUCT.U_PRODUCTTYPE " )
++
+($P{product_status}==null || $P{product_status}.equals("") || $P{product_status}.equals("''") ?
+"" : " join refvalue ref_productstatus on ref_productstatus.reftypeid = 'ProductStatus' and ref_productstatus.refvalueid = S_PRODUCT.PRODUCTSTAGE ")
++
+($P{product_erp_code}==null || $P{product_erp_code}.equals("") || $P{product_erp_code}.equals("''") ?
+"" : " join u_erpcode u_erpcode_product on s_batch.productid = u_erpcode_product.u_keyid1 and u_erpcode_product.u_sdcid = 'Product' and u_erpcode_product.u_departmentid = s_batch.securitydepartment " )
++
+($P{sub_family_group}==null || $P{sub_family_group}.equals("") || $P{sub_family_group}.equals("''") ?
+"" : " join u_family u_family4 on s_product.u_family4 = u_family4.u_familyid and u_family4.familytype = '4' " )
++
+($P{family_group}==null || $P{family_group}.equals("") || $P{family_group}.equals("''") ?
+"" : " join u_family u_family3 on s_product.u_family3 = u_family3.u_familyid and u_family3.familytype = '3' " )
++
+($P{consumer_group}==null || $P{consumer_group}.equals("") || $P{consumer_group}.equals("''") ?
+"" : " join u_family U_FAMILY1 on s_product.u_family1 = U_FAMILY1.u_familyid and U_FAMILY1.familytype = '1' " )
++
+($P{consistency}==null || $P{consistency}.equals("") || $P{consistency}.equals("''") ?
+"" : " join u_family u_family6 on s_product.u_family6 = u_family6.u_familyid and u_family6.familytype = '6' " )
++
+($P{size_volume}==null || $P{size_volume}.equals("") || $P{size_volume}.equals("''") ?
+"" : " join u_family u_family2 on s_product.u_family2 = u_family2.u_familyid and u_family2.familytype = '2' " )
++
+($P{division}==null || $P{division}.equals("") || $P{division}.equals("''") ?
+"" : " join u_family u_family7 on s_product.u_family7 = u_family7.u_familyid and u_family7.familytype = '7' " )
++
+($P{material_group}==null || $P{material_group}.equals("") || $P{material_group}.equals("''") ?
+"" : " join u_family u_family5 on s_product.u_family5 = u_family5.u_familyid and u_family5.familytype = '5' " )
++
+($P{analysis_category}==null || $P{analysis_category}.equals("") || $P{analysis_category}.equals("''") ?
+"" : " join paramlist on sdidata.paramlistid = paramlist.paramlistid and sdidata.paramlistversionid = paramlist.paramlistversionid and sdidata.variantid = paramlist.variantid ")
++
+($P{analysis_code}==null || $P{analysis_code}.equals("") || $P{analysis_code}.equals("''") ?
+"" : " join paramlist paramlist1 on sdidata.paramlistid = paramlist1.paramlistid and sdidata.paramlistversionid = paramlist1.paramlistversionid and sdidata.variantid = paramlist1.variantid ")
++
+($P{incident_id}==null || $P{incident_id}.equals("") || $P{incident_id}.equals("''") ?
+"" : " join incident on incident.u_linkkeyid1 = s_batch.s_batchid " )
++
+($P{supplier_complaint}==null || $P{supplier_complaint}.equals("") || $P{supplier_complaint}.equals("''") ?
+"" : " join incident incident1 on incident1.u_linkkeyid1 = s_batch.s_batchid join workorder on workorder.sourcekeyid1 = incident1.incidentid and workorder.sourcesdcid = 'LV_Incdt' and workorder.u_category = 'Supplier complaint' ")]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sql_where_condition" class="java.lang.String">
+		<defaultValueExpression><![CDATA[($P{entering_start_date} == null || $P{entering_start_date}.toString().trim().equals("")?"":" and cast(s_qcbatch.dataentrydt as date)  >= '"+$P{entering_start_date}+"'")
++
+($P{entering_end_date} == null || $P{entering_end_date}.toString().trim().equals("")?"":" and cast(s_qcbatch.dataentrydt as date)  <= '" + $P{entering_end_date}+"")
++
+($P{production_line}==null || $P{production_line}.equals("") || $P{production_line}.equals("''") ?
+"" : " and s_batch.u_production_line in ('" +$P{production_line}.replaceAll("%3B","','").replaceAll(";","','") + "') ")
++
+($P{sample_point}==null || $P{sample_point}.equals("") || $P{sample_point}.equals("''") ?
+"" : " and s_samplepoint.u_label in ('" +$P{sample_point}.replaceAll("%3B","','").replaceAll(";","','") + "') ")
++
+($P{analysis_group} == null || $P{analysis_group}.equals("") || $P{analysis_group}.equals("''") ? "" :
+    "  and  s_qcbatch.s_qcbatchid in ('" + $P{analysis_group}.replaceAll(";","','").replaceAll("%3B","','") +"')")
++
+($P{recipe_batch} == null || $P{recipe_batch}.equals("") || $P{recipe_batch}.equals("''") ? "" :
+    " and s_batch.u_mesbatchid ='" +$P{recipe_batch}+"'")
++
+($P{recipe_sample} == null || $P{recipe_sample}.equals("") || $P{recipe_sample}.equals("''") ? "" :
+    " and s_sample.u_recipesample ='" +$P{recipe_sample}+"'")
++
+($P{sample_id}==null || $P{sample_id}.equals("") || $P{sample_id}.equals("''") ?
+"" : " and s_sample.s_sampleid in ('" +$P{sample_id}.replaceAll("%3B","','").replaceAll(";","','") + "') ")
++
+($P{mes_id}==null || $P{mes_id}.equals("") || $P{mes_id}.equals("''") ?
+"" : " and sdialias.aliasid in ('" +$P{mes_id}.replaceAll("%3B","','").replaceAll(";","','") + "') ")
++
+($P{local_erp_number}==null || $P{local_erp_number}.equals("") || $P{local_erp_number}.equals("''") ?
+"" : " and s_batch.u_erp_code = '" +$P{local_erp_number}+"' ")
++
+($P{batch_id}==null || $P{batch_id}.equals("") || $P{batch_id}.equals("''") ?
+"" : " and s_batch.s_batchid = '" +$P{batch_id}+ "' ")
++
+($P{laboratory}==null || $P{laboratory}.equals("") || $P{laboratory}.equals("''") ?
+"" : " and securitydepartment_sample.departmentid in ('" +$P{laboratory}.replaceAll("%3B","','").replaceAll(";","','") + "') ")
++
+($P{product_erp_code}==null || $P{product_erp_code}.equals("") || $P{product_erp_code}.equals("''") ?
+"" : " and u_erpcode_product.u_erpnumber = '" +$P{product_erp_code}+ "' ") 
++
+($P{batch_start_date} == null || $P{batch_start_date}.toString().trim().equals("")?"":" and cast(s_batch.createdt as date) >= '"+$P{batch_start_date}+"'")
++
+($P{batch_end_date} == null || $P{batch_end_date}.toString().trim().equals("")?"":" and cast(s_batch.createdt as date) <= '"+$P{batch_end_date}+"'")
++
+($P{batch_conformity}==null || $P{batch_conformity}.equals("") || $P{batch_conformity}.equals("''") ?
+"" : " and s_batch.u_conformity = '" +$P{batch_conformity}+ "'")
++
+($P{batch_status}==null || $P{batch_status}.equals("") || $P{batch_status}.equals("''") ?
+"" : " and s_batch.batchstatus = '"+$P{batch_status}+ "'")
++
+($P{supplier}==null || $P{supplier}.equals("") || $P{supplier}.equals("''") ?
+"" : " and s_batch.u_supplierid = '" +$P{supplier}+"'")
++
+($P{product_type}==null || $P{product_type}.equals("") || $P{product_type}.equals("''") ?
+"" : " and ref_producttype.refvalueid = '" +$P{product_type}+ "'")
++
+($P{product_status}==null || $P{product_status}.equals("") || $P{product_status}.equals("''") ?
+"" : " and ref_productstatus.refvalueid = '" +$P{product_status}+ "'")
++
+($P{sub_family_group}==null || $P{sub_family_group}.equals("") || $P{sub_family_group}.equals("''") ?
+"" : " and u_family4.u_familyid in ('" +$P{sub_family_group}.replaceAll("%3B","','").replaceAll(";","','") + "') ")
++
+($P{family_group}==null || $P{family_group}.equals("") || $P{family_group}.equals("''") ?
+"" : " and U_FAMILY3.u_familyid in ('" +$P{family_group}.replaceAll("%3B","','").replaceAll(";","','") + "') ")
++
+($P{consumer_group}==null || $P{consumer_group}.equals("") || $P{consumer_group}.equals("''") ?
+"" : " and U_FAMILY1.u_familyid in ('" +$P{consumer_group}.replaceAll("%3B","','").replaceAll(";","','") + "') ")
++
+($P{consistency}==null || $P{consistency}.equals("") || $P{consistency}.equals("''") ?
+"" : " and U_FAMILY6.u_familyid in ('" +$P{consistency}.replaceAll("%3B","','").replaceAll(";","','") + "') ")
++
+($P{size_volume}==null || $P{size_volume}.equals("") || $P{size_volume}.equals("''") ?
+"" : " and U_FAMILY2.u_familyid in ('" +$P{size_volume}.replaceAll("%3B","','").replaceAll(";","','") + "') ")
++
+($P{division}==null || $P{division}.equals("") || $P{division}.equals("''") ?
+"" : " and U_FAMILY7.u_familyid in ('" +$P{division}.replaceAll("%3B","','").replaceAll(";","','") + "') ")
++
+($P{material_group}==null || $P{material_group}.equals("") || $P{material_group}.equals("''") ?
+"" : " and U_FAMILY5.u_familyid in ('" +$P{material_group}.replaceAll("%3B","','").replaceAll(";","','") + "') ")
++
+($P{vendor_batch}==null || $P{vendor_batch}.equals("") || $P{vendor_batch}.equals("''") ?
+"" : " and s_batch.u_vendor_batch = '" +$P{vendor_batch}+ "'")
++
+($P{supplier_lot_number}==null || $P{supplier_lot_number}.equals("") || $P{supplier_lot_number}.equals("''") ?
+"" : " and S_BATCH.U_SUPPLIERLOTNUMBER = '" +$P{supplier_lot_number} + "'")
++
+($P{production_order_id}==null || $P{production_order_id}.equals("") || $P{production_order_id}.equals("''") ?
+"" : " and S_BATCH.U_WORKORDERID = '" +$P{production_order_id}+ "'")
++
+($P{purchase_order}==null || $P{purchase_order}.equals("") || $P{purchase_order}.equals("''") ?
+"" : " and S_BATCH.U_PURCHASE_ORDER = '" +$P{purchase_order}+ "'")
++
+($P{supplier_coa_number}==null || $P{supplier_coa_number}.equals("") || $P{supplier_coa_number}.equals("''") ?
+"" : " and S_BATCH.U_SUPPLIERCOANUMBER = '" +$P{supplier_coa_number}+ "'")
++
+($P{sample_type_id}==null || $P{sample_type_id}.equals("") || $P{sample_type_id}.equals("''") ?
+"" : " and S_SAMPLE.SAMPLETYPEID = '" +$P{sample_type_id}+ "'")
++
+($P{sample_status}==null || $P{sample_status}.equals("") || $P{sample_status}.equals("''") ?
+"" : " and S_SAMPLE.SAMPLESTATUS = '" +$P{sample_status}+ "'")
++
+($P{project_id}==null || $P{project_id}.equals("") || $P{project_id}.equals("''") ?
+"" : " and s_sample.projectid in ('" +$P{project_id}.replaceAll("%3B","','").replaceAll(";","','") + "') ")
++
+($P{carton_pallet_bag_number}==null || $P{carton_pallet_bag_number}.equals("") || $P{carton_pallet_bag_number}.equals("''") ?
+"" : " and S_SAMPLE.U_FIRST_CARTON = '" +$P{carton_pallet_bag_number} + "'")
++
+($P{sampling_start_date} == null || $P{sampling_start_date}.toString().trim().equals("")?"":" and cast(s_sample.u_sampling_dt as date) >= '"+$P{sampling_start_date}+"'")
++
+($P{sampling_end_date} == null || $P{sampling_end_date}.toString().trim().equals("")?"":" and cast(s_sample.u_sampling_dt as date) <= '"+$P{sampling_end_date}+"'")
++
+($P{analysis_category}==null || $P{analysis_category}.equals("") || $P{analysis_category}.equals("''") ?
+"" : " and paramlist.u_category = '" +$P{analysis_category}+ "'")
++
+($P{analysis_code}==null || $P{analysis_code}.equals("") || $P{analysis_code}.equals("''") ?
+"" : " and paramlist1.PARAMLISTID + '|' + paramlist1.PARAMLISTVERSIONID + '|' + paramlist1.VARIANTID + '|' + paramlist1.MODIFIABLEFLAG in ('" + $P{analysis_code}.replaceAll(";","','").replaceAll("%3B","','") + "') ")
++
+($P{parameter_code}==null || $P{parameter_code}.equals("") || $P{parameter_code}.equals("''") ?
+"" : " and PARAM.PARAMID in ('" + $P{parameter_code}.replaceAll(";","','").replaceAll("%3B","','") + "') ")
++
+($P{parameter_conformity}==null || $P{parameter_conformity}.equals("") || $P{parameter_conformity}.equals("''") ?
+"" : " and SDIDATAITEMSPEC.condition = '" +$P{parameter_conformity}+ "'")
++
+($P{incident_id}==null || $P{incident_id}.equals("") || $P{incident_id}.equals("''") ?
+"" : " and INCIDENT.INCIDENTID in ('" +$P{incident_id}.replaceAll("%3B","','").replaceAll(";","','") + "') ")
++
+($P{supplier_complaint}==null || $P{supplier_complaint}.equals("") || $P{supplier_complaint}.equals("''") ?
+"" : " and WORKORDER.U_SUPCOMPLSENT = '" +$P{supplier_complaint}+ "'")
++
+($P{supplier_site_code}==null || $P{supplier_site_code}.equals("") || $P{supplier_site_code}.equals("''") ?
+"" : " and S_BATCH.U_SUPPLIERSITEID in ('" +$P{supplier_site_code}.replaceAll("%3B","','").replaceAll(";","','") + "') ")
++
+($P{pallets_code}==null || $P{pallets_code}.equals("") || $P{pallets_code}.equals("''") ?
+"" : " and u_pallet.u_palletid in ('" +$P{pallets_code}.replaceAll("%3B","','").replaceAll(";","','") + "') ")]]></defaultValueExpression>
+	</parameter>
+	<parameter name="laboratory" class="java.lang.String">
+		<parameterDescription><![CDATA[]]></parameterDescription>
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="batch_site" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="collection_start_date" class="java.util.Date">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="collection_end_date" class="java.util.Date">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="entering_start_date" class="java.util.Date"/>
+	<parameter name="entering_end_date" class="java.util.Date"/>
+	<parameter name="production_line" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sample_point" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="analysis_group" class="java.lang.String" nestedType="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="recipe_batch" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="recipe_sample" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sample_id" class="java.lang.String" nestedType="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="mes_id" class="java.lang.String" nestedType="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="local_erp_number" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="batch_id" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="product_erp_code" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="batch_start_date" class="java.util.Date"/>
+	<parameter name="batch_end_date" class="java.util.Date"/>
+	<parameter name="batch_conformity" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="batch_status" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="supplier" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="product_type" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="product_status" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sub_family_group" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="family_group" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="consumer_group" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="consistency" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="size_volume" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="division" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="material_group" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="vendor_batch" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="supplier_lot_number" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="production_order_id" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="purchase_order" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="supplier_coa_number" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sample_type_id" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sample_status" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="project_id" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="carton_pallet_bag_number" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sampling_start_date" class="java.util.Date"/>
+	<parameter name="sampling_end_date" class="java.util.Date"/>
+	<parameter name="analysis_category" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="analysis_code" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="parameter_code" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="parameter_conformity" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="incident_id" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="supplier_complaint" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="supplier_site_code" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pallets_code" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select
+distinct
+--Production Order
+s_samplepoint.u_label as "ProductionLine"
+,s_batch.u_workorderid as "ProductionOrder"
+,s_product.s_productid as "ProductID"
+,s_product.productdesc as "ProductDescription"
+
+--Pallets
+,u_pallet.ssccnumber as "SSCC"
+,u_pallet.productiondt as "PalletDateAndTime"
+
+--Samples
+,s_sample.s_sampleid as "Samples"
+,sdialias.aliasid as "MESID"
+,s_sample.sampledesc as "Description"
+,s_sample.collectiondt as "CollectionDateAndTime"
+,s_sample.u_sampling_dt as "SamplingDate"
+,s_sample.u_sampling_notes as "SamplingNotes"
+
+--Results
+,sdidataitem.PARAMID as "Parameter"
+,isnull(sdidataitemspec.condition,' ') as "Condition"
+,sdidataitem.displayvalue as "Result"
+,'Results' as "ResultLabel" 
+
+from
+s_sample
+
+join s_batch 
+    on  s_sample.batchid = s_batch.s_batchid
+
+join sdidata 
+    on sdidata.keyid1 = s_sample.s_sampleid and sdidata.sdcid = 'Sample'
+    
+left join s_qcbatch on sdidata.s_qcbatchid=s_qcbatch.s_qcbatchid
+             and sdidata.sdcid = 'Sample'
+
+join sdidataitem                
+    on  sdidataitem.sdcid=sdidata.sdcid
+    and sdidataitem.paramlistid=sdidata.paramlistid
+    and sdidataitem.paramlistversionid=sdidata.paramlistversionid
+    and sdidataitem.variantid=sdidata.variantid
+    and sdidataitem.keyid1=sdidata.keyid1
+    and sdidataitem.dataset=sdidata.dataset
+
+join param                      
+    on param.paramid = sdidataitem.paramid
+
+left join s_samplepoint         
+    on s_samplepoint.s_samplepointid = s_batch.u_production_line
+
+left join s_product             
+    on s_batch.productid = s_product.s_productid
+    and s_batch.productversionid = s_product.s_productversionid
+
+left join u_pallet
+	on u_pallet.batchid = s_batch.s_batchid
+	and u_pallet.u_palletid = s_sample.u_palletid
+
+left join sdialias              
+    on sdialias.sdcid='Sample' 
+    and sdialias.keyid1=s_sample.s_sampleid 
+    and sdialias.aliastype='MESSampleID'
+
+left JOIN SDIDATAITEMSPEC       
+    on SDIDATAITEMSPEC.SDCID=SDIDATAITEM.SDCID
+    and SDIDATAITEMSPEC.PARAMLISTID=SDIDATAITEM.PARAMLISTID
+    and SDIDATAITEMSPEC.PARAMLISTVERSIONID=SDIDATAITEM.PARAMLISTVERSIONID
+    and SDIDATAITEMSPEC.VARIANTID=SDIDATAITEM.VARIANTID
+    and SDIDATAITEMSPEC.KEYID1=SDIDATAITEM.KEYID1
+    and SDIDATAITEMSPEC.DATASET=SDIDATAITEM.DATASET
+    and SDIDATAITEMSPEC.PARAMID=SDIDATAITEM.PARAMID
+    and SDIDATAITEMSPEC.PARAMTYPE=SDIDATAITEM.PARAMTYPE
+    and SDIDATAITEMSPEC.REPLICATEID=SDIDATAITEM.REPLICATEID
+    
+    
+--Conditional joins
+$P!{sql_join_condition}
+
+where
+s_batch.securitydepartment = $P{batch_site} 
+ and cast(s_sample.collectiondt as date) >=  $P{collection_start_date}
+ and cast(s_sample.collectiondt as date) <=  $P{collection_end_date} 
+ and DATEADD(MINUTE, 15, s_sample.collectiondt) >= u_pallet.productiondt
+ 
+ --Conditional where
+ $P!{sql_where_condition}
+ 
+ order by s_samplepoint.u_label ,s_sampleid]]>
+	</queryString>
+	<field name="ProductionLine" class="java.lang.String"/>
+	<field name="ProductionOrder" class="java.lang.String"/>
+	<field name="ProductID" class="java.lang.String"/>
+	<field name="ProductDescription" class="java.lang.String"/>
+	<field name="SSCC" class="java.lang.String"/>
+	<field name="PalletDateAndTime" class="java.sql.Timestamp"/>
+	<field name="Samples" class="java.lang.String"/>
+	<field name="MESID" class="java.lang.String"/>
+	<field name="Description" class="java.lang.String"/>
+	<field name="CollectionDateAndTime" class="java.sql.Timestamp"/>
+	<field name="SamplingDate" class="java.sql.Timestamp"/>
+	<field name="SamplingNotes" class="java.lang.String"/>
+	<field name="Parameter" class="java.lang.String"/>
+	<field name="Condition" class="java.lang.String"/>
+	<field name="Result" class="java.lang.String"/>
+	<field name="ResultLabel" class="java.lang.String"/>
+	<pageHeader>
+		<band height="120" splitType="Stretch">
+			<textField isStretchWithOverflow="true" pattern="MM/dd/yyyy" isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="180" y="20" width="170" height="20" uuid="358a6093-03a5-4943-b1cc-36b7b5d2a237"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2(new Date(), (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="180" y="100" width="170" height="20" uuid="e5ac6172-4dd3-40fd-810b-44d90ea0837c"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{laboratory}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement positionType="Float" x="0" y="0" width="350" height="20" uuid="6279b1bd-6c34-424f-ab64-fbaeb7077a1f"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[EDP - Analytical Report]]></text>
+			</staticText>
+			<staticText>
+				<reportElement positionType="Float" x="0" y="100" width="180" height="20" uuid="916d69ba-df0f-4dca-b65d-f570137cd897"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<text><![CDATA[Laboratory]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" pattern="MM/dd/yyyy hh:mm" isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="180" y="60" width="170" height="20" uuid="20da74e5-0502-4c1a-810b-ae191f9b5998"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{collection_end_date}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="180" y="80" width="170" height="20" uuid="20fdc3a9-7a37-4e15-89cd-807647bfc51e"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{batch_site}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement positionType="Float" x="0" y="20" width="180" height="20" uuid="0bcb25be-6e23-45a0-9ca4-07cb6632f547"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<text><![CDATA[Creation Date]]></text>
+			</staticText>
+			<staticText>
+				<reportElement positionType="Float" x="0" y="40" width="180" height="20" uuid="82615b5b-43f4-43e0-b7ea-a0f7087f2bca"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<text><![CDATA[Collection Date and Time Start]]></text>
+			</staticText>
+			<staticText>
+				<reportElement positionType="Float" x="0" y="60" width="180" height="20" uuid="b425ab40-de8f-4a67-92b2-65a441831687"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<text><![CDATA[Collection Date and Time End]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" pattern="MM/dd/yyyy hh:mm" isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="180" y="40" width="170" height="20" uuid="00b7f364-8459-45f2-babe-7ea36ab7f448"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{collection_start_date}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement positionType="Float" x="0" y="80" width="180" height="20" uuid="8c848016-93f4-4742-8466-2b9705dfc08a"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<text><![CDATA[Department]]></text>
+			</staticText>
+		</band>
+	</pageHeader>
+	<summary>
+		<band height="220" splitType="Stretch">
+			<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+			<crosstab>
+				<reportElement mode="Transparent" x="0" y="20" width="2070" height="200" isPrintWhenDetailOverflows="true" backcolor="#FFFFFF" uuid="d041020a-a37b-4f8c-9a99-e18fd4be65fe">
+					<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.VerticalRowLayout"/>
+					<property name="com.jaspersoft.studio.crosstab.style.header" value="Crosstab_CH"/>
+					<property name="com.jaspersoft.studio.crosstab.style.group" value="Crosstab_CG"/>
+					<property name="com.jaspersoft.studio.crosstab.style.total" value="Crosstab_CT"/>
+					<property name="com.jaspersoft.studio.crosstab.style.detail" value="Crosstab_CD"/>
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<property name="com.jaspersoft.studio.unit.y" value="pixel"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<crosstabParameter name="SAPPHIRE_USERTIMEZONE" class="sun.util.calendar.ZoneInfo"/>
+				<parametersMapExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}]]></parametersMapExpression>
+				<crosstabHeaderCell>
+					<cellContents mode="Opaque" style="Crosstab_CD">
+						<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.FreeLayout"/>
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<staticText>
+							<reportElement mode="Opaque" x="0" y="0" width="710" height="30" backcolor="#F8CBAD" uuid="fa5d0af6-b34f-46fe-b49b-da45de8c2aa4">
+								<property name="com.jaspersoft.studio.unit.height" value="px"/>
+							</reportElement>
+							<box>
+								<pen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial" size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Production Order]]></text>
+						</staticText>
+						<staticText>
+							<reportElement mode="Opaque" x="0" y="30" width="120" height="150" backcolor="#F8CBAD" uuid="35900fbf-276c-45c3-a2d6-7a1e7225b789">
+								<property name="com.jaspersoft.studio.unit.height" value="px"/>
+							</reportElement>
+							<box>
+								<pen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial" size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Production Line]]></text>
+						</staticText>
+						<staticText>
+							<reportElement mode="Opaque" x="120" y="30" width="120" height="150" backcolor="#F8CBAD" uuid="8a468ffc-7d3b-46e8-84ce-3af3b48c38c3">
+								<property name="com.jaspersoft.studio.unit.height" value="px"/>
+							</reportElement>
+							<box>
+								<pen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial" size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Production Order]]></text>
+						</staticText>
+						<staticText>
+							<reportElement mode="Opaque" x="240" y="30" width="110" height="150" backcolor="#F8CBAD" uuid="f018654d-9a2d-4c86-8719-71502ba971d8">
+								<property name="com.jaspersoft.studio.unit.height" value="px"/>
+							</reportElement>
+							<box>
+								<pen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial" size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Product ID]]></text>
+						</staticText>
+						<staticText>
+							<reportElement mode="Opaque" x="350" y="30" width="360" height="150" backcolor="#F8CBAD" uuid="69cd07b6-58f4-4ede-8ba0-2c67e4b8d6af">
+								<property name="com.jaspersoft.studio.unit.height" value="px"/>
+							</reportElement>
+							<box>
+								<pen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial" size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Product Description]]></text>
+						</staticText>
+						<staticText>
+							<reportElement mode="Opaque" x="710" y="0" width="270" height="30" backcolor="#F8CBAD" uuid="2194f185-3d01-4de1-89e1-4fab6275c74d">
+								<property name="com.jaspersoft.studio.unit.height" value="px"/>
+							</reportElement>
+							<box>
+								<pen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial" size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Pallets]]></text>
+						</staticText>
+						<staticText>
+							<reportElement mode="Opaque" x="710" y="30" width="150" height="150" backcolor="#F8CBAD" uuid="836194d1-f1c5-4a2b-9582-2cc7dab3e310">
+								<property name="com.jaspersoft.studio.unit.height" value="px"/>
+							</reportElement>
+							<box>
+								<pen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial" size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Pallet Date and Time]]></text>
+						</staticText>
+						<staticText>
+							<reportElement mode="Opaque" x="860" y="30" width="120" height="150" backcolor="#F8CBAD" uuid="9888e236-0c50-42bb-abf8-81fc7c534d35">
+								<property name="com.jaspersoft.studio.unit.height" value="px"/>
+							</reportElement>
+							<box>
+								<pen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial" size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[SSCC]]></text>
+						</staticText>
+						<staticText>
+							<reportElement mode="Opaque" x="980" y="0" width="1040" height="30" backcolor="#F8CBAD" uuid="c10e49c3-b921-4ac1-8302-b4fa95c66719">
+								<property name="com.jaspersoft.studio.unit.height" value="px"/>
+							</reportElement>
+							<box>
+								<pen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial" size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Samples]]></text>
+						</staticText>
+						<staticText>
+							<reportElement mode="Opaque" x="980" y="30" width="130" height="150" backcolor="#F8CBAD" uuid="0b01d29e-4ce5-45dc-9e69-e4f9d0d446f3">
+								<property name="com.jaspersoft.studio.unit.height" value="px"/>
+							</reportElement>
+							<box>
+								<pen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial" size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Samples]]></text>
+						</staticText>
+						<staticText>
+							<reportElement mode="Opaque" x="1110" y="30" width="100" height="150" backcolor="#F8CBAD" uuid="55c429a9-d3b7-455d-aa12-7ab9b7aa0b1e">
+								<property name="com.jaspersoft.studio.unit.height" value="px"/>
+							</reportElement>
+							<box>
+								<pen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial" size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[MES ID]]></text>
+						</staticText>
+						<staticText>
+							<reportElement mode="Opaque" x="1210" y="30" width="360" height="150" backcolor="#F8CBAD" uuid="053d3d60-cace-4d43-ba73-d5f0b4d477f1">
+								<property name="com.jaspersoft.studio.unit.height" value="px"/>
+							</reportElement>
+							<box>
+								<pen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial" size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Description]]></text>
+						</staticText>
+						<staticText>
+							<reportElement mode="Opaque" x="1570" y="30" width="150" height="150" backcolor="#F8CBAD" uuid="fcf01fa5-ba0f-47e3-9fd7-bcf6ac9729ca">
+								<property name="com.jaspersoft.studio.unit.height" value="px"/>
+							</reportElement>
+							<box>
+								<pen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial" size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Collection Date and Time]]></text>
+						</staticText>
+						<staticText>
+							<reportElement mode="Opaque" x="1720" y="30" width="150" height="150" backcolor="#F8CBAD" uuid="9aefd3fe-eddf-4ef5-b2f3-c25723a3dd67">
+								<property name="com.jaspersoft.studio.unit.height" value="px"/>
+							</reportElement>
+							<box>
+								<pen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial" size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Sampling Date and Time]]></text>
+						</staticText>
+						<staticText>
+							<reportElement mode="Opaque" x="1870" y="30" width="150" height="150" backcolor="#F8CBAD" uuid="6ba88c6d-39c6-4d6f-8c4d-1a2699e92153">
+								<property name="com.jaspersoft.studio.unit.height" value="px"/>
+							</reportElement>
+							<box>
+								<pen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial" size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Sampling Notes]]></text>
+						</staticText>
+					</cellContents>
+				</crosstabHeaderCell>
+				<rowGroup name="SamplesId" width="0">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{ProductionLine}+$F{Samples}+$F{ProductionOrder}+$F{ProductID}+$F{ProductDescription}+$F{SSCC}+$F{PalletDateAndTime}+$F{MESID}+$F{Description}+$F{CollectionDateAndTime}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents mode="Opaque" style="Crosstab_CH">
+							<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
+							<textField>
+								<reportElement x="0" y="0" width="0" height="20" uuid="04d95d61-5ad9-461a-b334-872d9fcc1158"/>
+								<textFieldExpression><![CDATA[$V{SamplesId}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents>
+							<staticText>
+								<reportElement x="0" y="0" width="0" height="0" uuid="0c83ae0e-ff1f-420a-99e8-e33ddceaf794"/>
+								<text><![CDATA[Total SamplesId]]></text>
+							</staticText>
+						</cellContents>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="ProductionLine" width="120">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{ProductionLine}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents backcolor="#FCE4D6" mode="Opaque" style="Crosstab_CH">
+							<box>
+								<pen lineWidth="0.5"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="0" width="120" height="20" backcolor="#FFFFFF" uuid="b9d0d7de-6f12-4553-bd0e-efba4e746b41"/>
+								<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0">
+									<pen lineWidth="0.5"/>
+									<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								</box>
+								<textElement>
+									<font fontName="Arial" size="10"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{ProductionLine}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents>
+							<staticText>
+								<reportElement x="0" y="0" width="0" height="0" uuid="8b1c87b9-3c8c-48b3-9756-53730c975814"/>
+								<text><![CDATA[Total ProductionLine]]></text>
+							</staticText>
+						</cellContents>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="ProductionOrder" width="120">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{ProductionOrder}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents backcolor="#FCE4D6" mode="Opaque" style="Crosstab_CH">
+							<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.FreeLayout"/>
+							<box>
+								<pen lineWidth="0.5"/>
+							</box>
+							<textField isBlankWhenNull="true">
+								<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="0" width="120" height="20" backcolor="#FFFFFF" uuid="29569ad2-d6ef-415c-962f-b30e5c99753c"/>
+								<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0">
+									<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								</box>
+								<textElement>
+									<font fontName="Arial" size="10"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{ProductionOrder}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents>
+							<staticText>
+								<reportElement x="0" y="0" width="0" height="0" uuid="38fca4a6-5007-41ea-8ff8-7fa884c1ac30"/>
+								<text><![CDATA[Total ProductionOrder]]></text>
+							</staticText>
+						</cellContents>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="ProductID" width="110">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{ProductID}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents backcolor="#FCE4D6" mode="Opaque" style="Crosstab_CH">
+							<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.FreeLayout"/>
+							<box>
+								<pen lineWidth="0.5"/>
+							</box>
+							<textField isBlankWhenNull="true">
+								<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="0" width="110" height="20" backcolor="#FFFFFF" uuid="c1744fd5-6700-44e6-ae7d-15a84c4c9ba2"/>
+								<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0">
+									<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								</box>
+								<textElement>
+									<font fontName="Arial" size="10"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{ProductID}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents>
+							<staticText>
+								<reportElement x="0" y="0" width="0" height="0" uuid="44ef4a77-880a-466d-9c24-50a7e580db61"/>
+								<text><![CDATA[Total ProductID]]></text>
+							</staticText>
+						</cellContents>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="ProductDescription" width="360">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{ProductDescription}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents backcolor="#FCE4D6" mode="Opaque" style="Crosstab_CH">
+							<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.FreeLayout"/>
+							<box>
+								<pen lineWidth="0.5"/>
+							</box>
+							<textField isBlankWhenNull="true">
+								<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="0" width="360" height="20" backcolor="#FFFFFF" uuid="77203550-f572-4d6e-8eb3-fbb0a1c0ae25"/>
+								<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0">
+									<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								</box>
+								<textElement>
+									<font fontName="Arial" size="10"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{ProductDescription}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents>
+							<staticText>
+								<reportElement x="0" y="0" width="0" height="0" uuid="8e38e6f8-6935-4ecc-a113-6a7e8011243d"/>
+								<text><![CDATA[Total ProductDescription]]></text>
+							</staticText>
+						</cellContents>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="PalletDateAndTime" width="150">
+					<bucket class="java.sql.Timestamp">
+						<bucketExpression><![CDATA[$F{PalletDateAndTime} == null ?$F{PalletDateAndTime}: sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($F{PalletDateAndTime}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents backcolor="#FCE4D6" mode="Opaque" style="Crosstab_CH">
+							<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.FreeLayout"/>
+							<box>
+								<pen lineWidth="0.5"/>
+							</box>
+							<textField pattern="dd/MM/yyyy HH:mm:ss" isBlankWhenNull="true">
+								<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="0" width="150" height="20" backcolor="#FFFFFF" uuid="82511879-5085-46e7-a318-a0382ba09cad"/>
+								<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0">
+									<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								</box>
+								<textElement>
+									<font fontName="Arial" size="10"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{PalletDateAndTime}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents>
+							<staticText>
+								<reportElement x="0" y="0" width="0" height="0" uuid="dca13be8-f19b-4ad8-9d33-f1c11e21e95b"/>
+								<text><![CDATA[Total SSCC]]></text>
+							</staticText>
+						</cellContents>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="SSCC" width="120">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{SSCC}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents backcolor="#FCE4D6" mode="Opaque" style="Crosstab_CH">
+							<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.FreeLayout"/>
+							<box>
+								<pen lineWidth="0.5"/>
+							</box>
+							<textField pattern="" isBlankWhenNull="true">
+								<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="0" width="120" height="20" backcolor="#FFFFFF" uuid="7ab39fb0-f865-428b-a45d-091fb9da8beb">
+									<property name="com.jaspersoft.studio.unit.x" value="pixel"/>
+									<property name="com.jaspersoft.studio.unit.y" value="pixel"/>
+									<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
+								</reportElement>
+								<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0">
+									<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								</box>
+								<textElement>
+									<font fontName="Arial" size="10"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{SSCC}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents>
+							<staticText>
+								<reportElement x="0" y="0" width="0" height="0" uuid="84f973c7-2a9a-4089-a721-1f31c2c498d5"/>
+								<text><![CDATA[Total PalletDateAndTime]]></text>
+							</staticText>
+						</cellContents>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="Samples" width="130">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{Samples}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents backcolor="#FCE4D6" mode="Opaque" style="Crosstab_CH">
+							<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.FreeLayout"/>
+							<box>
+								<pen lineWidth="0.5"/>
+							</box>
+							<textField isBlankWhenNull="true">
+								<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="0" width="130" height="20" backcolor="#FFFFFF" uuid="6357816d-5ed7-4deb-a961-5bfcf2eeaace"/>
+								<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0">
+									<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								</box>
+								<textElement>
+									<font fontName="Arial" size="10"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{Samples}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents>
+							<staticText>
+								<reportElement x="0" y="0" width="0" height="0" uuid="33e2069c-b5ce-4223-b7cd-a9a334c69220"/>
+								<text><![CDATA[Total Samples]]></text>
+							</staticText>
+						</cellContents>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="MESID" width="100">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{MESID}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents backcolor="#FCE4D6" mode="Opaque" style="Crosstab_CH">
+							<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.FreeLayout"/>
+							<box>
+								<pen lineWidth="0.5"/>
+							</box>
+							<textField isBlankWhenNull="true">
+								<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="0" width="100" height="20" backcolor="#FFFFFF" uuid="c0478e57-8371-4934-ba56-6221e5566e21"/>
+								<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0">
+									<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								</box>
+								<textElement>
+									<font fontName="Arial" size="10"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{MESID}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents>
+							<staticText>
+								<reportElement x="0" y="0" width="0" height="0" uuid="77bb313e-0ef7-4039-aef6-189dd85300f4"/>
+								<text><![CDATA[Total MESID]]></text>
+							</staticText>
+						</cellContents>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="Description" width="360">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{Description}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents backcolor="#FCE4D6" mode="Opaque" style="Crosstab_CH">
+							<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.FreeLayout"/>
+							<box>
+								<pen lineWidth="0.5"/>
+							</box>
+							<textField isBlankWhenNull="true">
+								<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="0" width="360" height="20" backcolor="#FFFFFF" uuid="f4d94539-3f60-4d21-9fd7-ea8d62560c0a"/>
+								<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0">
+									<pen lineWidth="0.5"/>
+								</box>
+								<textElement>
+									<font fontName="Arial" size="10"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{Description}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents>
+							<staticText>
+								<reportElement x="0" y="0" width="0" height="0" uuid="64b6a310-57e2-496f-9a0c-005a9134a1a4"/>
+								<text><![CDATA[Total Description]]></text>
+							</staticText>
+						</cellContents>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="CollectionDateAndTime" width="150">
+					<bucket class="java.sql.Timestamp">
+						<bucketExpression><![CDATA[$F{CollectionDateAndTime} == null ? $F{CollectionDateAndTime} : sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($F{CollectionDateAndTime}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents backcolor="#FCE4D6" mode="Opaque" style="Crosstab_CH">
+							<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.FreeLayout"/>
+							<box>
+								<pen lineWidth="0.5"/>
+							</box>
+							<textField pattern="dd/MM/yyyy HH:mm:ss" isBlankWhenNull="true">
+								<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="0" width="150" height="20" backcolor="#FFFFFF" uuid="086d21bb-010b-4849-acd2-8b3aed6e5785"/>
+								<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0">
+									<pen lineWidth="0.5"/>
+								</box>
+								<textElement>
+									<font fontName="Arial" size="10"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{CollectionDateAndTime}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents>
+							<staticText>
+								<reportElement x="0" y="0" width="0" height="0" uuid="e5d727a5-02b4-4f08-9c1c-e9ff6e236a88"/>
+								<text><![CDATA[Total CollectionDateAndTime]]></text>
+							</staticText>
+						</cellContents>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="SamplingDate" width="150">
+					<bucket class="java.sql.Timestamp">
+						<bucketExpression><![CDATA[$F{SamplingDate} == null ? $F{SamplingDate} : sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($F{SamplingDate}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents backcolor="#FCE4D6" mode="Opaque" style="Crosstab_CH">
+							<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
+							<textField pattern="dd/MM/yyyy HH:mm:ss" isBlankWhenNull="true">
+								<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="0" width="150" height="20" uuid="442aba11-7bd9-40cb-9199-da5d6f875292"/>
+								<box>
+									<pen lineWidth="0.5"/>
+								</box>
+								<textElement verticalAlignment="Top">
+									<font fontName="Arial" size="10"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{SamplingDate}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents mode="Opaque" style="Crosstab_CG">
+							<staticText>
+								<reportElement x="0" y="0" width="0" height="0" uuid="ed056e5d-fe72-4a02-96d9-79d43bd1cc16"/>
+								<text><![CDATA[Total SamplingDate]]></text>
+							</staticText>
+						</cellContents>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="SamplingNotes" width="150">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{SamplingNotes}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents backcolor="#FCE4D6" mode="Opaque" style="Crosstab_CH">
+							<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="0" width="150" height="20" uuid="7812916a-8823-452b-a94f-a0d2eb44bf7d"/>
+								<box>
+									<pen lineWidth="0.5"/>
+								</box>
+								<textElement verticalAlignment="Top">
+									<font fontName="Arial" size="10"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{SamplingNotes}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents mode="Opaque" style="Crosstab_CG">
+							<staticText>
+								<reportElement x="0" y="0" width="0" height="20" uuid="e73d063e-6525-4728-8c16-734a11f064ba"/>
+								<text><![CDATA[Total SamplingNotes]]></text>
+							</staticText>
+						</cellContents>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<columnGroup name="ResultLabel" height="30">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{ResultLabel}]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents backcolor="#F8CBAD" mode="Opaque" style="Crosstab_CH">
+							<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.FreeLayout"/>
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+							<textField>
+								<reportElement x="0" y="0" width="48" height="30" uuid="10164817-4d54-4893-b0df-4a23a2512435">
+									<property name="com.jaspersoft.studio.unit.width" value="px"/>
+								</reportElement>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Arial" size="10"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{ResultLabel}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents mode="Opaque" style="Crosstab_CG">
+							<staticText>
+								<reportElement x="0" y="0" width="0" height="0" uuid="eb12a7c7-af63-421c-808c-7429a1415f29"/>
+								<text><![CDATA[Total ResultLabel]]></text>
+							</staticText>
+						</cellContents>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<columnGroup name="Parameter" height="150">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{Parameter}]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents backcolor="#F8CBAD" mode="Opaque" style="Crosstab_CH">
+							<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.FreeLayout"/>
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+							<textField>
+								<reportElement x="0" y="0" width="48" height="150" uuid="163ebec3-c06a-4b96-87f9-4934711b2183"/>
+								<textElement textAlignment="Center" verticalAlignment="Middle" rotation="Left">
+									<font fontName="Arial" size="10"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{Parameter}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents>
+							<staticText>
+								<reportElement x="0" y="0" width="0" height="0" uuid="873894a6-7be0-4ee3-b8f7-6b5a208bbfdf"/>
+								<text><![CDATA[Total Parameter]]></text>
+							</staticText>
+						</cellContents>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<measure name="Condition_MEASURE" class="java.lang.String">
+					<measureExpression><![CDATA[$F{Condition}]]></measureExpression>
+				</measure>
+				<measure name="Result" class="java.lang.String">
+					<measureExpression><![CDATA[$F{Result}]]></measureExpression>
+				</measure>
+				<crosstabCell width="48" height="20">
+					<cellContents mode="Opaque" style="Crosstab_CD">
+						<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.FreeLayout"/>
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						<box>
+							<pen lineWidth="0.5"/>
+						</box>
+						<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+							<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="0" width="48" height="20" backcolor="#FFFFFF" uuid="d528bf7c-d4bc-4636-b6e8-e4f4e328038a">
+								<printWhenExpression><![CDATA[new Boolean($V{Result} != null)]]></printWhenExpression>
+							</reportElement>
+							<box topPadding="2" leftPadding="2">
+								<pen lineWidth="0.5"/>
+							</box>
+							<textElement>
+								<font fontName="Arial" size="10"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{Result}]]></textFieldExpression>
+						</textField>
+						<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+							<reportElement stretchType="RelativeToBandHeight" mode="Opaque" x="0" y="0" width="48" height="20" forecolor="#999999" backcolor="#999999" uuid="7dd89b5e-6fc1-4f82-ace3-ed5698f68da5">
+								<printWhenExpression><![CDATA[new Boolean($V{Result} == null)]]></printWhenExpression>
+							</reportElement>
+							<box topPadding="2" leftPadding="2">
+								<pen lineWidth="0.5"/>
+							</box>
+							<textElement>
+								<font fontName="Arial" size="10"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{Result}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" columnTotalGroup="Parameter">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="86ae87a5-e63d-42b6-954a-c2c7b428e30f"/>
+							<textFieldExpression><![CDATA[$V{Condition_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="ProductionLine">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="ce2f60a9-ba07-451a-bed3-eec71d740331"/>
+							<textFieldExpression><![CDATA[$V{Condition_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="ProductionLine" columnTotalGroup="Parameter">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="1159a2b8-d57f-4e81-834e-85d026cc166e"/>
+							<textFieldExpression><![CDATA[$V{Condition_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="ProductionOrder">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="3255d4f2-10f9-4971-b2eb-455570cbf525"/>
+							<textFieldExpression><![CDATA[$V{Condition_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="ProductionOrder" columnTotalGroup="Parameter">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="82c1931b-86d2-456d-93bf-81a8412e0617"/>
+							<textFieldExpression><![CDATA[$V{Condition_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="ProductID">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="01177c2a-1346-4cb0-ab28-6ed225d23469"/>
+							<textFieldExpression><![CDATA[$V{Condition_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="ProductID" columnTotalGroup="Parameter">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="933c6b75-64a3-4596-a829-bbe79f9cd6e7"/>
+							<textFieldExpression><![CDATA[$V{Condition_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="ProductDescription">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="aacbd97d-d6d6-4e9b-b87d-057e0e9a111b"/>
+							<textFieldExpression><![CDATA[$V{Condition_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="ProductDescription" columnTotalGroup="Parameter">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="a0db5875-ed5b-459b-b5c8-4b5424b84e45"/>
+							<textFieldExpression><![CDATA[$V{Condition_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="SSCC">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="f1949b50-080f-40e5-b5ba-c14a6114cdde"/>
+							<textFieldExpression><![CDATA[$V{Condition_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="SSCC" columnTotalGroup="Parameter">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="6c1ae898-a737-4348-a3d6-0a938357f5c9"/>
+							<textFieldExpression><![CDATA[$V{Condition_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="PalletDateAndTime">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="0518bcf0-2851-4045-b578-8818bbd8ec0a"/>
+							<textFieldExpression><![CDATA[$V{Condition_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="PalletDateAndTime" columnTotalGroup="Parameter">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="267da94c-eda7-4b7d-b755-14dfb75d96ed"/>
+							<textFieldExpression><![CDATA[$V{Condition_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="Samples">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="8edfd5ea-85e2-4de5-b59f-dd25ade7dce5"/>
+							<textFieldExpression><![CDATA[$V{Condition_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="Samples" columnTotalGroup="Parameter">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="a34dae09-8da3-4c3e-b3ee-46347d25453b"/>
+							<textFieldExpression><![CDATA[$V{Condition_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="MESID">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="70f38e2c-1600-4c4b-abf4-64b86cf7735f"/>
+							<textFieldExpression><![CDATA[$V{Condition_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="MESID" columnTotalGroup="Parameter">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="c34ccbf5-587b-4db4-bea9-fc92bb7030be"/>
+							<textFieldExpression><![CDATA[$V{Condition_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="Description">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="2ed32499-447b-4586-9caa-3dd4d10b0bb8"/>
+							<textFieldExpression><![CDATA[$V{Condition_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="Description" columnTotalGroup="Parameter">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="e9df3cd0-2c57-4721-a71a-0837acfc65e7"/>
+							<textFieldExpression><![CDATA[$V{Condition_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="CollectionDateAndTime">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="73524713-7995-4dfb-8ddf-995dda791f72"/>
+							<textFieldExpression><![CDATA[$V{Condition_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="CollectionDateAndTime" columnTotalGroup="Parameter">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="48eec312-1ec4-4604-910d-01a1aecac2d6"/>
+							<textFieldExpression><![CDATA[$V{Condition_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" columnTotalGroup="ResultLabel">
+					<cellContents mode="Opaque" style="Crosstab_CT"/>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="ProductionLine" columnTotalGroup="ResultLabel">
+					<cellContents mode="Opaque" style="Crosstab_CT"/>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="ProductionOrder" columnTotalGroup="ResultLabel">
+					<cellContents mode="Opaque" style="Crosstab_CT"/>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="ProductID" columnTotalGroup="ResultLabel">
+					<cellContents mode="Opaque" style="Crosstab_CT"/>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="ProductDescription" columnTotalGroup="ResultLabel">
+					<cellContents mode="Opaque" style="Crosstab_CT"/>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="SSCC" columnTotalGroup="ResultLabel">
+					<cellContents mode="Opaque" style="Crosstab_CT"/>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="PalletDateAndTime" columnTotalGroup="ResultLabel">
+					<cellContents mode="Opaque" style="Crosstab_CT"/>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="Samples" columnTotalGroup="ResultLabel">
+					<cellContents mode="Opaque" style="Crosstab_CT"/>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="MESID" columnTotalGroup="ResultLabel">
+					<cellContents mode="Opaque" style="Crosstab_CT"/>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="Description" columnTotalGroup="ResultLabel">
+					<cellContents mode="Opaque" style="Crosstab_CT"/>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="CollectionDateAndTime" columnTotalGroup="ResultLabel">
+					<cellContents mode="Opaque" style="Crosstab_CT"/>
+				</crosstabCell>
+				<crosstabCell width="48" height="20" rowTotalGroup="SamplesId">
+					<cellContents mode="Opaque" style="Crosstab_CT"/>
+				</crosstabCell>
+				<crosstabCell width="60" height="30" rowTotalGroup="SamplesId" columnTotalGroup="ResultLabel">
+					<cellContents mode="Opaque" style="Crosstab_CT"/>
+				</crosstabCell>
+				<crosstabCell width="60" height="150" rowTotalGroup="SamplesId" columnTotalGroup="Parameter">
+					<cellContents mode="Opaque" style="Crosstab_CT"/>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="SamplingDate">
+					<cellContents mode="Opaque" style="Crosstab_CG"/>
+				</crosstabCell>
+				<crosstabCell width="60" height="30" rowTotalGroup="SamplingDate" columnTotalGroup="ResultLabel">
+					<cellContents mode="Opaque" style="Crosstab_CT"/>
+				</crosstabCell>
+				<crosstabCell width="60" height="150" rowTotalGroup="SamplingDate" columnTotalGroup="Parameter">
+					<cellContents mode="Opaque" style="Crosstab_CG"/>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="SamplingNotes">
+					<cellContents mode="Opaque" style="Crosstab_CG"/>
+				</crosstabCell>
+				<crosstabCell width="60" height="30" rowTotalGroup="SamplingNotes" columnTotalGroup="ResultLabel">
+					<cellContents mode="Opaque" style="Crosstab_CT"/>
+				</crosstabCell>
+				<crosstabCell width="60" height="150" rowTotalGroup="SamplingNotes" columnTotalGroup="Parameter">
+					<cellContents mode="Opaque" style="Crosstab_CG"/>
+				</crosstabCell>
+			</crosstab>
+		</band>
+	</summary>
+	<noData>
+		<band height="169">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="180" y="80" width="170" height="20" uuid="3d6ed18b-b012-4c00-8f81-925331771b7e"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{batch_site}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement positionType="Float" x="0" y="80" width="180" height="20" uuid="cab71ade-7b01-41c5-9b1b-6aacd921994e"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<text><![CDATA[Department]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" pattern="MM/dd/yyyy hh:mm" isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="180" y="40" width="170" height="20" uuid="66941146-c91a-4b95-b938-f616edc1b434"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{collection_start_date}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="180" y="100" width="170" height="20" uuid="47b895db-1d1c-451c-a6e3-a056b8c7b51e"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{laboratory}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement positionType="Float" x="0" y="0" width="350" height="20" uuid="29e12dd0-aab5-4b39-a34f-23e6e7ab23ec"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[EDP - Analytical Report]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" pattern="MM/dd/yyyy" isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="180" y="20" width="170" height="20" uuid="3f8698c5-397c-4dae-831d-2bd01b020fd3"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2(new Date(), (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement positionType="Float" x="0" y="40" width="180" height="20" uuid="69035a56-fb92-40dd-9cdb-6e8cbf83158a"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<text><![CDATA[Collection Date and Time Start]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" pattern="MM/dd/yyyy hh:mm" isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="180" y="60" width="170" height="20" uuid="a43e3228-5cc1-4fd8-ac7b-bc08183f7fb0"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{collection_end_date}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement positionType="Float" x="0" y="60" width="180" height="20" uuid="c14b78d7-a243-4cc7-a0ad-d4272dfb6f8e"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<text><![CDATA[Collection Date and Time End]]></text>
+			</staticText>
+			<staticText>
+				<reportElement positionType="Float" x="0" y="100" width="180" height="20" uuid="b8668146-c0c4-4dc5-9433-1b1d1d640f04"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<text><![CDATA[Laboratory]]></text>
+			</staticText>
+			<staticText>
+				<reportElement positionType="Float" x="0" y="20" width="180" height="20" uuid="e60a4720-62a2-444e-b691-c681ff2022c2"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial"/>
+				</textElement>
+				<text><![CDATA[Creation Date]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="140" width="350" height="29" uuid="2a0fa1cd-61a7-4723-a744-8491783605fb"/>
+				<text><![CDATA[No Data Found.]]></text>
+			</staticText>
+		</band>
+	</noData>
+</jasperReport>

@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-09-23T18:12:03 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Signature_SR" pageWidth="535" pageHeight="842" whenNoDataType="NoDataSection" columnWidth="535" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="eaaa047e-d635-4b43-95b0-fe2c79bc3b37">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<parameter name="request" class="java.lang.String">
+		<parameterDescription><![CDATA[Request]]></parameterDescription>
+		<defaultValueExpression><![CDATA["RQ-1009-000001"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT DISTINCT
+  ddr1.firstname + ' ' + ddr1.lastname AS "REVIEWEDBY",
+  ddr2.firstname + ' ' + ddr2.lastname AS S_ASSIGNEDANALYST
+  
+FROM 
+  s_request rqs
+
+LEFT JOIN s_sample smp
+  ON smp.requestid = rqs.s_requestid
+  
+LEFT JOIN sdidata sdd
+  ON sdd.sdcid='Sample'
+  AND sdd.keyid1 = smp.s_sampleid
+  
+LEFT JOIN sdidataitem sddi
+    ON sddi.sdcid = 'Sample'
+    AND sddi.PARAMLISTID = sdd.PARAMLISTID
+    AND sddi.PARAMLISTVERSIONID = sdd.PARAMLISTVERSIONID
+    AND sddi.VARIANTID = sdd.VARIANTID
+    AND sddi.SDCID = sdd.SDCID
+    AND sddi.KEYID1 = sdd.KEYID1
+    AND sddi.DATASET = sdd.DATASET
+
+LEFT JOIN sdiaddress sdiddr1 ON sdiddr1.keyid1 = smp.reviewedby
+LEFT JOIN address ddr1 
+  ON ddr1.addressid = sdiddr1.addressid 
+  AND ddr1.addresstype = sdiddr1.addresstype
+  AND ddr1.u_main_address = 'Y'
+
+LEFT JOIN sdiaddress sdiddr2 ON sdiddr2.keyid1 = sddi.S_analystid
+LEFT JOIN address ddr2 
+  ON ddr2.addressid = sdiddr2.addressid 
+  AND ddr2.addresstype = sdiddr2.addresstype
+  AND ddr2.u_main_address = 'Y'
+
+WHERE s_requestid = $P{request}]]>
+	</queryString>
+	<field name="REVIEWEDBY" class="java.lang.String"/>
+	<field name="S_ASSIGNEDANALYST" class="java.lang.String"/>
+	<variable name="ANALYST_NAME" class="java.lang.String">
+		<variableExpression><![CDATA[( $F{S_ASSIGNEDANALYST} != null && !$V{ANALYST_NAME}.contains($F{S_ASSIGNEDANALYST}) 
+	? $V{ANALYST_NAME} + "," + $F{S_ASSIGNEDANALYST} 
+	: $V{ANALYST_NAME} )]]></variableExpression>
+		<initialValueExpression><![CDATA[""]]></initialValueExpression>
+	</variable>
+	<variable name="REVIEWEDBY_NAME" class="java.lang.String" incrementType="Page">
+		<variableExpression><![CDATA[( $F{REVIEWEDBY} != null && !$V{REVIEWEDBY_NAME}.contains($F{REVIEWEDBY}) 
+	? $V{REVIEWEDBY_NAME} + "," + $F{REVIEWEDBY} 
+	: $V{REVIEWEDBY_NAME} )]]></variableExpression>
+		<initialValueExpression><![CDATA[""]]></initialValueExpression>
+	</variable>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band splitType="Stretch"/>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band height="400" splitType="Stretch">
+			<textField isStretchWithOverflow="true" pattern="MM/dd/yyyy" isBlankWhenNull="true">
+				<reportElement key="textField-1" stretchType="RelativeToTallestObject" x="416" y="10" width="100" height="30" forecolor="#000000" backcolor="#FFFFFF" uuid="77893099-a961-41b4-91a1-169370912387"/>
+				<box leftPadding="3" rightPadding="3">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Times New Roman" size="10" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new Date()]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement key="staticText-1" stretchType="RelativeToTallestObject" x="226" y="10" width="190" height="30" uuid="ec9e5320-9a93-42c5-9f7f-c78c399e6fbb"/>
+				<box leftPadding="3" rightPadding="3">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Times New Roman" size="10" isBold="false" pdfFontName="Times-Roman"/>
+				</textElement>
+				<text><![CDATA[Date (edition of the analysis report)]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-2" positionType="Float" stretchType="RelativeToTallestObject" x="226" y="40" width="190" height="30" uuid="200b77f6-f635-442a-b205-03ee6d777384"/>
+				<box leftPadding="3" rightPadding="3">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Times New Roman" size="10" isBold="false" pdfFontName="Times-Roman"/>
+				</textElement>
+				<text><![CDATA[ANALYST Name]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-3" positionType="Float" stretchType="RelativeToTallestObject" x="226" y="70" width="190" height="30" uuid="e7272be6-b01b-467f-8ae8-aeea405f2fb1"/>
+				<box leftPadding="3" rightPadding="3">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Times New Roman" size="10" isBold="false" pdfFontName="Times-Roman"/>
+				</textElement>
+				<text><![CDATA[VALIDATION Name]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-2" positionType="Float" stretchType="RelativeToTallestObject" x="416" y="40" width="100" height="30" uuid="1f58cacf-ce68-4d85-a997-40d467f585dc"/>
+				<box leftPadding="3" rightPadding="3">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Times New Roman" size="10" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[( !$V{ANALYST_NAME}.equals("") ? $V{ANALYST_NAME}.substring(1).replaceAll(",", "\n") : "" )]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-3" positionType="Float" stretchType="RelativeToTallestObject" x="416" y="70" width="100" height="30" uuid="38d5317b-ded2-43ca-8d65-f1447e33edf4"/>
+				<box leftPadding="3" rightPadding="3">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Times New Roman" size="10" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[( !$V{REVIEWEDBY_NAME}.equals("") ? $V{REVIEWEDBY_NAME}.substring(1).replaceAll(",", "\n") : "" )]]></textFieldExpression>
+			</textField>
+		</band>
+	</summary>
+</jasperReport>

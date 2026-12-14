@@ -1,0 +1,458 @@
+<?xml version="1.0" encoding="UTF-8"  ?>
+<!-- Created with iReport - A designer for JasperReports -->
+<!DOCTYPE jasperReport PUBLIC "//JasperReports//DTD Report Design//EN" "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
+<jasperReport
+		 name="WUXI_Test_Schedule_Request"
+		 columnCount="1"
+		 printOrder="Vertical"
+		 orientation="Landscape"
+		 pageWidth="1518"
+		 pageHeight="842"
+		 columnWidth="1518"
+		 columnSpacing="0"
+		 leftMargin="0"
+		 rightMargin="0"
+		 topMargin="0"
+		 bottomMargin="0"
+		 whenNoDataType="AllSectionsNoDetail"
+		 isTitleNewPage="false"
+		 isSummaryNewPage="false"
+		 isIgnorePagination="true">
+	<property name="net.sf.jasperreports.export.xls.white.page.background" value="false" />
+	<property name="ireport.scriptlethandling" value="0" />
+	<property name="ireport.encoding" value="UTF-8" />
+	<import value="java.util.*" />
+	<import value="net.sf.jasperreports.engine.*" />
+	<import value="net.sf.jasperreports.engine.data.*" />
+
+	<parameter name="param1" isForPrompting="true" class="java.lang.String">
+		<parameterDescription><![CDATA[Site (defaulted with the Site defined in the user definition )]]></parameterDescription>
+		<defaultValueExpression ><![CDATA["B-CN-2200"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="param2" isForPrompting="true" class="java.lang.String">
+		<defaultValueExpression ><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="DATE_DEBUT" isForPrompting="true" class="java.util.Date">
+		<defaultValueExpression ><![CDATA[new java.util.Date()]]></defaultValueExpression>
+	</parameter>
+	<parameter name="DATE_FIN" isForPrompting="true" class="java.util.Date">
+		<defaultValueExpression ><![CDATA[new java.util.Date()]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_USERTIMEZONE" isForPrompting="false" class="java.lang.Object"/>
+	<queryString><![CDATA[SELECT 'MONITORINGPLAN' TYPE,SS.RECEIVEDDT RECEIVEDDT,SR.S_REQUESTID ENTITYID,D.U_PARENT_DEPARTMENT
+  ,SR.REQUESTDESC SAMPLE_NAME
+  ,'' BATCH
+  ,SD.PARAMLISTID TEST_ITEM
+  ,SR.U_CATEGORY SAMPLE_TYPE_DESCRIPTION
+  ,SS.RECEIVEDDT RECEIVED_DATE
+  ,SR.DUEDT REQUIRED_REPORT_DATE
+  ,ARD.ACTUAL_REPORT_DATE ACTUAL_REPORT_DATE
+  ,SD.PARAMLISTID
+  ,sd.u_departmentid,
+  sr.u_localref
+FROM S_REQUEST SR
+JOIN S_SAMPLE SS ON SR.S_REQUESTID=SS.REQUESTID 
+JOIN DEPARTMENT D ON SS.SECURITYDEPARTMENT=$P{param1}
+  AND SS.SECURITYDEPARTMENT = d.departmentid
+JOIN SDIDATA SD ON SD.SDCID='Sample' AND SD.KEYID1=SS.S_SAMPLEID
+LEFT JOIN (
+  SELECT URVI.U_KEYID1
+    ,MAX(URVI.CREATEDT) ACTUAL_REPORT_DATE
+  FROM S_REQUEST SR
+  JOIN S_SAMPLE SS ON SR.S_REQUESTID=SS.REQUESTID
+  JOIN DEPARTMENT D ON SS.SECURITYDEPARTMENT=$P{param1}
+    AND SS.SECURITYDEPARTMENT = d.departmentid
+  JOIN U_REPVERITEM URVI ON URVI.U_KEYID1=SR.S_REQUESTID AND URVI.U_SDCID='Request'
+  JOIN U_REPORTVERSION URV ON URV.U_REPORTVERSIONID=URVI.U_REPORTVERSIONID AND URV.REPORTID LIKE '%COA%' 
+  WHERE 
+    SR.DUEDT BETWEEN $P{DATE_DEBUT} AND $P{DATE_FIN} 
+  GROUP BY URVI.U_KEYID1
+  ) ARD ON ARD.U_KEYID1=SR.S_REQUESTID
+WHERE 
+  SR.U_MONITORING_PLAN IS NULL
+  AND SR.DUEDT BETWEEN $P{DATE_DEBUT} AND $P{DATE_FIN}
+ORDER BY SR.S_REQUESTID]]></queryString>
+
+	<field name="TYPE" class="java.lang.String"/>
+	<field name="RECEIVEDDT" class="java.sql.Timestamp"/>
+	<field name="ENTITYID" class="java.lang.String"/>
+	<field name="U_PARENT_DEPARTMENT" class="java.lang.String"/>
+	<field name="SAMPLE_NAME" class="java.lang.String"/>
+	<field name="BATCH" class="java.lang.String"/>
+	<field name="TEST_ITEM" class="java.lang.String"/>
+	<field name="SAMPLE_TYPE_DESCRIPTION" class="java.lang.String"/>
+	<field name="RECEIVED_DATE" class="java.sql.Timestamp"/>
+	<field name="REQUIRED_REPORT_DATE" class="java.sql.Timestamp"/>
+	<field name="ACTUAL_REPORT_DATE" class="java.sql.Timestamp"/>
+	<field name="PARAMLISTID" class="java.lang.String"/>
+	<field name="U_DEPARTMENTID" class="java.lang.String"/>
+	<field name="U_LOCALREF" class="java.lang.String"/>
+
+	<variable name="MONTH" class="java.sql.Timestamp" resetType="Group" resetGroup="S_BATCHID" calculation="Nothing">
+		<variableExpression><![CDATA[$V{MONTH}!=null?
+	$F{RECEIVEDDT}!=null?
+		$F{RECEIVEDDT}.before($V{MONTH})?
+			$F{RECEIVEDDT}:
+			$V{MONTH}
+		:$V{MONTH}
+	:$F{RECEIVEDDT}!=null?
+		$F{RECEIVEDDT}
+		:$V{MONTH}]]></variableExpression>
+		<initialValueExpression><![CDATA[$F{RECEIVEDDT}]]></initialValueExpression>
+	</variable>
+	<variable name="NB_CHEM_LAB_ANALYSIS" class="java.lang.Integer" resetType="Group" resetGroup="S_BATCHID" calculation="Sum">
+		<variableExpression><![CDATA[( $F{U_DEPARTMENTID}.equals("M-CN-2101-CHEM-001")
+  ? new Integer(1)
+  : new Integer(0) )]]></variableExpression>
+		<initialValueExpression><![CDATA[new Integer(0)]]></initialValueExpression>
+	</variable>
+	<variable name="NB_MICROBIAL_LAB_ANALYSIS" class="java.lang.Integer" resetType="Group" resetGroup="S_BATCHID" calculation="Sum">
+		<variableExpression><![CDATA[( $F{U_DEPARTMENTID}.equals("M-CN-2101-MICR-001")
+  ? new Integer(1)
+  : new Integer(0) )]]></variableExpression>
+		<initialValueExpression><![CDATA[new Integer(0)]]></initialValueExpression>
+	</variable>
+	<variable name="SDF" class="java.text.SimpleDateFormat" resetType="Report" calculation="Nothing">
+		<variableExpression><![CDATA[$V{SDF}==null?
+	new java.text.SimpleDateFormat("MMM")
+	:$V{SDF}]]></variableExpression>
+		<initialValueExpression><![CDATA[new java.text.SimpleDateFormat("MMM")]]></initialValueExpression>
+	</variable>
+	<variable name="TEST_ITEM" class="java.lang.String" resetType="Group" resetGroup="S_BATCHID" calculation="Nothing">
+		<variableExpression><![CDATA[$V{TEST_ITEM}!=null?
+	$V{TEST_ITEM}.contains($F{PARAMLISTID})?
+		$V{TEST_ITEM}
+		:$V{TEST_ITEM}+","+$F{PARAMLISTID}
+	:$F{PARAMLISTID}]]></variableExpression>
+	</variable>
+
+		<group  name="S_BATCHID" >
+			<groupExpression><![CDATA[$F{ENTITYID}]]></groupExpression>
+			<groupHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+			</groupHeader>
+			<groupFooter>
+			<band height="14"  isSplitAllowed="true" >
+				<printWhenExpression><![CDATA[new Boolean($F{ENTITYID}!=null)]]></printWhenExpression>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="238"
+						y="0"
+						width="76"
+						height="14"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box>					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Verdana"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[("\n"+$F{U_LOCALREF}+"\n").replaceAll("null","")]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="314"
+						y="0"
+						width="195"
+						height="14"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box>					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Verdana"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[("\n"+$V{TEST_ITEM}+"\n").replaceAll("null","")]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="509"
+						y="0"
+						width="155"
+						height="14"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box>					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Verdana"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[("\n"+$F{SAMPLE_TYPE_DESCRIPTION}+"\n").replaceAll("null","")]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="904"
+						y="0"
+						width="80"
+						height="14"
+						key="textField-1"
+						stretchType="RelativeToBandHeight"/>
+					<box>					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Verdana"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[""]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="984"
+						y="0"
+						width="90"
+						height="14"
+						key="textField-2"
+						stretchType="RelativeToBandHeight"/>
+					<box>					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Verdana"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[""]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="1074"
+						y="0"
+						width="98"
+						height="14"
+						key="textField-3"
+						stretchType="RelativeToBandHeight"/>
+					<box>					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Verdana"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[""]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="1442"
+						y="0"
+						width="76"
+						height="14"
+						key="textField-4"
+						stretchType="RelativeToBandHeight"/>
+					<box>					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Verdana"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[""]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="63"
+						y="0"
+						width="175"
+						height="14"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box>					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Verdana"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[("\n"+$F{SAMPLE_NAME}+"\n").replaceAll("null","")]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Group" evaluationGroup="S_BATCHID"  hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="0"
+						y="0"
+						width="63"
+						height="14"
+						key="textField-5"
+						stretchType="RelativeToBandHeight"/>
+					<box>					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Verdana"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[($V{SDF}.format(new java.util.Date($V{MONTH}.getTime()))).toUpperCase().substring(0,3)]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="1172"
+						y="0"
+						width="90"
+						height="14"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box>					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Verdana"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[$V{NB_CHEM_LAB_ANALYSIS}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Group" evaluationGroup="S_BATCHID"  hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="1262"
+						y="0"
+						width="104"
+						height="14"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box>					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Verdana"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[$V{NB_MICROBIAL_LAB_ANALYSIS}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Group" evaluationGroup="S_BATCHID"  hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="1366"
+						y="0"
+						width="76"
+						height="14"
+						key="textField-7"
+						stretchType="RelativeToBandHeight"/>
+					<box>					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Verdana"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[new Integer($V{NB_CHEM_LAB_ANALYSIS}.intValue()+$V{NB_MICROBIAL_LAB_ANALYSIS}.intValue())]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="dd-MM-yyyy" isBlankWhenNull="true" evaluationTime="Group" evaluationGroup="S_BATCHID"  hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="664"
+						y="0"
+						width="80"
+						height="14"
+						key="textField-8"
+						stretchType="RelativeToTallestObject"
+						isPrintWhenDetailOverflows="true"/>
+					<box>					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Verdana"/>
+					</textElement>
+				<textFieldExpression   class="java.sql.Timestamp"><![CDATA[$P{SAPPHIRE_USERTIMEZONE}!=null?
+	$V{MONTH}!=null?
+		sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B($V{MONTH}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})
+		:$V{MONTH}
+	:$V{MONTH}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="dd-MM-yyyy" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="744"
+						y="0"
+						width="80"
+						height="14"
+						key="textField-9"
+						stretchType="RelativeToTallestObject"
+						isPrintWhenDetailOverflows="true"/>
+					<box>					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Verdana"/>
+					</textElement>
+				<textFieldExpression   class="java.sql.Timestamp"><![CDATA[$P{SAPPHIRE_USERTIMEZONE}!=null?
+	$F{REQUIRED_REPORT_DATE}!=null?
+		sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B($F{REQUIRED_REPORT_DATE}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})
+		:$F{REQUIRED_REPORT_DATE}
+	:$F{REQUIRED_REPORT_DATE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="dd-MM-yyyy" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="824"
+						y="0"
+						width="80"
+						height="14"
+						key="textField-10"
+						stretchType="RelativeToTallestObject"
+						isPrintWhenDetailOverflows="true"/>
+					<box>					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Verdana"/>
+					</textElement>
+				<textFieldExpression   class="java.sql.Timestamp"><![CDATA[$P{SAPPHIRE_USERTIMEZONE}!=null?
+	$F{ACTUAL_REPORT_DATE}!=null?
+		sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B($F{ACTUAL_REPORT_DATE}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})
+		:$F{ACTUAL_REPORT_DATE}
+	:$F{ACTUAL_REPORT_DATE}]]></textFieldExpression>
+				</textField>
+			</band>
+			</groupFooter>
+		</group>
+		<background>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</background>
+		<title>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</title>
+		<pageHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageHeader>
+		<columnHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnHeader>
+		<detail>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</detail>
+		<columnFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnFooter>
+		<pageFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageFooter>
+		<summary>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</summary>
+</jasperReport>

@@ -1,0 +1,1303 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-11-23T11:16:10 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="COA" pageWidth="595" pageHeight="842" columnWidth="535" leftMargin="30" rightMargin="30" topMargin="20" bottomMargin="20" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="376d530d-8a39-4a12-80b9-21eea6d508c6">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<parameter name="param1" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="batch_list_condsql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'"+$P{param1}.replaceAll(";","','").replaceAll("%3B","','")+"'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["./"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="langue" class="java.lang.String"/>
+	<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select
+	s_batch.s_batchid
+	,s_batch.securitydepartment
+	,batch_site.departmentdesc
+	,address_batch_site.address1
+	,address_batch_site.address2
+	,address_batch_site.address3
+	,address_batch_site.postalcode
+	,address_batch_site.city
+	,ref_Country.refvaluedesc country
+	,address_batch_site.phone
+	,u_erpcode_product.u_erpnumber as prod_erp_code
+	,u_erpcode_product.erpcodedesc as prod_erp_desc
+	,s_batch.u_erp_code
+	,S_BATCH.U_QUANTITY
+	,S_BATCH.U_QUANTITY_UNITS
+	,U_FAMILY2.FAMILYDESC FAMILYDESC2
+	,S_BATCH.CREATEDT
+	,S_BATCH.U_BBD_UBD
+	,ref_AnalysisCat.refvaluedesc u_category
+	,PARAM.PARAMDESC
+	,SDIDATAITEM.DISPLAYVALUE
+	,SDIDATAITEM.DISPLAYUNITS
+	,specs_tolerance.spec_def_min SPEC_TOLERANCE_MIN
+	,specs_tolerance.spec_def_max SPEC_TOLERANCE_MAX
+	,specs_tm.spec_def_min SPEC_TM_MIN
+	,specs_tm.spec_def_max SPEC_TM_MAX
+	,sdidataitemspec.condition
+	,address_contact.firstname
+	,address_contact.lastname
+	,GETDATE() date_jour
+
+from  s_batch
+
+left join s_sample
+	on s_sample.batchid = s_batch.s_batchid
+
+left join s_product
+	on s_batch.productid = s_product.s_productid
+
+left join department batch_site
+	on s_batch.securitydepartment = batch_site.departmentid
+
+left join sdiaddress
+	on sdiaddress.keyid1 = s_batch.securitydepartment
+	and sdiaddress.sdcid = 'Department'
+	and sdiaddress.addresstype = 'Contact'
+
+left join address address_batch_site
+	on sdiaddress.addressid = address_batch_site.addressid
+
+left join refvalue ref_Country
+	on ref_Country.reftypeid = 'Country'
+	and ref_Country.refvalueid = address_batch_site.country
+
+left join u_erpcode u_erpcode_product
+	on s_batch.productid = u_erpcode_product.u_keyid1
+	and u_erpcode_product.u_sdcid = 'Product'
+	and u_erpcode_product.u_departmentid = s_batch.securitydepartment
+
+left join u_family u_family2
+	on s_product.u_family2 = u_family2.u_familyid
+	and u_family2.familytype = '2'
+
+left join sdidata
+	on sdidata.keyid1 = s_sample.s_sampleid
+	and sdidata.sdcid = 'Sample'
+
+left join paramlist
+	on sdidata.paramlistid = paramlist.paramlistid
+	and sdidata.paramlistversionid = paramlist.paramlistversionid
+	and sdidata.variantid = paramlist.variantid
+
+left join refvalue ref_AnalysisCat
+	on ref_AnalysisCat.reftypeid = 'AnalysisCat'
+	and ref_AnalysisCat.refvalueid = PARAMLIST.U_CATEGORY
+
+left join sysuser
+	on sysuser.sysuserid = batch_site.u_contact
+
+left join address address_contact
+	on address_contact.addressid = sysuser.sysuserid
+
+left JOIN SDIDATAITEM SDIDATAITEM
+    on SDIDATAITEM.PARAMLISTID=SDIDATA.PARAMLISTID
+    and SDIDATAITEM.PARAMLISTVERSIONID=SDIDATA.PARAMLISTVERSIONID
+    and SDIDATAITEM.VARIANTID=SDIDATA.VARIANTID
+    and SDIDATAITEM.SDCID=SDIDATA.SDCID
+    and SDIDATAITEM.KEYID1=SDIDATA.KEYID1
+    and SDIDATAITEM.DATASET=SDIDATA.DATASET
+
+left JOIN SDIDATAITEMSPEC SDIDATAITEMSPEC
+    ON SDIDATAITEMSPEC.PARAMLISTID=SDIDATAITEM.PARAMLISTID
+    and SDIDATAITEMSPEC.PARAMLISTVERSIONID=SDIDATAITEM.PARAMLISTVERSIONID
+    and SDIDATAITEMSPEC.VARIANTID=SDIDATAITEM.VARIANTID
+    and SDIDATAITEMSPEC.SDCID=SDIDATAITEM.SDCID
+    and SDIDATAITEMSPEC.KEYID1=SDIDATAITEM.KEYID1
+    and SDIDATAITEMSPEC.DATASET=SDIDATAITEM.DATASET
+    and SDIDATAITEMSPEC.PARAMID=SDIDATAITEM.PARAMID
+    and SDIDATAITEMSPEC.PARAMTYPE=SDIDATAITEM.PARAMTYPE
+    and SDIDATAITEMSPEC.REPLICATEID=SDIDATAITEM.REPLICATEID
+
+left join param
+	on param.paramid = sdidataitem.paramid
+
+--Affichage SPEC tolerance
+left join
+	 (select distinct
+		sdidataitem.keyid1
+		,sdidataitem.paramlistid
+		,sdidataitem.paramlistversionid
+		,sdidataitem.variantid
+		,sdidataitem.paramid
+		,sdidataitem.paramtype
+		,sdidataitemspec.specid
+		,sdidataitemspec.specversionid
+		,OPERATOR_MIN.OPERATOR1 + MIN_MAX.V_MIN spec_def_min
+		,OPERATOR_MAX.OPERATOR2 + MIN_MAX.V_MAX spec_def_max
+
+				from s_sample
+				join  sdidataitem sdidataitem
+				on s_sample.s_sampleid = sdidataitem.keyid1 and sdidataitem.sdcid = 'Sample'
+
+		left join param on sdidataitem.paramid = param.paramid
+
+		left join sdidataitemspec
+		on sdidataitemspec.keyid1 = sdidataitem.keyid1
+		and sdidataitemspec.paramlistid = sdidataitem.paramlistid
+		and sdidataitemspec.paramlistversionid = sdidataitem.paramlistversionid
+		and sdidataitemspec.variantid = sdidataitem.variantid
+		and sdidataitemspec.paramid = sdidataitem.paramid
+		and sdidataitemspec.paramtype = sdidataitem.paramtype
+		and SDIDATAITEMSPEC.REPLICATEID=sdidataitem.REPLICATEID
+		and sdidataitemspec.DATASET=sdidataitem.DATASET
+
+
+		--Affichage SPEC
+		left JOIN (
+			  select
+
+		KEYID1,
+		SPECID,
+		SPECVERSIONID,
+		PARAMLISTID,
+		PARAMLISTVERSIONID,
+		VARIANTID,
+		DATASET,
+		REPLICATEID,
+		PARAMID,
+		PARAMTYPE
+		, CONVERT(varchar, V_MIN) V_MIN
+		, CONVERT(varchar, V_MAX) V_MAX
+
+		from (select
+				  SDIDATAITEMSPEC.KEYID1,
+				  SPECPARAMLIMITS.SPECID,
+				  SPECPARAMLIMITS.SPECVERSIONID,
+				  SDIDATAITEMSPEC.PARAMLISTID,
+				  SDIDATAITEMSPEC.PARAMLISTVERSIONID,
+				  SDIDATAITEMSPEC.VARIANTID,
+				  SDIDATAITEMSPEC.DATASET,
+				  SDIDATAITEMSPEC.REPLICATEID,
+				  SPECPARAMLIMITS.PARAMID,
+				  SPECPARAMLIMITS.PARAMTYPE
+				  ,min(SPECPARAMLIMITS.VALUE1) V_MIN
+				  ,max(SPECPARAMLIMITS.VALUE2) V_MAX
+				  --,min(case when LENGTH(TRIM(TRANSLATE(SPECPARAMLIMITS.VALUE1, ' +-.0123456789',' '))) is null then to_number(replace(SPECPARAMLIMITS.VALUE1,'.',','))  end)  V_MINNUM
+				  --,max(case when LENGTH(TRIM(TRANSLATE(SPECPARAMLIMITS.VALUE2, ' +-.0123456789',' '))) is null then to_number(replace(SPECPARAMLIMITS.VALUE2,'.',','))  end)  V_MAXNUM
+
+
+				from s_sample
+				join  SDIDATAITEMSPEC SDIDATAITEMSPEC
+				 on s_sample.s_sampleid = SDIDATAITEMSPEC.keyid1 and sdidataitemspec.sdcid = 'Sample'
+
+				   --Lien vers SPECPARAMITEMS
+		  left Join Specparamitems Specparamitems
+			On Sdidataitemspec.Specid = Specparamitems.Specid
+			And Sdidataitemspec.Specversionid = Specparamitems.Specversionid
+			And Sdidataitemspec.Paramid=Specparamitems.Paramid
+			And Sdidataitemspec.Paramtype=Specparamitems.Paramtype
+			And ( (      Sdidataitemspec.Paramlistid=Specparamitems.Paramlistid
+					And Sdidataitemspec.Paramlistversionid=Specparamitems.Paramlistversionid
+					And Sdidataitemspec.Variantid = Specparamitems.Variantid
+					And (Specparamitems.Allowanyparamlistflag Is Null or Specparamitems.Allowanyparamlistflag = 'N') )
+			  Or(     Sdidataitemspec.Paramlistid=Specparamitems.Paramlistid
+					And Sdidataitemspec.Variantid = Specparamitems.Variantid
+					And Specparamitems.Allowanyparamlistflag = 'V' )
+			  Or Specparamitems.Allowanyparamlistflag = 'Y' )
+
+			--Lien vers SPECPARAMLIMITS
+				  LEFT JOIN SPECPARAMLIMITS SPECPARAMLIMITS
+					ON  SPECPARAMLIMITS.SPECID=SPECPARAMITEMS.SPECID
+					And Specparamlimits.Specversionid=Specparamitems.Specversionid
+					And Specparamlimits.Paramlistid=Specparamitems.Paramlistid
+					And Specparamlimits.Paramlistversionid=Specparamitems.Paramlistversionid
+					and SPECPARAMLIMITS.variantid=SPECPARAMITEMS.variantid
+					and SPECPARAMLIMITS.PARAMID=SPECPARAMITEMS.PARAMID
+					And Specparamlimits.Paramtype=Specparamitems.Paramtype
+
+		  --lien vers speclimittype
+				  left JOIN SPECLIMITTYPE SPECLIMITTYPE
+					ON SPECPARAMLIMITS.LIMITTYPESEQUENCE=SPECLIMITTYPE.LIMITTYPESEQUENCE
+					and SPECPARAMLIMITS.SPECID=SPECLIMITTYPE.SPECID
+					And Specparamlimits.Specversionid=Speclimittype.Specversionid
+
+				  where SPECLIMITTYPE.CONDITION='Tolerance'
+				  and SPECLIMITTYPE.LIMITTYPEID = 'TOLERANCE SPEC'
+				  and s_sample.batchid in ($P!{batch_list_condsql})
+
+				  group by SDIDATAITEMSPEC.KEYID1, SPECPARAMLIMITS.SPECID, SPECPARAMLIMITS.SPECVERSIONID, SDIDATAITEMSPEC.PARAMLISTID, SDIDATAITEMSPEC.PARAMLISTVERSIONID, SDIDATAITEMSPEC.VARIANTID, SDIDATAITEMSPEC.DATASET, SDIDATAITEMSPEC.REPLICATEID, SPECPARAMLIMITS.PARAMID, SPECPARAMLIMITS.PARAMTYPE
+				   ) d
+			) MIN_MAX ON MIN_MAX.KEYID1=SDIDATAITEMSPEC.KEYID1
+				  and MIN_MAX.SPECID=SDIDATAITEMSPEC.SPECID
+				  and MIN_MAX.SPECVERSIONID=SDIDATAITEMSPEC.SPECVERSIONID
+				  and MIN_MAX.PARAMLISTID=SDIDATAITEMSPEC.PARAMLISTID
+				  and MIN_MAX.PARAMLISTVERSIONID=SDIDATAITEMSPEC.PARAMLISTVERSIONID
+				  and MIN_MAX.VARIANTID=SDIDATAITEMSPEC.VARIANTID
+				  and MIN_MAX.PARAMID=SDIDATAITEMSPEC.PARAMID
+				  and MIN_MAX.PARAMTYPE=SDIDATAITEMSPEC.PARAMTYPE
+				  and SDIDATAITEMSPEC.REPLICATEID = MIN_MAX.REPLICATEID
+				  and SDIDATAITEMSPEC.DATASET=MIN_MAX.DATASET
+
+			  --Lien vers SPECPARAMITEMS
+		left  Join Specparamitems Specparamitems
+			On Sdidataitemspec.Specid = Specparamitems.Specid
+			And Sdidataitemspec.Specversionid = Specparamitems.Specversionid
+			And Sdidataitemspec.Paramid=Specparamitems.Paramid
+			And Sdidataitemspec.Paramtype=Specparamitems.Paramtype
+			And ( (      Sdidataitemspec.Paramlistid=Specparamitems.Paramlistid
+					And Sdidataitemspec.Paramlistversionid=Specparamitems.Paramlistversionid
+					And Sdidataitemspec.Variantid = Specparamitems.Variantid
+					And (Specparamitems.Allowanyparamlistflag Is Null or Specparamitems.Allowanyparamlistflag = 'N') )
+			  Or(     Sdidataitemspec.Paramlistid=Specparamitems.Paramlistid
+					And Sdidataitemspec.Variantid = Specparamitems.Variantid
+					And Specparamitems.Allowanyparamlistflag = 'V' )
+			  Or Specparamitems.Allowanyparamlistflag = 'Y' )
+
+		LEFT JOIN (select
+		specparamlimits.SPECID,
+		specparamlimits.Specversionid,
+		specparamlimits.Paramlistid,
+		specparamlimits.Paramlistversionid,
+		specparamlimits.variantid,
+		specparamlimits.PARAMID,
+		specparamlimits.Paramtype,
+		specparamlimits.operator1,
+		specparamlimits.value1
+		from specparamlimits
+		JOIN SPECLIMITTYPE SPECLIMITTYPE
+			 ON SPECPARAMLIMITS.LIMITTYPESEQUENCE=SPECLIMITTYPE.LIMITTYPESEQUENCE
+			 and SPECPARAMLIMITS.SPECID=SPECLIMITTYPE.SPECID
+			 And Specparamlimits.Specversionid=Speclimittype.Specversionid
+
+		where SPECLIMITTYPE.condition = 'Tolerance'
+		and SPECLIMITTYPE.LIMITTYPEID = 'TOLERANCE SPEC'
+		)OPERATOR_MIN
+					ON  OPERATOR_MIN.SPECID=SPECPARAMITEMS.SPECID
+					And OPERATOR_MIN.Specversionid=Specparamitems.Specversionid
+					And OPERATOR_MIN.Paramlistid=Specparamitems.Paramlistid
+					And OPERATOR_MIN.Paramlistversionid=Specparamitems.Paramlistversionid
+					and OPERATOR_MIN.variantid=SPECPARAMITEMS.variantid
+					and OPERATOR_MIN.PARAMID=SPECPARAMITEMS.PARAMID
+					And OPERATOR_MIN.Paramtype=Specparamitems.Paramtype
+					and OPERATOR_MIN.VALUE1=MIN_MAX.V_MIN
+
+		LEFT JOIN (select
+		specparamlimits.SPECID,
+		specparamlimits.Specversionid,
+		specparamlimits.Paramlistid,
+		specparamlimits.Paramlistversionid,
+		specparamlimits.variantid,
+		specparamlimits.PARAMID,
+		specparamlimits.Paramtype,
+		specparamlimits.operator2,
+		specparamlimits.value2
+		from specparamlimits
+		JOIN SPECLIMITTYPE SPECLIMITTYPE
+			 ON SPECPARAMLIMITS.LIMITTYPESEQUENCE=SPECLIMITTYPE.LIMITTYPESEQUENCE
+			 and SPECPARAMLIMITS.SPECID=SPECLIMITTYPE.SPECID
+			 And Specparamlimits.Specversionid=Speclimittype.Specversionid
+
+		where SPECLIMITTYPE.condition = 'Tolerance'
+		and SPECLIMITTYPE.LIMITTYPEID = 'TOLERANCE SPEC'
+		)OPERATOR_MAX
+					ON  OPERATOR_MAX.SPECID=SPECPARAMITEMS.SPECID
+					And OPERATOR_MAX.Specversionid=Specparamitems.Specversionid
+					And OPERATOR_MAX.Paramlistid=Specparamitems.Paramlistid
+					And OPERATOR_MAX.Paramlistversionid=Specparamitems.Paramlistversionid
+					and OPERATOR_MAX.variantid=SPECPARAMITEMS.variantid
+					and OPERATOR_MAX.PARAMID=SPECPARAMITEMS.PARAMID
+					And OPERATOR_MAX.Paramtype=Specparamitems.Paramtype
+					and OPERATOR_MAX.VALUE2=MIN_MAX.V_MAX
+
+
+		)  specs_tolerance
+				on sdidataitem.keyid1 = specs_tolerance.keyid1
+				and sdidataitem.paramlistid = specs_tolerance.paramlistid
+				and sdidataitem.paramlistversionid = specs_tolerance.paramlistversionid
+				and sdidataitem.variantid = specs_tolerance.variantid
+				and sdidataitem.paramid = specs_tolerance.paramid
+				and sdidataitem.paramtype = specs_tolerance.paramtype
+				and sdidataitemspec.specid = specs_tolerance.specid
+				and sdidataitemspec.specversionid = specs_tolerance.specversionid
+
+
+ --Affichage SPEC tm
+ left join
+		 (select distinct
+		sdidataitem.keyid1
+		,sdidataitem.paramlistid
+		,sdidataitem.paramlistversionid
+		,sdidataitem.variantid
+		,sdidataitem.paramid
+		,sdidataitem.paramtype
+		,sdidataitemspec.specid
+		,sdidataitemspec.specversionid
+		,MIN_MAX.UNITSID
+		,OPERATOR_MIN.OPERATOR1 + MIN_MAX.V_MIN spec_def_min
+		,OPERATOR_MAX.OPERATOR2 + MIN_MAX.V_MAX spec_def_max
+
+				from s_sample
+				join  sdidataitem sdidataitem
+				on s_sample.s_sampleid = sdidataitem.keyid1 and sdidataitem.sdcid = 'Sample'
+
+		left join param on sdidataitem.paramid = param.paramid
+
+		left join sdidataitemspec
+		on sdidataitemspec.keyid1 = sdidataitem.keyid1
+		and sdidataitemspec.paramlistid = sdidataitem.paramlistid
+		and sdidataitemspec.paramlistversionid = sdidataitem.paramlistversionid
+		and sdidataitemspec.variantid = sdidataitem.variantid
+		and sdidataitemspec.paramid = sdidataitem.paramid
+		and sdidataitemspec.paramtype = sdidataitem.paramtype
+		and SDIDATAITEMSPEC.REPLICATEID=sdidataitem.REPLICATEID
+		and sdidataitemspec.DATASET=sdidataitem.DATASET
+
+
+		--Affichage SPEC
+		 JOIN (
+			 select
+
+		KEYID1,
+		SPECID,
+		SPECVERSIONID,
+		PARAMLISTID,
+		PARAMLISTVERSIONID,
+		VARIANTID,
+		DATASET,
+		REPLICATEID,
+		PARAMID,
+		PARAMTYPE,
+		UNITSID
+		, CONVERT(varchar, V_MIN) V_MIN
+		, CONVERT(varchar, V_MAX) V_MAX
+
+		from (select
+				  SDIDATAITEMSPEC.KEYID1,
+				  SPECPARAMLIMITS.SPECID,
+				  SPECPARAMLIMITS.SPECVERSIONID,
+				  SDIDATAITEMSPEC.PARAMLISTID,
+				  SDIDATAITEMSPEC.PARAMLISTVERSIONID,
+				  SDIDATAITEMSPEC.VARIANTID,
+				  SDIDATAITEMSPEC.DATASET,
+				  SDIDATAITEMSPEC.REPLICATEID,
+				  SPECPARAMLIMITS.PARAMID,
+				  SPECPARAMLIMITS.PARAMTYPE,
+				  SPECPARAMLIMITS.UNITSID
+				  ,min(SPECPARAMLIMITS.VALUE1) V_MIN
+				  ,max(SPECPARAMLIMITS.VALUE2) V_MAX
+				  --,min(case when LENGTH(TRIM(TRANSLATE(SPECPARAMLIMITS.VALUE1, ' +-.0123456789',' '))) is null then to_number(replace(SPECPARAMLIMITS.VALUE1,'.',','))  end)  V_MINNUM
+				  --,max(case when LENGTH(TRIM(TRANSLATE(SPECPARAMLIMITS.VALUE2, ' +-.0123456789',' '))) is null then to_number(replace(SPECPARAMLIMITS.VALUE2,'.',','))  end)  V_MAXNUM
+
+
+				from s_sample
+				join  SDIDATAITEMSPEC SDIDATAITEMSPEC
+				 on s_sample.s_sampleid = SDIDATAITEMSPEC.keyid1 and sdidataitemspec.sdcid = 'Sample'
+
+				   --Lien vers SPECPARAMITEMS
+		  left Join Specparamitems Specparamitems
+			On Sdidataitemspec.Specid = Specparamitems.Specid
+			And Sdidataitemspec.Specversionid = Specparamitems.Specversionid
+			And Sdidataitemspec.Paramid=Specparamitems.Paramid
+			And Sdidataitemspec.Paramtype=Specparamitems.Paramtype
+			And ( (      Sdidataitemspec.Paramlistid=Specparamitems.Paramlistid
+					And Sdidataitemspec.Paramlistversionid=Specparamitems.Paramlistversionid
+					And Sdidataitemspec.Variantid = Specparamitems.Variantid
+					And (Specparamitems.Allowanyparamlistflag Is Null or Specparamitems.Allowanyparamlistflag = 'N') )
+			  Or(     Sdidataitemspec.Paramlistid=Specparamitems.Paramlistid
+					And Sdidataitemspec.Variantid = Specparamitems.Variantid
+					And Specparamitems.Allowanyparamlistflag = 'V' )
+			  Or Specparamitems.Allowanyparamlistflag = 'Y' )
+
+			--Lien vers SPECPARAMLIMITS
+				  LEFT JOIN SPECPARAMLIMITS SPECPARAMLIMITS
+					ON  SPECPARAMLIMITS.SPECID=SPECPARAMITEMS.SPECID
+					And Specparamlimits.Specversionid=Specparamitems.Specversionid
+					And Specparamlimits.Paramlistid=Specparamitems.Paramlistid
+					And Specparamlimits.Paramlistversionid=Specparamitems.Paramlistversionid
+					and SPECPARAMLIMITS.variantid=SPECPARAMITEMS.variantid
+					and SPECPARAMLIMITS.PARAMID=SPECPARAMITEMS.PARAMID
+					And Specparamlimits.Paramtype=Specparamitems.Paramtype
+
+		  --lien vers speclimittype
+				  left JOIN SPECLIMITTYPE SPECLIMITTYPE
+					ON SPECPARAMLIMITS.LIMITTYPESEQUENCE=SPECLIMITTYPE.LIMITTYPESEQUENCE
+					and SPECPARAMLIMITS.SPECID=SPECLIMITTYPE.SPECID
+					And Specparamlimits.Specversionid=Speclimittype.Specversionid
+
+				  where SPECLIMITTYPE.CONDITION='Pass'
+				  and SPECLIMITTYPE.LIMITTYPEID = 'TM SPEC'
+				  and s_sample.batchid in ($P!{batch_list_condsql})
+
+				group by SDIDATAITEMSPEC.KEYID1, SPECPARAMLIMITS.SPECID, SPECPARAMLIMITS.SPECVERSIONID, SDIDATAITEMSPEC.PARAMLISTID, SDIDATAITEMSPEC.PARAMLISTVERSIONID, SDIDATAITEMSPEC.VARIANTID, SDIDATAITEMSPEC.DATASET, SDIDATAITEMSPEC.REPLICATEID, SPECPARAMLIMITS.PARAMID, SPECPARAMLIMITS.PARAMTYPE, SPECPARAMLIMITS.UNITSID
+				   ) d
+			) MIN_MAX ON MIN_MAX.KEYID1=SDIDATAITEMSPEC.KEYID1
+				  and MIN_MAX.SPECID=SDIDATAITEMSPEC.SPECID
+				  and MIN_MAX.SPECVERSIONID=SDIDATAITEMSPEC.SPECVERSIONID
+				  and MIN_MAX.PARAMLISTID=SDIDATAITEMSPEC.PARAMLISTID
+				  and MIN_MAX.PARAMLISTVERSIONID=SDIDATAITEMSPEC.PARAMLISTVERSIONID
+				  and MIN_MAX.VARIANTID=SDIDATAITEMSPEC.VARIANTID
+				  and MIN_MAX.PARAMID=SDIDATAITEMSPEC.PARAMID
+				  and MIN_MAX.PARAMTYPE=SDIDATAITEMSPEC.PARAMTYPE
+				  and SDIDATAITEMSPEC.REPLICATEID = MIN_MAX.REPLICATEID
+				  and SDIDATAITEMSPEC.DATASET=MIN_MAX.DATASET
+
+			  --Lien vers SPECPARAMITEMS
+		left  Join Specparamitems Specparamitems
+			On Sdidataitemspec.Specid = Specparamitems.Specid
+			And Sdidataitemspec.Specversionid = Specparamitems.Specversionid
+			And Sdidataitemspec.Paramid=Specparamitems.Paramid
+			And Sdidataitemspec.Paramtype=Specparamitems.Paramtype
+			And ( (      Sdidataitemspec.Paramlistid=Specparamitems.Paramlistid
+					And Sdidataitemspec.Paramlistversionid=Specparamitems.Paramlistversionid
+					And Sdidataitemspec.Variantid = Specparamitems.Variantid
+					And (Specparamitems.Allowanyparamlistflag Is Null or Specparamitems.Allowanyparamlistflag = 'N') )
+			  Or(     Sdidataitemspec.Paramlistid=Specparamitems.Paramlistid
+					And Sdidataitemspec.Variantid = Specparamitems.Variantid
+					And Specparamitems.Allowanyparamlistflag = 'V' )
+			  Or Specparamitems.Allowanyparamlistflag = 'Y' )
+
+		LEFT JOIN (select
+		specparamlimits.SPECID,
+		specparamlimits.Specversionid,
+		specparamlimits.Paramlistid,
+		specparamlimits.Paramlistversionid,
+		specparamlimits.variantid,
+		specparamlimits.PARAMID,
+		specparamlimits.Paramtype,
+		specparamlimits.operator1,
+		specparamlimits.value1
+		from specparamlimits
+		JOIN SPECLIMITTYPE SPECLIMITTYPE
+			 ON SPECPARAMLIMITS.LIMITTYPESEQUENCE=SPECLIMITTYPE.LIMITTYPESEQUENCE
+			 and SPECPARAMLIMITS.SPECID=SPECLIMITTYPE.SPECID
+			 And Specparamlimits.Specversionid=Speclimittype.Specversionid
+
+		where SPECLIMITTYPE.condition = 'Pass'
+		and SPECLIMITTYPE.LIMITTYPEID = 'TM SPEC'
+		)OPERATOR_MIN
+					ON  OPERATOR_MIN.SPECID=SPECPARAMITEMS.SPECID
+					And OPERATOR_MIN.Specversionid=Specparamitems.Specversionid
+					And OPERATOR_MIN.Paramlistid=Specparamitems.Paramlistid
+					And OPERATOR_MIN.Paramlistversionid=Specparamitems.Paramlistversionid
+					and OPERATOR_MIN.variantid=SPECPARAMITEMS.variantid
+					and OPERATOR_MIN.PARAMID=SPECPARAMITEMS.PARAMID
+					And OPERATOR_MIN.Paramtype=Specparamitems.Paramtype
+					and OPERATOR_MIN.VALUE1=MIN_MAX.V_MIN
+
+		LEFT JOIN (select
+		specparamlimits.SPECID,
+		specparamlimits.Specversionid,
+		specparamlimits.Paramlistid,
+		specparamlimits.Paramlistversionid,
+		specparamlimits.variantid,
+		specparamlimits.PARAMID,
+		specparamlimits.Paramtype,
+		specparamlimits.operator2,
+		specparamlimits.value2
+		from specparamlimits
+		JOIN SPECLIMITTYPE SPECLIMITTYPE
+			 ON SPECPARAMLIMITS.LIMITTYPESEQUENCE=SPECLIMITTYPE.LIMITTYPESEQUENCE
+			 and SPECPARAMLIMITS.SPECID=SPECLIMITTYPE.SPECID
+			 And Specparamlimits.Specversionid=Speclimittype.Specversionid
+
+		where SPECLIMITTYPE.condition = 'Pass'
+		and SPECLIMITTYPE.LIMITTYPEID = 'TM SPEC'
+		)OPERATOR_MAX
+					ON  OPERATOR_MAX.SPECID=SPECPARAMITEMS.SPECID
+					And OPERATOR_MAX.Specversionid=Specparamitems.Specversionid
+					And OPERATOR_MAX.Paramlistid=Specparamitems.Paramlistid
+					And OPERATOR_MAX.Paramlistversionid=Specparamitems.Paramlistversionid
+					and OPERATOR_MAX.variantid=SPECPARAMITEMS.variantid
+					and OPERATOR_MAX.PARAMID=SPECPARAMITEMS.PARAMID
+					And OPERATOR_MAX.Paramtype=Specparamitems.Paramtype
+					and OPERATOR_MAX.VALUE2=MIN_MAX.V_MAX
+
+	)  specs_tm
+			on sdidataitem.keyid1 = specs_tolerance.keyid1
+			and sdidataitem.paramlistid = specs_tm.paramlistid
+			and sdidataitem.paramlistversionid = specs_tm.paramlistversionid
+			and sdidataitem.variantid = specs_tm.variantid
+			and sdidataitem.paramid = specs_tm.paramid
+			and sdidataitem.paramtype = specs_tm.paramtype
+			and sdidataitemspec.specid = specs_tm.specid
+			and sdidataitemspec.specversionid = specs_tm.specversionid
+
+where s_batch.s_batchid in ($P!{batch_list_condsql})
+
+order by s_batch.s_batchid, paramlist.u_category]]>
+	</queryString>
+	<field name="S_BATCHID" class="java.lang.String"/>
+	<field name="SECURITYDEPARTMENT" class="java.lang.String"/>
+	<field name="DEPARTMENTDESC" class="java.lang.String"/>
+	<field name="ADDRESS1" class="java.lang.String"/>
+	<field name="ADDRESS2" class="java.lang.String"/>
+	<field name="ADDRESS3" class="java.lang.String"/>
+	<field name="POSTALCODE" class="java.lang.String"/>
+	<field name="CITY" class="java.lang.String"/>
+	<field name="COUNTRY" class="java.lang.String"/>
+	<field name="PHONE" class="java.lang.String"/>
+	<field name="PROD_ERP_CODE" class="java.lang.String"/>
+	<field name="PROD_ERP_DESC" class="java.lang.String"/>
+	<field name="U_ERP_CODE" class="java.lang.String"/>
+	<field name="U_QUANTITY" class="java.math.BigDecimal"/>
+	<field name="U_QUANTITY_UNITS" class="java.lang.String"/>
+	<field name="FAMILYDESC2" class="java.lang.String"/>
+	<field name="CREATEDT" class="java.sql.Timestamp"/>
+	<field name="U_BBD_UBD" class="java.sql.Timestamp"/>
+	<field name="U_CATEGORY" class="java.lang.String"/>
+	<field name="PARAMDESC" class="java.lang.String"/>
+	<field name="DISPLAYVALUE" class="java.lang.String"/>
+	<field name="DISPLAYUNITS" class="java.lang.String"/>
+	<field name="SPEC_TOLERANCE_MIN" class="java.lang.String"/>
+	<field name="SPEC_TOLERANCE_MAX" class="java.lang.String"/>
+	<field name="SPEC_TM_MIN" class="java.lang.String"/>
+	<field name="SPEC_TM_MAX" class="java.lang.String"/>
+	<field name="CONDITION" class="java.lang.String"/>
+	<field name="FIRSTNAME" class="java.lang.String"/>
+	<field name="LASTNAME" class="java.lang.String"/>
+	<field name="DATE_JOUR" class="java.sql.Timestamp"/>
+	<variable name="processor" class="sapphire.accessor.TranslationProcessor">
+		<variableExpression><![CDATA[$V{processor}]]></variableExpression>
+		<initialValueExpression><![CDATA[($P{REPORT_PARAMETERS_MAP}.get("translationProcessor"))]]></initialValueExpression>
+	</variable>
+	<group name="batch" isStartNewPage="true">
+		<groupExpression><![CDATA[$F{S_BATCHID}]]></groupExpression>
+		<groupHeader>
+			<band height="441" splitType="Stretch">
+				<staticText>
+					<reportElement key="staticText-1" x="170" y="0" width="365" height="70" uuid="a4e6d6d0-924f-4ae0-8594-6adf6f025c42"/>
+					<box leftPadding="10">
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Bottom">
+						<font fontName="Arial" size="28" pdfFontName="arial.ttf"/>
+					</textElement>
+					<text><![CDATA[Certificat d'analyses]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-2" positionType="Float" x="0" y="154" width="228" height="20" uuid="609c708d-2dd4-4bbb-997b-2cae24aed45b"/>
+					<box rightPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial" size="14" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Code produit]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-3" positionType="Float" x="0" y="194" width="228" height="20" uuid="3918e9a7-bf9e-470b-82a9-80ed7778a36f"/>
+					<box rightPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial" size="14" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Nom du produit]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-4" positionType="Float" x="0" y="234" width="228" height="20" uuid="66e54ccd-0b9f-475f-945c-db8b7e5c167b"/>
+					<box rightPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial" size="14" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[N° du lot]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-5" positionType="Float" x="0" y="274" width="228" height="20" uuid="75775d44-fec8-453b-a80b-a721ee2f1d90"/>
+					<box rightPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial" size="14" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Quantité du lot]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-6" positionType="Float" x="0" y="314" width="228" height="20" uuid="a65e5deb-b85a-4ce8-9afd-2d894158317b"/>
+					<box rightPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial" size="14" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Format de conditionnement]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-7" positionType="Float" x="0" y="354" width="228" height="20" uuid="2bfefbe2-229a-49d6-b5cb-da06e9cdb282"/>
+					<box rightPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial" size="14" isBold="true" isItalic="false" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Date de fabrication]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-8" positionType="Float" x="0" y="394" width="228" height="20" uuid="1d286780-a376-487b-a0b7-bcf5a5d8fcec"/>
+					<box rightPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial" size="14" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[DLUO      ]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField-1" positionType="Float" mode="Opaque" x="228" y="154" width="307" height="40" backcolor="#FFFFCC" uuid="698f64f6-6e1a-4f64-b05f-9bd5d7ba130c"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" size="14" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{PROD_ERP_CODE}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField-2" positionType="Float" x="228" y="194" width="307" height="40" uuid="a2d5ed4a-2cf2-4311-9627-e79a99594467"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" size="14" isBold="true" pdfFontName="arialbd.ttf" isPdfEmbedded="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{PROD_ERP_DESC}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField-3" positionType="Float" mode="Opaque" x="228" y="234" width="307" height="40" backcolor="#FFFFCC" uuid="22f434f0-fa02-4e9f-ba2b-799aede0c5ec"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" size="14" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{U_ERP_CODE}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField-4" positionType="Float" x="228" y="274" width="307" height="40" uuid="3778cf81-9660-4f0f-a671-5f033e22af68"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" size="14" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($F{U_QUANTITY}==null ? "" : $F{U_QUANTITY}.toString()) + ($F{U_QUANTITY_UNITS}==null ? "" : " " + $F{U_QUANTITY_UNITS})]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField-5" positionType="Float" x="228" y="314" width="307" height="40" uuid="c4c44074-9926-4ee4-acfb-097d0bb5ff90"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" size="14" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{FAMILYDESC2}]]></textFieldExpression>
+				</textField>
+				<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+					<reportElement key="textField-6" positionType="Float" mode="Opaque" x="228" y="354" width="307" height="40" backcolor="#FFFFCC" uuid="6c72357e-fdc7-468c-8318-cea6a9735ff9"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" size="14" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{CREATEDT}]]></textFieldExpression>
+				</textField>
+				<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+					<reportElement key="textField-7" positionType="Float" x="228" y="394" width="307" height="40" uuid="f036879b-2630-4f1d-8f09-58c57bac47a6"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" size="14" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{U_BBD_UBD}]]></textFieldExpression>
+				</textField>
+				<image>
+					<reportElement key="image-2" x="-3" y="-4" width="169" height="61" uuid="d95d2f76-6d52-4683-99f9-3cc6041d6e08"/>
+					<imageExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/../BLEDINA_Images/Logo_coa.bmp"]]></imageExpression>
+				</image>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement key="textField-18" stretchType="RelativeToBandHeight" x="0" y="45" width="169" height="95" forecolor="#009900" uuid="09c5ad08-dfbc-4b15-a6c2-7d9652b95604"/>
+					<box>
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Arial" size="10" isBold="true" pdfFontName="timesbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($F{DEPARTMENTDESC}==null?"":$F{DEPARTMENTDESC}) + "\n" +
+($F{ADDRESS1}==null?"":$F{ADDRESS1}) + " " +
+($F{ADDRESS2}==null?"":$F{ADDRESS2}) + " " +
+($F{ADDRESS3}==null?"":$F{ADDRESS3}) + "\n" +
+($F{POSTALCODE}==null?"":$F{POSTALCODE}) + " " + ($F{CITY}==null?"":$F{CITY}) + "\n" +
+($F{COUNTRY}==null?"":$F{COUNTRY}) + "\nTel : " +
+($F{PHONE}==null?"":$F{PHONE})]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="false">
+					<reportElement key="textField-23" positionType="Float" x="0" y="214" width="228" height="20" uuid="68fb74af-b8ce-4fc9-9372-a4bd238543d4"/>
+					<box rightPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial" size="14" isBold="true" isItalic="true" pdfFontName="arialbi.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Product name"]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="false">
+					<reportElement key="textField-24" positionType="Float" x="0" y="254" width="228" height="20" uuid="a99ba7a4-107c-4fc7-affc-c6f912ced501"/>
+					<box rightPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial" size="14" isBold="true" isItalic="true" pdfFontName="arialbi.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Batch number"]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="false">
+					<reportElement key="textField-25" positionType="Float" x="0" y="294" width="228" height="20" uuid="725551f3-099d-4115-936b-033361d6997c"/>
+					<box rightPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial" size="14" isBold="true" isItalic="true" pdfFontName="arialbi.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Batch quantity"]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="false">
+					<reportElement key="textField-26" positionType="Float" x="0" y="334" width="228" height="20" uuid="26b648be-61b2-4e2f-b916-8541d1ee0e38"/>
+					<box rightPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial" size="14" isBold="true" isItalic="true" pdfFontName="arialbi.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Packaging size"]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="false">
+					<reportElement key="textField-27" positionType="Float" x="0" y="374" width="228" height="20" uuid="fc1fbad7-148c-4290-a38e-fa1b064b5537"/>
+					<box rightPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial" size="14" isBold="true" isItalic="true" pdfFontName="arialbi.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Product date DD/MM/YYY"]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="false">
+					<reportElement key="textField-28" positionType="Float" x="0" y="414" width="228" height="20" uuid="4d9cfb56-d48f-4e6a-8b4b-d1ff27c26154"/>
+					<box rightPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial" size="14" isBold="true" isItalic="true" pdfFontName="arialbi.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Best before date DD/MM/YYYY      "]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="false">
+					<reportElement key="textField-30" positionType="Float" x="0" y="174" width="228" height="20" uuid="b09fddf6-8e9d-40ef-b0f9-15012aefe49d"/>
+					<box rightPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial" size="14" isBold="true" isItalic="true" pdfFontName="arialbi.ttf" isPdfEmbedded="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Product code"]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement key="staticText-29" x="170" y="70" width="365" height="70" uuid="dacca113-ae44-4089-b366-df7235a13292"/>
+					<box leftPadding="10">
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Top">
+						<font fontName="Arial" size="28" isItalic="true" pdfFontName="arial.ttf"/>
+					</textElement>
+					<text><![CDATA[Certificate of analyses]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="217" splitType="Stretch">
+				<staticText>
+					<reportElement key="staticText-18" x="270" y="0" width="265" height="20" uuid="6028d106-34c3-47d1-87c8-20d0a97c421f"/>
+					<textElement textAlignment="Right">
+						<font fontName="Arial" size="14" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Validé par le responsable qualité ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-19" x="270" y="20" width="265" height="20" uuid="cae2d4cd-c0ef-4418-8525-fb171bdc58c8"/>
+					<textElement textAlignment="Right">
+						<font fontName="Arial" size="14" isBold="true" isItalic="true" pdfFontName="arialbi.ttf"/>
+					</textElement>
+					<text><![CDATA[(Validated by the quality manager)]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-20" x="270" y="60" width="111" height="50" uuid="8d73348c-d09e-44b9-b003-3905fd4c8595"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" size="14" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[PO/PP:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-22" x="0" y="75" width="136" height="25" uuid="9cc75672-a4cc-4443-a0f8-f146487e6438"/>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Arial" size="11" isBold="false" pdfFontName="arial.ttf"/>
+					</textElement>
+					<text><![CDATA[Edition (DD/MM/YYYY): ]]></text>
+				</staticText>
+				<textField pattern="dd/MM/yyyy HH:mm" isBlankWhenNull="false">
+					<reportElement key="textField-17" x="136" y="75" width="134" height="25" uuid="580d268e-9453-4d0e-8ef9-42519f6272fb"/>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Arial" size="11" isBold="false" pdfFontName="arial.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($F{DATE_JOUR}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement key="staticText-23" x="0" y="100" width="317" height="12" forecolor="#009900" uuid="d7ad56b8-4dd5-4acb-b652-1dd4c92e4d7a"/>
+					<textElement textAlignment="Left">
+						<font fontName="Arial" size="9" isBold="true" pdfFontName="timesbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Blédina]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-24" x="0" y="112" width="317" height="12" forecolor="#009900" uuid="9a833d05-4b88-4c30-9563-2dbf67e0d103"/>
+					<textElement textAlignment="Left">
+						<font fontName="Arial" size="9" isBold="true" pdfFontName="timesbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Siège social]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-25" x="0" y="124" width="367" height="12" forecolor="#009900" uuid="2603e84e-0323-48e6-bfbb-abbd7b47703c"/>
+					<textElement textAlignment="Left">
+						<font fontName="Arial" size="9" isBold="true" pdfFontName="timesbd.ttf"/>
+					</textElement>
+					<text><![CDATA[383 rue Philippe Héron BP432 - 69654 Villefranche sur saone Cedex]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-26" x="0" y="136" width="317" height="12" forecolor="#009900" uuid="ea24bede-16a2-44e0-8a3d-940b49af6d94"/>
+					<textElement textAlignment="Left">
+						<font fontName="Arial" size="9" isBold="true" pdfFontName="timesbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Tel 04.74.62.63.64 - fax 04.74.60.63.32]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-27" x="0" y="148" width="317" height="12" forecolor="#009900" uuid="6de8c458-85f4-4171-95a8-652a81edb552"/>
+					<textElement textAlignment="Left">
+						<font fontName="Arial" size="9" isBold="true" pdfFontName="timesbd.ttf"/>
+					</textElement>
+					<text><![CDATA[SAS au capital de 20 388 945 - 301 374 922 R.C.S APE 158T]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-28" x="317" y="150" width="167" height="15" forecolor="#001E7E" uuid="aca8bb03-9cc3-41ac-b097-6e3839dd77ab"/>
+					<box rightPadding="3"/>
+					<textElement textAlignment="Right">
+						<font fontName="Arial" size="10" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Une société du groupe]]></text>
+				</staticText>
+				<image>
+					<reportElement key="image-1" x="484" y="110" width="80" height="61" uuid="2fc3b405-1db6-4de3-ba9c-00b3e8f821d1"/>
+					<imageExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/../BLEDINA_Images/Danone_coa.bmp"]]></imageExpression>
+				</image>
+				<image scaleImage="FillFrame" onErrorType="Icon">
+					<reportElement key="image-3" x="19" y="0" width="219" height="75" uuid="6924c070-a992-4513-86b3-8b6873a6ac22">
+						<printWhenExpression><![CDATA[new Boolean ($F{SECURITYDEPARTMENT}.equals("B-FR-3002"))]]></printWhenExpression>
+					</reportElement>
+					<imageExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/../BLEDINA_Images/Tampon.bmp"]]></imageExpression>
+				</image>
+				<textField isBlankWhenNull="false">
+					<reportElement key="textField-21" x="270" y="40" width="265" height="20" uuid="5cafa000-440e-44aa-b7f4-6becf08d40c8"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial" size="14" isBold="true" isItalic="false" pdfFontName="arialbd.ttf" pdfEncoding="Cp1250" isPdfEmbedded="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($F{FIRSTNAME}==null?"":$F{FIRSTNAME}) + ($F{LASTNAME}==null?"":" " + $F{LASTNAME})]]></textFieldExpression>
+				</textField>
+				<image onErrorType="Blank">
+					<reportElement key="image-4" x="381" y="60" width="154" height="50" uuid="e51b8b02-287e-41c2-969b-9b97df3b6967">
+						<printWhenExpression><![CDATA[new Boolean ($F{SECURITYDEPARTMENT}.equals("B-FR-3002"))]]></printWhenExpression>
+					</reportElement>
+					<imageExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/../BLEDINA_Images/signature_STV.bmp"]]></imageExpression>
+				</image>
+				<image onErrorType="Blank">
+					<reportElement key="image-4" x="381" y="60" width="154" height="50" uuid="edb33ac4-bf71-4ac2-b15b-3bf78538e08a">
+						<printWhenExpression><![CDATA[new Boolean ($F{SECURITYDEPARTMENT}.equals("B-FR-3001"))]]></printWhenExpression>
+					</reportElement>
+					<imageExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/../BLEDINA_Images/signature_VIL.bmp"]]></imageExpression>
+				</image>
+			</band>
+		</groupFooter>
+	</group>
+	<group name="analysis_category">
+		<groupExpression><![CDATA[$F{U_CATEGORY}]]></groupExpression>
+		<groupHeader>
+			<band height="151" splitType="Stretch">
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField-8" x="0" y="9" width="535" height="40" uuid="a768c965-64e1-4d80-85aa-28a988266ea3"/>
+					<box>
+						<pen lineWidth="1.25"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="1.5"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font fontName="Arial" size="28" isItalic="true" pdfFontName="arial.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($V{processor}!=null?
+    $V{processor}.translate($F{U_CATEGORY},$P{langue}) + " / " :
+    "") + ($F{U_CATEGORY}==null?"":$F{U_CATEGORY})]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement key="staticText-9" x="0" y="49" width="535" height="20" uuid="38eafe9b-6bd7-4b61-a76f-976b372d728c"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" size="14" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<text><![CDATA[Produit conforme à nos spécifications analytiques]]></text>
+				</staticText>
+				<textField isBlankWhenNull="false">
+					<reportElement key="textField-19" x="0" y="69" width="535" height="20" uuid="55b73868-2946-4b4f-b30d-b3b2ccac5d50"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" size="14" isBold="true" isItalic="true" pdfFontName="arialbi.ttf" pdfEncoding="Cp1250" isPdfEmbedded="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Product in compliance with our analytical specifications"]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement key="staticText-11" x="0" y="101" width="113" height="50" uuid="86e0c640-42b0-49ac-a0cd-3dfe22de986c"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" size="11" isBold="true" pdfFontName="arialbi.ttf"/>
+					</textElement>
+					<text><![CDATA[Paramètre d'analyse (analysis parameter)]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-12" x="113" y="101" width="47" height="50" uuid="6458752d-80b7-4d73-b71a-0e1a42c03f4b"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" size="11" isBold="true" pdfFontName="arialbi.ttf"/>
+					</textElement>
+					<text><![CDATA[Valeurs (values)]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-13" x="228" y="101" width="89" height="50" uuid="93b8f40c-3983-4de6-875c-0eb9bf99d709"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" size="11" isBold="true" pdfFontName="arialbi.ttf"/>
+					</textElement>
+					<text><![CDATA[Cibles (labelled values)]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-14" x="317" y="101" width="102" height="25" uuid="1d6c9a57-2df2-4904-bee7-6c8226774775"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" size="11" isBold="true" pdfFontName="arialbi.ttf"/>
+					</textElement>
+					<text><![CDATA[Tolérances    (Tolerable deviations)]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-15" x="317" y="126" width="50" height="25" uuid="20e79936-8d4f-476b-9d40-6e71f3afaa78"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" size="11" isBold="true" pdfFontName="arialbi.ttf"/>
+					</textElement>
+					<text><![CDATA[minimum]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-16" x="367" y="126" width="52" height="25" uuid="ee19f05f-9559-47d6-b849-35a3a5d69d38"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" size="11" isBold="true" pdfFontName="arialbi.ttf"/>
+					</textElement>
+					<text><![CDATA[maximum]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-17" x="446" y="101" width="89" height="50" uuid="5189b0c7-8fa1-4ec2-8d56-9e7449028be1"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" size="11" isBold="true" pdfFontName="arialbi.ttf"/>
+					</textElement>
+					<text><![CDATA[Conformité (conformity)                                  (C/NC)]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="8" splitType="Stretch"/>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="20" splitType="Stretch">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-9" stretchType="RelativeToBandHeight" x="0" y="0" width="113" height="20" uuid="6656f347-a10d-4969-9eb7-b3829e9345a0"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="11" isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($V{processor}!=null?
+    ($V{processor}.translate($F{PARAMDESC},$P{langue}).equals($F{PARAMDESC})?"":
+($V{processor}.translate($F{PARAMDESC},$P{langue}) + " / ")) :
+    "") + ($F{PARAMDESC}==null?"":$F{PARAMDESC})]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-10" stretchType="RelativeToBandHeight" mode="Opaque" x="113" y="0" width="47" height="20" backcolor="#FFFFCC" uuid="f3af7524-9e28-4f5e-962d-3926c11ff50d"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="11" isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($V{processor}!=null?
+    ($V{processor}.translate($F{DISPLAYVALUE},$P{langue}).equals($F{DISPLAYVALUE})?"":
+($V{processor}.translate($F{DISPLAYVALUE},$P{langue}) + " / ")) :
+    "") + ($F{DISPLAYVALUE}==null?"":$F{DISPLAYVALUE})]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-11" stretchType="RelativeToBandHeight" x="228" y="0" width="89" height="20" uuid="a7ec6695-e221-47c1-ba69-a5ac853ba765"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="11" isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SPEC_TM_MIN}==null && $F{SPEC_TM_MAX}==null ? "/" :
+(($F{SPEC_TM_MIN}==null ? "" : $F{SPEC_TM_MIN}) + ($F{SPEC_TM_MAX}==null ? "" : " ; " + $F{SPEC_TM_MAX}))]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-12" stretchType="RelativeToBandHeight" x="317" y="0" width="50" height="20" uuid="c576d746-c14a-47bc-a1d5-3d7c919ea582"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="11" isBold="true" pdfFontName="arialbd.ttf" isPdfEmbedded="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SPEC_TOLERANCE_MIN}==null ? "/" :
+$F{SPEC_TOLERANCE_MIN}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-13" stretchType="RelativeToBandHeight" x="367" y="0" width="52" height="20" uuid="0aeb0c51-44c4-425a-bf83-dcec8c4007ee"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="11" isBold="true" pdfFontName="arialbd.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SPEC_TOLERANCE_MAX}==null ? "/" :
+$F{SPEC_TOLERANCE_MAX}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-14" stretchType="RelativeToBandHeight" x="446" y="0" width="89" height="20" uuid="67624310-bcdd-4e27-96f9-2aaf92daee3e"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="11" isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{CONDITION}.equals("Pass") || $F{CONDITION}.equals("Tolerance")) ? "C" : "NC"]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-15" stretchType="RelativeToBandHeight" x="160" y="0" width="68" height="20" uuid="7d5a5799-449e-4e0a-b579-814dc4393c0f"/>
+				<box>
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="11" isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{DISPLAYUNITS}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

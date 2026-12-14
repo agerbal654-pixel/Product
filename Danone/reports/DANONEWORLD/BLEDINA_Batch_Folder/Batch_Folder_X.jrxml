@@ -1,0 +1,508 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2022-01-06T18:00:33 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Batch_Folder_X" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" scriptletClass="sapphire.report.JasperReportScriptlet" isIgnorePagination="true" uuid="5767757b-f195-4b90-b90d-53730d9f1c46">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<style name="Bledina stat_text" forecolor="#000000" hTextAlign="Left" hImageAlign="Left" vTextAlign="Middle" vImageAlign="Middle" isBlankWhenNull="true" fontName="Arial" fontSize="10" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="arialbd.ttf" isPdfEmbedded="false">
+		<box leftPadding="2"/>
+	</style>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["./"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="param1" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="batch_list_condsql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'"+$P{param1}.replaceAll(";","','").replaceAll("%3B","','")+"'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="langue" class="java.lang.String"/>
+	<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object">
+		<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select
+s_batch.s_batchid
+,erpcode_product.U_ERPNUMBER erpproductid
+,erpcode_product.ERPCODEDESC erpproductdesc
+,s_batch.u_erp_code
+,s_batch.u_suppliersiteid
+,s_batch.u_conformrk 
+
+
+,case when s_product.u_producttype = 'Raw Material' and s_product.productstage = 'Pre-Approval' then S_BATCH.U_SUPPLIERCOANUMBER
+when s_product.u_producttype in ('Raw Material','Packs') then S_BATCH.U_PURCHASE_ORDER
+when s_product.u_producttype in ('Semi Finished','Finished','Intermediate') then S_BATCH. U_WORKORDERID end PURCHASE_SUPCOANUM_WORKORDER
+
+
+,S_BATCH.U_VENDOR_BATCH
+,S_BATCH.CREATEDT
+,S_BATCH.U_SUPPLIERLOTNUMBER
+,erpcode_supplier.ERPCODEDESC erpsupplierdesc
+,refvalue.refvaluedesc BATCHSTATUS
+,getdate() date_jour
+
+from s_batch
+left join u_erpcode erpcode_product
+on s_batch.productid = erpcode_product.u_keyid1
+and  erpcode_product.U_SDCID='Product'
+join s_product on s_product.s_productid = s_batch.productid
+left join u_erpcode erpcode_supplier on erpcode_supplier.u_keyid1 = s_batch.u_supplierid
+--left join incident on incident.u_linkkeyid1 = s_batch.s_batchid
+left join refvalue on refvalue.refvalueid = S_BATCH.BATCHSTATUS and refvalue.reftypeid = 'BatchStatus'
+
+left Join (
+select s0.s_batchid
+	,STUFF((SELECT ',' + s1.incidentid from
+
+	(select distinct s_batch.s_batchid ,incident.incidentid
+	from s_batch
+	join incident on incident.u_linkkeyid1 = s_batch.s_batchid
+	where s_batch.s_batchid in ($P!{batch_list_condsql})) s1
+
+	where s0.s_batchid = s1.s_batchid FOR XML PATH ('')), 1, LEN(','), '') as incidents
+	from
+	(select distinct s_batch.s_batchid ,incident.incidentid
+	from s_batch
+	join incident on incident.u_linkkeyid1 = s_batch.s_batchid
+	where s_batch.s_batchid in ($P!{batch_list_condsql})) s0
+
+	group by s0.s_batchid
+) incidents On incidents.s_batchid = s_batch.s_batchid
+
+where s_batch.s_batchid in ($P!{batch_list_condsql})
+
+
+order by erpcode_product.U_ERPNUMBER]]>
+	</queryString>
+	<field name="S_BATCHID" class="java.lang.String"/>
+	<field name="ERPPRODUCTID" class="java.lang.String"/>
+	<field name="ERPPRODUCTDESC" class="java.lang.String"/>
+	<field name="U_ERP_CODE" class="java.lang.String"/>
+	<field name="U_SUPPLIERSITEID" class="java.lang.String"/>
+	<field name="U_CONFORMRK" class="java.lang.String"/>
+	<field name="PURCHASE_SUPCOANUM_WORKORDER" class="java.lang.String"/>
+	<field name="U_VENDOR_BATCH" class="java.lang.String"/>
+	<field name="CREATEDT" class="java.sql.Timestamp"/>
+	<field name="U_SUPPLIERLOTNUMBER" class="java.lang.String"/>
+	<field name="ERPSUPPLIERDESC" class="java.lang.String"/>
+	<field name="BATCHSTATUS" class="java.lang.String"/>
+	<field name="DATE_JOUR" class="java.sql.Timestamp"/>
+	<variable name="processor" class="sapphire.accessor.TranslationProcessor">
+		<variableExpression><![CDATA[$V{processor}]]></variableExpression>
+		<initialValueExpression><![CDATA[($P{REPORT_PARAMETERS_MAP}.get("translationProcessor"))]]></initialValueExpression>
+	</variable>
+	<group name="batch" isStartNewPage="true">
+		<groupExpression><![CDATA[$F{S_BATCHID}]]></groupExpression>
+		<groupHeader>
+			<band height="75" splitType="Stretch">
+				<staticText>
+					<reportElement key="staticText" style="Bledina stat_text" stretchType="RelativeToTallestObject" x="0" y="60" width="151" height="15" uuid="cf817768-65a6-4b0c-8b53-50110ad0fdbe"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<text><![CDATA[Code produit :]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText" style="Bledina stat_text" x="289" y="60" width="229" height="15" uuid="4e840af9-7f88-4317-a3a1-f105661aaf07"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<text><![CDATA[Description du produit :]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField" style="Bledina stat_text" stretchType="RelativeToBandHeight" x="151" y="60" width="138" height="15" uuid="99428da9-f7d7-4a9c-873e-a2253148a780"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement markup="none">
+						<font isBold="false" pdfFontName="arial.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{ERPPRODUCTID}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField" style="Bledina stat_text" stretchType="RelativeToTallestObject" x="518" y="60" width="282" height="15" uuid="e53a1a14-3413-4f08-8e52-99247df29526"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement markup="none">
+						<font isBold="false" pdfFontName="arial.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{processor}!=null?
+    $V{processor}.translate($F{ERPPRODUCTDESC},$P{langue}):
+    $F{ERPPRODUCTDESC}]]></textFieldExpression>
+				</textField>
+				<image>
+					<reportElement key="image" x="732" y="0" width="70" height="30" uuid="34c6d1d7-7523-4f73-a058-58fdf12075cf"/>
+					<imageExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/../BLEDINA_Images/Logo.jpg"]]></imageExpression>
+				</image>
+				<staticText>
+					<reportElement key="staticText" style="Bledina stat_text" stretchType="RelativeToTallestObject" x="0" y="0" width="732" height="30" uuid="b76ab0cd-02d8-4d94-8e32-5d6b22df3e0a"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font size="18"/>
+					</textElement>
+					<text><![CDATA[DOSSIER DE LOT]]></text>
+				</staticText>
+			</band>
+			<band height="15">
+				<staticText>
+					<reportElement key="staticText" style="Bledina stat_text" stretchType="RelativeToTallestObject" x="0" y="0" width="151" height="15" uuid="c0efb13a-0b3d-46ed-9be7-39f0259b369c"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<text><![CDATA[N° Lot1 :]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText" style="Bledina stat_text" stretchType="RelativeToTallestObject" x="289" y="0" width="229" height="15" uuid="99b50d50-2290-4831-83d9-5fe061ac3b79"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<text><![CDATA[Ordre de production / N° commande :]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField" style="Bledina stat_text" stretchType="RelativeToTallestObject" x="151" y="0" width="138" height="15" uuid="1c44c053-46b0-4dce-9e4c-0a64e4c6cc19"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement markup="none">
+						<font isBold="false" pdfFontName="arial.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{U_ERP_CODE}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField" style="Bledina stat_text" stretchType="RelativeToTallestObject" x="518" y="0" width="284" height="15" uuid="739f7041-2859-47eb-978e-77ff9c20392b"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement markup="none">
+						<font isBold="false" pdfFontName="arial.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{PURCHASE_SUPCOANUM_WORKORDER}]]></textFieldExpression>
+				</textField>
+			</band>
+			<band height="16">
+				<staticText>
+					<reportElement key="staticText" style="Bledina stat_text" stretchType="RelativeToTallestObject" x="289" y="0" width="229" height="15" uuid="7a432f42-191c-4889-833f-b61db1c19e94"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<text><![CDATA[Date de production / Date de réception :]]></text>
+				</staticText>
+				<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+					<reportElement key="textField-1" style="Bledina stat_text" stretchType="RelativeToTallestObject" x="518" y="0" width="284" height="15" uuid="ff458987-4967-482c-ace8-8e40c2797276">
+						<printWhenExpression><![CDATA[new Boolean($V{processor}!=null)]]></printWhenExpression>
+					</reportElement>
+					<box leftPadding="2">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement markup="none">
+						<font isBold="false" pdfFontName="arial.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($F{CREATEDT}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></textFieldExpression>
+				</textField>
+				<textField pattern="MM/dd/yyyy" isBlankWhenNull="true">
+					<reportElement key="textField" style="Bledina stat_text" stretchType="RelativeToTallestObject" x="518" y="0" width="284" height="15" uuid="37d2a603-8ed3-4e81-b6ca-61e88ecc2b47">
+						<printWhenExpression><![CDATA[new Boolean($V{processor}==null)]]></printWhenExpression>
+					</reportElement>
+					<box leftPadding="2">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement markup="none">
+						<font isBold="false" pdfFontName="arial.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($F{CREATEDT}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement key="staticText" style="Bledina stat_text" stretchType="RelativeToTallestObject" x="0" y="1" width="151" height="15" uuid="f33c7bcf-149c-4591-9d0a-0b02bf2b1102"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<text><![CDATA[N° Vendor batch :	
+]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField" style="Bledina stat_text" stretchType="RelativeToTallestObject" x="151" y="0" width="138" height="15" uuid="07b61694-bca2-4693-852f-e80b67c3c601"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement markup="none">
+						<font isBold="false" pdfFontName="arial.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{U_VENDOR_BATCH}]]></textFieldExpression>
+				</textField>
+			</band>
+			<band height="15">
+				<staticText>
+					<reportElement key="staticText" style="Bledina stat_text" stretchType="RelativeToTallestObject" x="0" y="0" width="151" height="15" uuid="cfec3261-f5c6-4916-8663-8fe0f95caa82"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<text><![CDATA[N° Lot fournisseur :]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField" style="Bledina stat_text" stretchType="RelativeToTallestObject" x="151" y="0" width="651" height="15" uuid="9080206b-8144-40d8-b3b1-7c9efcb773f2"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement markup="none">
+						<font isBold="false" pdfFontName="arial.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{U_SUPPLIERLOTNUMBER}]]></textFieldExpression>
+				</textField>
+			</band>
+			<band height="15">
+				<staticText>
+					<reportElement key="staticText" style="Bledina stat_text" stretchType="RelativeToTallestObject" x="0" y="0" width="151" height="15" uuid="27079b84-169e-48d5-a92f-9d0a6697747d"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<text><![CDATA[Nom du fournisseur :]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField" style="Bledina stat_text" stretchType="RelativeToTallestObject" x="151" y="0" width="649" height="15" uuid="d1048895-810a-49e5-b75d-731d282c1f97"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement markup="none">
+						<font isBold="false" pdfFontName="arial.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{ERPSUPPLIERDESC}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="Groupe1">
+		<groupExpression><![CDATA[$F{S_BATCHID}]]></groupExpression>
+		<groupHeader>
+			<band height="16">
+				<staticText>
+					<reportElement key="staticText" style="Bledina stat_text" stretchType="RelativeToTallestObject" x="0" y="1" width="151" height="15" uuid="ea1396fc-52b1-4d23-b000-e1a3e3e6c29a"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<text><![CDATA[Libellé Site fournisseur :]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField" style="Bledina stat_text" stretchType="RelativeToTallestObject" x="151" y="1" width="649" height="15" uuid="b7d104c7-23f4-40c0-8449-b20cbfbc7aae"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement markup="none">
+						<font isBold="false" pdfFontName="arial.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{U_SUPPLIERSITEID}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="Groupe2">
+		<groupExpression><![CDATA[$F{S_BATCHID}]]></groupExpression>
+		<groupHeader>
+			<band height="16">
+				<staticText>
+					<reportElement key="staticText" style="Bledina stat_text" stretchType="RelativeToTallestObject" x="0" y="1" width="151" height="15" uuid="1f5c9fe1-ce6f-4ef3-ae9b-00ed5f6db658"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<text><![CDATA[Statut du lot : ]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField" style="Bledina stat_text" stretchType="RelativeToTallestObject" x="151" y="1" width="651" height="15" uuid="a1910025-6bf0-4bc1-90dc-abcdf11c61b5"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement markup="none">
+						<font isBold="false" pdfFontName="arial.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{processor}!=null?
+    $V{processor}.translate($F{BATCHSTATUS},$P{langue}):
+    $F{BATCHSTATUS}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="Groupe3">
+		<groupExpression><![CDATA[$F{S_BATCHID}]]></groupExpression>
+		<groupHeader>
+			<band height="16">
+				<staticText>
+					<reportElement key="staticText" style="Bledina stat_text" stretchType="RelativeToTallestObject" x="0" y="1" width="151" height="15" uuid="2d36e5fc-799e-41fe-a267-c82420a147f5"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<text><![CDATA[Commentaire sur le batch : ]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField" style="Bledina stat_text" stretchType="RelativeToTallestObject" x="151" y="1" width="651" height="15" uuid="2b2b8446-382f-4fee-9e05-28e71b501ea3"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement markup="none">
+						<font isBold="false" pdfFontName="arial.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{U_CONFORMRK}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="16" splitType="Stretch">
+			<subreport isUsingCache="true">
+				<reportElement key="subreport" x="0" y="0" width="802" height="1" uuid="9e97b19d-97c4-471d-bffb-d3a75ddae914"/>
+				<subreportParameter name="langue">
+					<subreportParameterExpression><![CDATA[$P{langue}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="processor">
+					<subreportParameterExpression><![CDATA[$V{processor}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="batch">
+					<subreportParameterExpression><![CDATA[$F{S_BATCHID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/Batch_Folder_SR1_X.jasper"]]></subreportExpression>
+			</subreport>
+			<subreport isUsingCache="true">
+				<reportElement key="subreport" positionType="Float" x="0" y="16" width="802" height="0" uuid="3dceb74f-d9b9-4630-9c81-e2c3ba3157f8"/>
+				<subreportParameter name="langue">
+					<subreportParameterExpression><![CDATA[$P{langue}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="processor">
+					<subreportParameterExpression><![CDATA[$V{processor}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="batch">
+					<subreportParameterExpression><![CDATA[$F{S_BATCHID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/Batch_Folder_SR2_X.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

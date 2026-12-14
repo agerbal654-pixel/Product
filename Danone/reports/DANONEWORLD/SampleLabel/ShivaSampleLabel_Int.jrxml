@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ShivaSampleLabel" columnCount="7" printOrder="Horizontal" pageWidth="604" pageHeight="842" columnWidth="76" columnSpacing="3" leftMargin="25" rightMargin="25" topMargin="14" bottomMargin="8" uuid="9f0d8be8-ffa1-4fe9-9615-db32c2baaed0">
+	<property name="ireport.scriptlethandling" value="0"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="ireport.zoom" value="3.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<parameter name="sampleid" class="java.lang.String">
+		<defaultValueExpression><![CDATA["'"+$P{sampleid}.replaceAll(";","','").replaceAll("%3B","','")+"'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="samplelist" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'"+$P{sampleid}.replaceAll(";","','").replaceAll("%3B","','")+"'"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select s_sampleid,
+u_strainid,
+u_gmoid,
+u_phageid,
+u_plasmidid,
+u_batch_number
+from s_sample
+where s_sampleid in ($P!{samplelist})
+order by s_sampleid]]>
+	</queryString>
+	<field name="s_sampleid" class="java.lang.String"/>
+	<field name="u_strainid" class="java.lang.String"/>
+	<field name="u_gmoid" class="java.lang.String"/>
+	<field name="u_phageid" class="java.lang.String"/>
+	<field name="u_plasmidid" class="java.lang.String"/>
+	<field name="u_batch_number" class="java.sql.Timestamp"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="205" splitType="Stretch">
+			<textField isBlankWhenNull="false">
+				<reportElement key="textField" x="6" y="151" width="65" height="10" uuid="b0ec1fd6-91da-4c30-b1f2-2ce49c9b3015"/>
+				<textElement textAlignment="Center">
+					<font size="5" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{s_sampleid}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField-1" x="6" y="161" width="65" height="10" uuid="c232a577-f78d-4481-8e3a-36ae697bfd13"/>
+				<textElement textAlignment="Center">
+					<font size="7" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{u_strainid}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField-3" x="6" y="161" width="65" height="10" uuid="74c1e4d6-87a3-4e02-96fb-9b72d9a18fc6"/>
+				<textElement textAlignment="Center">
+					<font size="7" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{u_gmoid}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField-4" x="6" y="161" width="65" height="10" uuid="8a47064b-b9ee-451c-859d-f6a0d58e7bb4"/>
+				<textElement textAlignment="Center">
+					<font size="7" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{u_phageid}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField-5" x="6" y="161" width="65" height="10" uuid="5ee729f5-b60c-4411-af04-f25e664c8ca1"/>
+				<textElement textAlignment="Center">
+					<font size="7" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{u_plasmidid}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yy" isBlankWhenNull="true">
+				<reportElement key="textField" x="6" y="171" width="65" height="10" uuid="9a8107a0-ca9f-4b2a-b525-b1e800a350d5"/>
+				<textElement textAlignment="Center">
+					<font size="7" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{u_batch_number}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField-6" mode="Opaque" x="52" y="171" width="24" height="10" uuid="4718b517-0245-478b-b2db-c49ab2ad5f65"/>
+				<textElement textAlignment="Right">
+					<font size="7" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

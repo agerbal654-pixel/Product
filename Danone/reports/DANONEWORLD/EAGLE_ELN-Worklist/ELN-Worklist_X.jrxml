@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2022-06-09T19:04:44 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ELN-Worklist_X" pageWidth="1600" pageHeight="842" whenNoDataType="NoPages" columnWidth="1600" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" isIgnorePagination="true" uuid="cdd6bccb-61c9-47dd-bc54-6632fd0410e1">
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="DANONEWORLD_DEV"/>
+	<property name="net.sf.jasperreports.export.xls.white.page.background" value="false"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["./"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_CurrentUser" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[]]></parameterDescription>
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="param1" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="startdate" class="java.util.Date">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="enddate" class="java.util.Date">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="paramlists" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sampletypes" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="KeyIdListMod" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{param1} == null || $P{param1}.trim().equals("''") || $P{param1}.trim().equals("") ? " " :
+" and s_qcbatch.s_qcbatchid = '"+$P{param1}+"' "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="startdatecond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{startdate} == null || $P{startdate}.toString().trim().equals("") ? " " :
+" And cast(s_sample.duedt as date) >= to_date('" +new SimpleDateFormat("dd/MM/yy").format($P{startdate})+"','dd/MM/yy') "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="enddatecond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{enddate} == null || $P{enddate}.toString().trim().equals("") ? " " :
+" And cast(s_sample.duedt as date) <= to_date('" +new SimpleDateFormat("dd/MM/yy").format($P{enddate})+"','dd/MM/yy') "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="paramlistscond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{paramlists} == null || $P{paramlists}.trim().equals("''") || $P{paramlists}.trim().equals("") ? " " :
+" And SDIDATA.paramlistid in (" + $P{paramlists}.replaceAll("%3B", "','").replaceAll(";","','") + ") "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sampletypescond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{sampletypes} == null || $P{sampletypes}.trim().equals("''") || $P{sampletypes}.trim().equals("") ? " " :
+" And S_SAMPLE.Sampletypeid in (" + $P{sampletypes}.replaceAll("%3B", "','").replaceAll(";","','") + ") "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select
+GETDATE() as SYSDATE
+--,LISTAGG(qcmethodid, ', ')WITHIN GROUP (ORDER BY qcmethodid) "qcmethodid"
+,STUFF((select ','+ test.qcmethodid
+        from(select distinct
+GETDATE() as dt
+,s_qcbatch.qcmethodid
+
+From s_qcbatch
+JOIN S_QCBATCHITEM ON S_QCBATCHITEM.S_QCBATCHID=S_QCBATCH.S_QCBATCHID
+JOIN SDIDATA ON SDIDATA.S_QCBATCHITEMID=S_QCBATCHITEM.S_QCBATCHITEMID
+             and SDIDATA.S_QCBATCHID=S_QCBATCHITEM.S_QCBATCHID
+             and SDIDATA.SDCID = 'Sample'
+JOIN S_SAMPLE ON S_SAMPLE.S_SAMPLEID = SDIDATA.KEYID1
+Where 1=1
+$P!{KeyIdListMod}
+$P!{startdatecond}
+$P!{enddatecond}
+$P!{paramlistscond}
+$P!{sampletypescond}
+)  as test
+		FOR XML PATH ('')),1,1,'') as qcmethodid]]>
+	</queryString>
+	<field name="SYSDATE" class="java.sql.Timestamp"/>
+	<field name="qcmethodid" class="java.lang.String"/>
+	<group name="virtual" isStartNewPage="true">
+		<groupExpression><![CDATA[""]]></groupExpression>
+		<groupHeader>
+			<band height="20">
+				<textField pattern="" isBlankWhenNull="true">
+					<reportElement x="0" y="0" width="125" height="20" uuid="3a7d98fa-911d-4cd1-b664-420637907132"/>
+					<box leftPadding="1" rightPadding="1">
+						<topPen lineWidth="0.0" lineStyle="Solid"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle" markup="none">
+						<font fontName="Arial" size="10" isBold="true" isItalic="false" isUnderline="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA["ELN Worklist Report : "]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement stretchType="RelativeToBandHeight" x="125" y="0" width="480" height="20" uuid="281b972b-36b0-4697-a954-a324be22ff9f"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="10"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{qcmethodid}==null ? " " : $F{qcmethodid}]]></textFieldExpression>
+				</textField>
+			</band>
+			<band height="40">
+				<textField isBlankWhenNull="true">
+					<reportElement x="0" y="0" width="125" height="20" uuid="9f548ddc-9374-42c7-aa76-09a7719b47bf"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" isBold="true" isUnderline="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Generated Date : "]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement x="0" y="20" width="125" height="20" uuid="7ed630c5-aeb3-4c33-b4fd-149e56ae08ef"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" isBold="true" isUnderline="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Due Date : "]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement x="125" y="20" width="480" height="20" uuid="2a591ab6-4df2-4519-b8b3-efdf04df3b42"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="10"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($P{startdate} == null || $P{startdate}.toString().trim().equals("") ? " " : "From "+new SimpleDateFormat("dd/MM/yyyy").format($P{startdate}) )
++
+($P{enddate} == null || $P{enddate}.toString().trim().equals("") ? " " : " To "+new SimpleDateFormat("dd/MM/yyyy").format($P{enddate}) )]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="125" y="0" width="480" height="20" uuid="bf40813c-c93b-4c68-ab34-e20967c8589e"/>
+					<textFieldExpression><![CDATA[sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2(new Date(), (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<detail>
+		<band height="74">
+			<subreport isUsingCache="true">
+				<reportElement stretchType="RelativeToTallestObject" x="0" y="0" width="1600" height="74" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true" uuid="736dfae6-9bf7-44e2-9b30-c693940151a2">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<subreportParameter name="sampletypes">
+					<subreportParameterExpression><![CDATA[$P{sampletypes}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="startdate">
+					<subreportParameterExpression><![CDATA[$P{startdate}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="param1">
+					<subreportParameterExpression><![CDATA[$P{param1}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="paramlists">
+					<subreportParameterExpression><![CDATA[$P{paramlists}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="enddate">
+					<subreportParameterExpression><![CDATA[$P{enddate}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath}+ "/ELN-Worklist_SR_X.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+</jasperReport>

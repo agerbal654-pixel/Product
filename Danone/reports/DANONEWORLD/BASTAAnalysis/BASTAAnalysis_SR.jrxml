@@ -1,0 +1,735 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-11-22T10:25:27 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="BASTAAnalysis_SR" pageWidth="1150" pageHeight="595" orientation="Landscape" whenNoDataType="NoDataSection" columnWidth="1150" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="17e356a0-6486-4289-a76e-e402e53be356">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="ireport.zoom" value="1.3310000000000004"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="net.sf.jasperreports.export.xls.white.page.background" value="false"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="DataAdapter.xml"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="0"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="1000"/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<style name="Crosstab Data Text" hTextAlign="Center" hImageAlign="Center"/>
+	<style name="table">
+		<box>
+			<pen lineWidth="1.0" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table_TH" mode="Opaque" backcolor="#F0F8FF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table_CH" mode="Opaque" backcolor="#BFE1FF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table_TD" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+		<conditionalStyle>
+			<conditionExpression><![CDATA[new Boolean($V{REPORT_COUNT}.intValue()%2==0)]]></conditionExpression>
+			<style backcolor="#EFF7FF"/>
+		</conditionalStyle>
+	</style>
+	<parameter name="SAPPHIRE_ReportRoot" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[Folder where Report Files are Stored]]></parameterDescription>
+		<defaultValueExpression><![CDATA["./"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_SDCID" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[SDCID for this report]]></parameterDescription>
+	</parameter>
+	<parameter name="SAPPHIRE_KEYID1" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[keyid list in format ID1','ID2',...,'IDn]]></parameterDescription>
+	</parameter>
+	<parameter name="SAPPHIRE_StudyID" class="java.lang.String"/>
+	<parameter name="SAPPHIRE_StorCond" class="java.lang.String"/>
+	<parameter name="SAPPHIRE_StudyPlan" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT * FROM
+(
+	
+	(select
+distinct
+--SPECPARAMLIMITS.LIMITTYPESEQUENCE,
+--speclimittyp_limittypesequence,
+speclimittype.LIMITTYPESEQUENCE as "SPECLIMITTYP_LIMITTYPESEQUENCE",
+'1' as "column_group",
+speclimittype.limittypeid "TIMELABEL",
+s_sample.eventdt "EVENTDT",
+sdidataitem.paramlistid "PARAMLISTID",
+ sdidataitem.paramlistversionid "PARAMLISTVERSIONID",
+   sdidataitem.variantid "VARIANTID",
+   sdidataitem.paramid "PARAM",
+   sdidataitem.paramtype "PARAMTYPE",
+   sdidataitem.displayformat "DISPLAYFORMAT",
+   sdidataitem.DATATYPES "DATATYPES",
+   sd.specid "SPECID",
+   sd.specversionid "SPECVERSIONID",
+   sd.condition "CONDITION",
+   sdidataitem.replicateid,
+   sdidataitem.dataset,
+   sdidataitem.displayunits,
+speclimittype.limittypeid "LIMITTYPEID",
+--sd.condition,
+
+--sd.limittypeid,
+
+
+(
+    CASE WHEN SPECPARAMLIMITS.OPERATOR1 = '>=' AND (SPECPARAMLIMITS.OPERATOR2 = '<=' OR SPECPARAMLIMITS.OPERATOR2   = '<')    
+    THEN CONCAT(CONCAT ( CONCAT(SPECPARAMLIMITS.OPERATOR1, SPECPARAMLIMITS.VALUE1),' to '),CONCAT(SPECPARAMLIMITS.OPERATOR2, SPECPARAMLIMITS.VALUE2))
+      WHEN SPECPARAMLIMITS.OPERATOR1 = '>'     AND (SPECPARAMLIMITS.OPERATOR2 = '<'  OR SPECPARAMLIMITS.OPERATOR2   = '<=')   
+      THEN CONCAT(CONCAT ( CONCAT(SPECPARAMLIMITS.OPERATOR1, SPECPARAMLIMITS.VALUE1),' & '),CONCAT(SPECPARAMLIMITS.OPERATOR2, SPECPARAMLIMITS.VALUE2))
+      WHEN SPECPARAMLIMITS.OPERATOR1 = 'In'     THEN CONCAT(SPECPARAMLIMITS.OPERATOR1, SPECPARAMLIMITS.VALUE1)
+      WHEN SPECPARAMLIMITS.OPERATOR1 = 'Not In' THEN CONCAT(SPECPARAMLIMITS.OPERATOR1, SPECPARAMLIMITS.VALUE1)
+      WHEN SPECPARAMLIMITS.OPERATOR1 = '>='     THEN CONCAT(SPECPARAMLIMITS.OPERATOR1, SPECPARAMLIMITS.VALUE1)
+      WHEN SPECPARAMLIMITS.OPERATOR1 = '>'      THEN CONCAT(SPECPARAMLIMITS.OPERATOR1, SPECPARAMLIMITS.VALUE1)
+      WHEN SPECPARAMLIMITS.OPERATOR1 = '<='     THEN CONCAT(SPECPARAMLIMITS.OPERATOR1, SPECPARAMLIMITS.VALUE1)
+      WHEN SPECPARAMLIMITS.OPERATOR1 = '<'      THEN CONCAT(SPECPARAMLIMITS.OPERATOR1, SPECPARAMLIMITS.VALUE1)
+      WHEN SPECPARAMLIMITS.OPERATOR1 = '='      THEN CONCAT(SPECPARAMLIMITS.OPERATOR1, SPECPARAMLIMITS.VALUE1)
+      WHEN SPECPARAMLIMITS.OPERATOR1 = ''       THEN 'Report Only'
+    END) SPECLIMIT,
+    sdidataitem.DISPLAYVALUE "AVG_ENTEREDVALUE",
+    t.ownerdepartmentid
+
+from 
+s_sample 
+join sdidata 
+	on sdidata.sdcid = 'Sample'
+	and sdidata.keyid1 = s_sampleid
+join sdidataitem 
+	on sdidata.sdcid = 'Sample'
+    AND sdidata.keyid1 = sdidataitem.keyid1
+    AND sdidata.keyid2 = sdidataitem.keyid2
+    AND sdidata.keyid3 = sdidataitem.keyid3
+    AND sdidata.paramlistid = sdidataitem.paramlistid
+    AND sdidata.paramlistversionid = sdidataitem.paramlistversionid
+    AND sdidata.variantid = sdidataitem.variantid
+    AND sdidata.dataset = sdidataitem.dataset
+ 
+ --was INNER JOIN   
+  full JOIN SDIDATAITEMSPEC sd ON sd.SDCID=SDIDATAITEM.SDCID
+    and sd.PARAMLISTID=SDIDATAITEM.PARAMLISTID
+    and sd.PARAMLISTVERSIONID=SDIDATAITEM.PARAMLISTVERSIONID
+    and sd.VARIANTID=SDIDATAITEM.VARIANTID
+    and sd.KEYID1=SDIDATAITEM.KEYID1
+    and sd.DATASET=SDIDATAITEM.DATASET
+    and sd.PARAMID=SDIDATAITEM.PARAMID
+    and sd.PARAMTYPE=SDIDATAITEM.PARAMTYPE
+    and sd.REPLICATEID=SDIDATAITEM.REPLICATEID
+    and sd.SDCID = 'Sample'
+    
+LEFT JOIN SPECPARAMLIMITS
+    ON SPECPARAMLIMITS.SPECID=sd.SPECID
+    AND SPECPARAMLIMITS.PARAMID = sd.PARAMID
+    AND SPECPARAMLIMITS.PARAMLISTID = sd.PARAMLISTID
+    AND SPECPARAMLIMITS.VARIANTID = sd.VARIANTID
+    AND SPECPARAMLIMITS.SPECVERSIONID = sd.SPECVERSIONID
+    AND SPECPARAMLIMITS.PARAMLISTVERSIONID=sd.PARAMLISTVERSIONID
+  AND SPECPARAMLIMITS.paramtype = sd.paramtype
+    
+LEFT JOIN speclimittype 
+  ON speclimittype.specid = SPECPARAMLIMITS.specid
+  AND speclimittype.specversionid = SPECPARAMLIMITS.specversionid
+  AND speclimittype.limittypesequence = SPECPARAMLIMITS.limittypesequence
+
+ LEFT JOIN trackitem t
+    ON t.linksdcid = 'Sample'
+    AND t.linkkeyid1= s_sampleid
+    
+ --new join
+ INNER JOIN paramlistitem
+ 	on    paramlistitem.PARAMLISTID = sdidataitem.PARAMLISTID
+    and sdidataitem.PARAMLISTVERSIONID=paramlistitem.PARAMLISTVERSIONID
+    and sdidataitem.VARIANTID=paramlistitem.VARIANTID
+    and sdidataitem.PARAMID=paramlistitem.PARAMID
+    and sdidataitem.PARAMTYPE=paramlistitem.PARAMTYPE
+    --and paramlistitem.U_SPECIFICREPORT = 'Y'
+
+WHERE
+   s_sample.conditionlabel = '$P!{SAPPHIRE_StorCond}'
+   AND s_sample.studyid = '$P!{SAPPHIRE_StudyID}'
+   AND sdidataitem.PARAMTYPE != 'Raw Value'
+   AND s_sample.eventplan = '$P!{SAPPHIRE_StudyPlan}'
+   AND sdidata.AVAILABILITYFLAG = 'Y'
+   AND s_sample.samplestatus IN ('Reviewed','Closed')
+   and speclimittype.limittypeid is not null
+
+)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+union
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+(
+SELECT
+distinct
+10000 as "SPECLIMITTYP_LIMITTYPESEQUENCE",
+   '2' as "column_group", 
+   s_sample.schedulerulelabel "TIMELABEL",
+   s_sample.eventdt "EVENTDT",
+   sdidataitem.paramlistid "PARAMLISTID",
+ sdidataitem.paramlistversionid "PARAMLISTVERSIONID",
+   sdidataitem.variantid "VARIANTID",
+   sdidataitem.paramid "PARAM",
+   sdidataitem.paramtype "PARAMTYPE",
+   sdidataitem.displayformat "DISPLAYFORMAT",
+   sdidataitem.DATATYPES "DATATYPES",
+   sd.specid "SPECID",
+   sd.specversionid "SPECVERSIONID",
+   sd.condition "CONDITION",
+   sdidataitem.replicateid,
+   sdidataitem.dataset,
+   sdidataitem.displayunits,
+speclimittype.limittypeid "LIMITTYPEID",
+(
+    CASE WHEN SPECPARAMLIMITS.OPERATOR1 = '>=' AND (SPECPARAMLIMITS.OPERATOR2 = '<=' OR SPECPARAMLIMITS.OPERATOR2   = '<')    
+    THEN CONCAT(CONCAT ( CONCAT(SPECPARAMLIMITS.OPERATOR1, SPECPARAMLIMITS.VALUE1),' to '),CONCAT(SPECPARAMLIMITS.OPERATOR2, SPECPARAMLIMITS.VALUE2))
+      WHEN SPECPARAMLIMITS.OPERATOR1 = '>'     AND (SPECPARAMLIMITS.OPERATOR2 = '<'  OR SPECPARAMLIMITS.OPERATOR2   = '<=')   
+      THEN CONCAT(CONCAT ( CONCAT(SPECPARAMLIMITS.OPERATOR1, SPECPARAMLIMITS.VALUE1),' & '),CONCAT(SPECPARAMLIMITS.OPERATOR2, SPECPARAMLIMITS.VALUE2))
+      WHEN SPECPARAMLIMITS.OPERATOR1 = 'In'     THEN CONCAT(SPECPARAMLIMITS.OPERATOR1, SPECPARAMLIMITS.VALUE1)
+      WHEN SPECPARAMLIMITS.OPERATOR1 = 'Not In' THEN CONCAT(SPECPARAMLIMITS.OPERATOR1, SPECPARAMLIMITS.VALUE1)
+      WHEN SPECPARAMLIMITS.OPERATOR1 = '>='     THEN CONCAT(SPECPARAMLIMITS.OPERATOR1, SPECPARAMLIMITS.VALUE1)
+      WHEN SPECPARAMLIMITS.OPERATOR1 = '>'      THEN CONCAT(SPECPARAMLIMITS.OPERATOR1, SPECPARAMLIMITS.VALUE1)
+      WHEN SPECPARAMLIMITS.OPERATOR1 = '<='     THEN CONCAT(SPECPARAMLIMITS.OPERATOR1, SPECPARAMLIMITS.VALUE1)
+      WHEN SPECPARAMLIMITS.OPERATOR1 = '<'      THEN CONCAT(SPECPARAMLIMITS.OPERATOR1, SPECPARAMLIMITS.VALUE1)
+      WHEN SPECPARAMLIMITS.OPERATOR1 = '='      THEN CONCAT(SPECPARAMLIMITS.OPERATOR1, SPECPARAMLIMITS.VALUE1)
+      WHEN SPECPARAMLIMITS.OPERATOR1 = ''       THEN 'Report Only'
+    END) SPECLIMIT,
+    sdidataitem.DISPLAYVALUE "AVG_ENTEREDVALUE",
+   t.ownerdepartmentid
+from 
+s_sample join sdidata on
+sdidata.sdcid = 'Sample'
+and sdidata.keyid1 = s_sampleid
+join 
+sdidataitem 
+on
+    sdidata.sdcid = 'Sample'
+    AND sdidata.keyid1 = sdidataitem.keyid1
+    AND sdidata.keyid2 = sdidataitem.keyid2
+    AND sdidata.keyid3 = sdidataitem.keyid3
+    AND sdidata.paramlistid = sdidataitem.paramlistid
+    AND sdidata.paramlistversionid = sdidataitem.paramlistversionid
+    AND sdidata.variantid = sdidataitem.variantid
+    AND sdidata.dataset = sdidataitem.dataset
+    
+  full JOIN SDIDATAITEMSPEC sd ON sd.SDCID=SDIDATAITEM.SDCID
+    and sd.PARAMLISTID=SDIDATAITEM.PARAMLISTID
+    and sd.PARAMLISTVERSIONID=SDIDATAITEM.PARAMLISTVERSIONID
+    and sd.VARIANTID=SDIDATAITEM.VARIANTID
+    and sd.KEYID1=SDIDATAITEM.KEYID1
+    and sd.DATASET=SDIDATAITEM.DATASET
+    and sd.PARAMID=SDIDATAITEM.PARAMID
+    and sd.PARAMTYPE=SDIDATAITEM.PARAMTYPE
+    and sd.REPLICATEID=SDIDATAITEM.REPLICATEID
+    and sd.SDCID = 'Sample'
+    
+LEFT JOIN SPECPARAMLIMITS
+    ON SPECPARAMLIMITS.SPECID=sd.SPECID
+    AND SPECPARAMLIMITS.PARAMID = sd.PARAMID
+    AND SPECPARAMLIMITS.PARAMLISTID = sd.PARAMLISTID
+    AND SPECPARAMLIMITS.VARIANTID = sd.VARIANTID
+    AND SPECPARAMLIMITS.SPECVERSIONID = sd.SPECVERSIONID
+    AND SPECPARAMLIMITS.PARAMLISTVERSIONID=sd.PARAMLISTVERSIONID
+  AND SPECPARAMLIMITS.paramtype = sd.paramtype
+    
+LEFT JOIN speclimittype 
+  ON speclimittype.specid = SPECPARAMLIMITS.specid
+  AND speclimittype.specversionid = SPECPARAMLIMITS.specversionid
+  AND speclimittype.limittypesequence = SPECPARAMLIMITS.limittypesequence
+
+ LEFT JOIN trackitem t
+    ON t.linksdcid = 'Sample'
+    AND t.linkkeyid1= s_sampleid
+    
+ --new join
+ INNER JOIN paramlistitem
+ 	on    paramlistitem.PARAMLISTID = sdidataitem.PARAMLISTID
+    and sdidataitem.PARAMLISTVERSIONID=paramlistitem.PARAMLISTVERSIONID
+    and sdidataitem.VARIANTID=paramlistitem.VARIANTID
+    and sdidataitem.PARAMID=paramlistitem.PARAMID
+    and sdidataitem.PARAMTYPE=paramlistitem.PARAMTYPE
+    --and paramlistitem.U_SPECIFICREPORT = 'Y'  
+  
+WHERE
+   s_sample.conditionlabel = '$P!{SAPPHIRE_StorCond}'
+   AND s_sample.studyid = '$P!{SAPPHIRE_StudyID}'
+   AND sdidataitem.PARAMTYPE != 'Raw Value'
+   AND s_sample.eventplan = '$P!{SAPPHIRE_StudyPlan}'
+   AND sdidata.AVAILABILITYFLAG = 'Y'
+   AND s_sample.samplestatus IN ('Reviewed','Closed')
+)
+	
+) ssss
+--WHERE RN in(1,3)
+ORDER BY
+  EVENTDT, ownerdepartmentid]]>
+	</queryString>
+	<field name="SPECLIMITTYP_LIMITTYPESEQUENCE" class="java.math.BigDecimal"/>
+	<field name="column_group" class="java.lang.String"/>
+	<field name="TIMELABEL" class="java.lang.String"/>
+	<field name="EVENTDT" class="java.sql.Timestamp"/>
+	<field name="PARAMLISTID" class="java.lang.String"/>
+	<field name="PARAMLISTVERSIONID" class="java.lang.String"/>
+	<field name="VARIANTID" class="java.lang.String"/>
+	<field name="PARAM" class="java.lang.String"/>
+	<field name="PARAMTYPE" class="java.lang.String"/>
+	<field name="DISPLAYFORMAT" class="java.lang.String"/>
+	<field name="DATATYPES" class="java.lang.String"/>
+	<field name="SPECID" class="java.lang.String"/>
+	<field name="SPECVERSIONID" class="java.lang.String"/>
+	<field name="CONDITION" class="java.lang.String"/>
+	<field name="REPLICATEID" class="java.math.BigDecimal"/>
+	<field name="DATASET" class="java.math.BigDecimal"/>
+	<field name="DISPLAYUNITS" class="java.lang.String"/>
+	<field name="LIMITTYPEID" class="java.lang.String"/>
+	<field name="SPECLIMIT" class="java.lang.String"/>
+	<field name="AVG_ENTEREDVALUE" class="java.lang.String"/>
+	<field name="OWNERDEPARTMENTID" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band splitType="Stretch"/>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band height="41" splitType="Stretch">
+			<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+			<crosstab ignoreWidth="false">
+				<reportElement mode="Opaque" x="0" y="0" width="1080" height="40" backcolor="#F0F8FF" uuid="3b20e315-905b-4da3-ad11-649a6908e1dc"/>
+				<crosstabHeaderCell>
+					<cellContents backcolor="#F0F8FF" mode="Opaque">
+						<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.FreeLayout"/>
+						<staticText>
+							<reportElement style="Crosstab Data Text" mode="Opaque" x="0" y="0" width="121" height="24" backcolor="#F0F8FF" uuid="8d010f4f-1b27-4301-a39c-f2976a5cab1c"/>
+							<box>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font fontName="Arial" size="8" isBold="true" isItalic="false"/>
+							</textElement>
+							<text><![CDATA[Analysis]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="Crosstab Data Text" mode="Opaque" x="121" y="0" width="92" height="24" backcolor="#F0F8FF" uuid="4d34198b-8296-4bb6-b18d-79cbfe7f5357"/>
+							<box>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font fontName="Arial" size="8" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Parameter]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="Crosstab Data Text" mode="Opaque" x="213" y="0" width="60" height="24" backcolor="#F0F8FF" uuid="a435d56e-fc53-456a-942b-aba847f7deed"/>
+							<box>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font fontName="Arial" size="8" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Unit]]></text>
+						</staticText>
+					</cellContents>
+				</crosstabHeaderCell>
+				<rowGroup name="LaboratoryOwner" width="0">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{OWNERDEPARTMENTID}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents>
+							<textField>
+								<reportElement style="Crosstab Data Text" x="0" y="0" width="0" height="17" uuid="ee13a562-9084-4ae0-a713-dad05afa5085"/>
+								<box padding="2"/>
+								<textFieldExpression><![CDATA[""+$V{LaboratoryOwner}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="Paramlist" width="121">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{PARAMLISTID} + " (" + $F{VARIANTID} + ", " + $F{PARAMLISTVERSIONID} + ")"]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents backcolor="#F0F8FF" mode="Opaque">
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="" style="Crosstab Data Text" x="0" y="0" width="121" height="17" uuid="36ae8b60-e1f3-4d7c-86d6-e54e9c35fb99"/>
+								<box padding="2"/>
+								<textElement verticalAlignment="Middle">
+									<font fontName="Arial" size="8"/>
+								</textElement>
+								<textFieldExpression><![CDATA[""+$V{Paramlist}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="PARAM" width="92">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{PARAM}+" (R "+$F{REPLICATEID}+")"+" (D "+$F{DATASET}+")"]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents backcolor="#F0F8FF" mode="Opaque">
+							<box>
+								<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement style="Crosstab Data Text" x="0" y="0" width="92" height="17" uuid="50cae9f7-f582-44f5-bdda-2211a55259cc"/>
+								<box padding="2"/>
+								<textElement verticalAlignment="Middle">
+									<font fontName="Arial" size="8"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{PARAM}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="DISPLAYUNITS" width="60">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{DISPLAYUNITS}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents>
+							<box>
+								<pen lineWidth="0.5"/>
+							</box>
+							<textField isBlankWhenNull="true">
+								<reportElement style="Crosstab Data Text" x="0" y="0" width="60" height="17" uuid="92e55f6c-4068-4997-a83b-c39a5d3afe76"/>
+								<box padding="2"/>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Arial" size="8"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{DISPLAYUNITS}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents>
+							<staticText>
+								<reportElement x="0" y="0" width="0" height="0" uuid="edfaeec3-e375-4ffa-a98c-ef0b04038c11"/>
+								<text><![CDATA[Total DISPLAYUNITS]]></text>
+							</staticText>
+						</cellContents>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<columnGroup name="column_group" height="0">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{column_group}]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents>
+							<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+							<textField>
+								<reportElement style="Crosstab Data Text" x="0" y="0" width="52" height="0" uuid="551829d1-3811-490f-bb3a-bd7dcfdca2af"/>
+								<textFieldExpression><![CDATA[$V{column_group}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents>
+							<staticText>
+								<reportElement x="0" y="0" width="0" height="0" uuid="c86c4955-3f11-4d08-a412-76f352ca3cc4"/>
+								<text><![CDATA[Total column_group]]></text>
+							</staticText>
+						</cellContents>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<columnGroup name="SPECLIMITTYP_LIMITTYPESEQUENCE" height="0">
+					<bucket class="java.math.BigDecimal">
+						<bucketExpression><![CDATA[$F{SPECLIMITTYP_LIMITTYPESEQUENCE}]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents>
+							<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+							<textField>
+								<reportElement style="Crosstab Data Text" x="0" y="0" width="52" height="0" uuid="e2233a62-02f0-4107-a050-fe70ddea117b"/>
+								<textFieldExpression><![CDATA[$V{SPECLIMITTYP_LIMITTYPESEQUENCE}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents>
+							<staticText>
+								<reportElement x="0" y="0" width="0" height="0" uuid="e33bdf8d-f5a0-468a-ba88-22bf9ebd1592"/>
+								<text><![CDATA[Total SPECLIMITTYP_LIMITTYPESEQUENCE]]></text>
+							</staticText>
+						</cellContents>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<columnGroup name="TIMELABEL" height="24">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{TIMELABEL}]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents backcolor="#F0F8FF" mode="Opaque">
+							<box>
+								<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement style="Crosstab Data Text" mode="Transparent" x="0" y="0" width="52" height="24" uuid="d84fa63a-b8ab-4975-84d4-7adffb7d2b3f"/>
+								<textElement verticalAlignment="Middle">
+									<font fontName="Arial" size="8" isBold="true"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{TIMELABEL}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents/>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<measure name="DISPLAYVALUEMeasure" class="java.lang.String">
+					<measureExpression><![CDATA[($F{column_group}.equals( "1" )) ?
+($F{SPECLIMIT} == null ? " " : $F{SPECLIMIT})
+:
+$F{AVG_ENTEREDVALUE}]]></measureExpression>
+				</measure>
+				<measure name="LIMITTYPEID" class="java.lang.String">
+					<measureExpression><![CDATA[$F{LIMITTYPEID}]]></measureExpression>
+				</measure>
+				<measure name="CONDITION" class="java.lang.String">
+					<measureExpression><![CDATA[$F{CONDITION}]]></measureExpression>
+				</measure>
+				<crosstabCell width="52" height="17">
+					<cellContents backcolor="#FFFFFF" mode="Opaque">
+						<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.FreeLayout"/>
+						<box>
+							<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+							<reportElement style="Crosstab Data Text" stretchType="RelativeToBandHeight" mode="Opaque" x="0" y="0" width="52" height="17" backcolor="rgba(255, 255, 255, 0.0)" uuid="59b689c9-1e54-48ba-a627-a23909d30596">
+								<printWhenExpression><![CDATA[$V{DISPLAYVALUEMeasure} != null]]></printWhenExpression>
+							</reportElement>
+							<box padding="2">
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font fontName="Arial" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{DISPLAYVALUEMeasure}.toString()]]></textFieldExpression>
+						</textField>
+						<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+							<reportElement style="Crosstab Data Text" stretchType="RelativeToBandHeight" mode="Opaque" x="0" y="0" width="52" height="17" backcolor="#CCCCCC" uuid="69fbbee6-52d6-4f11-8068-b5526f474374">
+								<printWhenExpression><![CDATA[$V{column_group}.equals("2")&&($V{DISPLAYVALUEMeasure} == null|| $V{DISPLAYVALUEMeasure}.equals(""))]]></printWhenExpression>
+							</reportElement>
+							<box padding="2">
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font fontName="Arial" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{DISPLAYVALUEMeasure}.toString()]]></textFieldExpression>
+						</textField>
+						<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+							<reportElement style="Crosstab Data Text" stretchType="RelativeToBandHeight" mode="Opaque" x="0" y="0" width="52" height="17" backcolor="#FF3300" uuid="14a7b6a1-640b-4d50-b7ba-7a21668b4e90">
+								<printWhenExpression><![CDATA[$V{column_group}.equals("2") && $V{DISPLAYVALUEMeasure} != null && $V{CONDITION}.equalsIgnoreCase( "fail" )]]></printWhenExpression>
+							</reportElement>
+							<box padding="2">
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font fontName="Arial" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{DISPLAYVALUEMeasure}.toString()]]></textFieldExpression>
+						</textField>
+						<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+							<reportElement style="Crosstab Data Text" stretchType="RelativeToBandHeight" mode="Opaque" x="0" y="0" width="52" height="17" backcolor="rgba(47, 255, 0, 0.65882355)" uuid="705b6353-d0cd-4d35-892a-5f22ee23c0e9">
+								<printWhenExpression><![CDATA[$V{column_group}.equals("2") && $V{DISPLAYVALUEMeasure} != null && ($V{CONDITION}.equalsIgnoreCase( "pass" ) || $V{CONDITION}.equalsIgnoreCase( "Target" ))]]></printWhenExpression>
+							</reportElement>
+							<box padding="2">
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font fontName="Arial" size="7"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{DISPLAYVALUEMeasure}.toString()]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell height="25" rowTotalGroup="PARAM">
+					<cellContents backcolor="#BFE1FF" mode="Opaque">
+						<box>
+							<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textField>
+							<reportElement style="Crosstab Data Text" x="0" y="0" width="0" height="25" uuid="d2c8de99-dfcd-4015-8b4d-2771cbc85ccf"/>
+							<textFieldExpression><![CDATA[$V{DISPLAYVALUEMeasure}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell rowTotalGroup="Paramlist">
+					<cellContents/>
+				</crosstabCell>
+				<crosstabCell rowTotalGroup="LaboratoryOwner">
+					<cellContents/>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" columnTotalGroup="column_group">
+					<cellContents/>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="LaboratoryOwner" columnTotalGroup="column_group">
+					<cellContents/>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="Paramlist" columnTotalGroup="column_group">
+					<cellContents/>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="PARAM" columnTotalGroup="column_group">
+					<cellContents/>
+				</crosstabCell>
+				<crosstabCell height="20" rowTotalGroup="DISPLAYUNITS">
+					<cellContents/>
+				</crosstabCell>
+				<crosstabCell width="60" height="0" rowTotalGroup="DISPLAYUNITS" columnTotalGroup="column_group">
+					<cellContents/>
+				</crosstabCell>
+				<crosstabCell width="50" columnTotalGroup="TIMELABEL">
+					<cellContents backcolor="#BFE1FF" mode="Opaque">
+						<box>
+							<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textField>
+							<reportElement style="Crosstab Data Text" x="0" y="0" width="50" height="0" uuid="284e1e00-8350-42bb-98af-cd55f700339b"/>
+							<textFieldExpression><![CDATA[$V{DISPLAYVALUEMeasure}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell rowTotalGroup="LaboratoryOwner" columnTotalGroup="TIMELABEL">
+					<cellContents/>
+				</crosstabCell>
+				<crosstabCell rowTotalGroup="Paramlist" columnTotalGroup="TIMELABEL">
+					<cellContents/>
+				</crosstabCell>
+				<crosstabCell rowTotalGroup="PARAM" columnTotalGroup="TIMELABEL">
+					<cellContents backcolor="#BFE1FF" mode="Opaque">
+						<box>
+							<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textField>
+							<reportElement style="Crosstab Data Text" x="0" y="0" width="0" height="0" uuid="c1379060-546d-47e0-bfea-12ffee299c35"/>
+							<textFieldExpression><![CDATA[$V{DISPLAYVALUEMeasure}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell height="24" rowTotalGroup="DISPLAYUNITS" columnTotalGroup="TIMELABEL">
+					<cellContents/>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" columnTotalGroup="SPECLIMITTYP_LIMITTYPESEQUENCE">
+					<cellContents/>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="LaboratoryOwner" columnTotalGroup="SPECLIMITTYP_LIMITTYPESEQUENCE">
+					<cellContents/>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="Paramlist" columnTotalGroup="SPECLIMITTYP_LIMITTYPESEQUENCE">
+					<cellContents/>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="PARAM" columnTotalGroup="SPECLIMITTYP_LIMITTYPESEQUENCE">
+					<cellContents/>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="DISPLAYUNITS" columnTotalGroup="SPECLIMITTYP_LIMITTYPESEQUENCE">
+					<cellContents/>
+				</crosstabCell>
+			</crosstab>
+		</band>
+	</summary>
+	<noData>
+		<band height="14">
+			<textField isStretchWithOverflow="true">
+				<reportElement x="0" y="0" width="1150" height="14" uuid="aaa8fe67-fe8c-4502-ab32-cfb5aa569e07"/>
+				<textElement markup="none"/>
+				<textFieldExpression><![CDATA["No data found to populate the crosstab for the study '" + $P{SAPPHIRE_StudyID}
++ "' and the condition '" + $P{SAPPHIRE_StorCond} + "'."
++ "\nPlease check the status of the samples associated with this study, and the associated analyzes were clearly marked as available."]]></textFieldExpression>
+			</textField>
+		</band>
+	</noData>
+</jasperReport>

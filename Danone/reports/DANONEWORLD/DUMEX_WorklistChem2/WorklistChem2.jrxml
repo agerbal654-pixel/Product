@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"  ?>
+<!-- Created with iReport - A designer for JasperReports -->
+<!DOCTYPE jasperReport PUBLIC "//JasperReports//DTD Report Design//EN" "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
+<jasperReport
+		 name="WorklistChem2"
+		 columnCount="1"
+		 printOrder="Vertical"
+		 orientation="Landscape"
+		 pageWidth="900"
+		 pageHeight="535"
+		 columnWidth="900"
+		 columnSpacing="0"
+		 leftMargin="0"
+		 rightMargin="0"
+		 topMargin="0"
+		 bottomMargin="0"
+		 whenNoDataType="NoPages"
+		 scriptletClass="sapphire.report.JasperReportScriptlet"
+		 isTitleNewPage="false"
+		 isSummaryNewPage="false"
+		 isIgnorePagination="true">
+	<property name="ireport.scriptlethandling" value="2" />
+	<property name="ireport.encoding" value="UTF-8" />
+	<import value="java.util.*" />
+	<import value="net.sf.jasperreports.engine.*" />
+	<import value="net.sf.jasperreports.engine.data.*" />
+
+	<parameter name="param1" isForPrompting="true" class="java.lang.String">
+		<parameterDescription><![CDATA[QCBatch ID]]></parameterDescription>
+		<defaultValueExpression ><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportPath" isForPrompting="false" class="java.lang.String">
+		<defaultValueExpression ><![CDATA["D:/JasperReport/DANONEWORLD/DUMEX_WorklistChem2"]]></defaultValueExpression>
+	</parameter>
+	<queryString><![CDATA[SELECT wl.qcbatchdesc as QCBatch_description,
+        wl.u_analyst as QCbatch_Analyst,
+        inst.notes as equipement_information
+       
+FROM S_qcBATCH wl
+
+left join instrument inst on inst.instrumentid = wl.u_instrumentid
+
+WHERE wl.s_qcbatchid = $P{param1}]]></queryString>
+
+	<field name="QCBATCH_DESCRIPTION" class="java.lang.String"/>
+	<field name="QCBATCH_ANALYST" class="java.lang.String"/>
+	<field name="EQUIPEMENT_INFORMATION" class="java.lang.String"/>
+
+	<variable name="compteurEchantillon" class="java.lang.Integer" resetType="Report" calculation="Count">
+	</variable>
+	<variable name="processor" class="sapphire.accessor.TranslationProcessor" resetType="Report" calculation="Nothing">
+		<variableExpression><![CDATA[$V{processor}]]></variableExpression>
+		<initialValueExpression><![CDATA[($P{REPORT_PARAMETERS_MAP}.get("translationProcessor"))]]></initialValueExpression>
+	</variable>
+		<background>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</background>
+		<title>
+			<band height="50"  isSplitAllowed="true" >
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="0"
+						y="0"
+						width="900"
+						height="50"
+						key="textField-8"/>
+					<box></box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" markup="html">
+						<font fontName="Arial" pdfFontName="Helvetica-Bold" size="18" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{QCBATCH_DESCRIPTION}]]></textFieldExpression>
+				</textField>
+			</band>
+		</title>
+		<pageHeader>
+			<band height="79"  isSplitAllowed="true" >
+				<textField isStretchWithOverflow="true" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="0"
+						y="20"
+						width="900"
+						height="59"
+						key="textField-16"/>
+					<box></box>
+					<textElement textAlignment="Left" verticalAlignment="Top">
+						<font fontName="Arial" pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA["Equipment information:\n" 
+	+ ($F{EQUIPEMENT_INFORMATION} == null ? "" : $F{EQUIPEMENT_INFORMATION})]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement
+						x="0"
+						y="0"
+						width="300"
+						height="20"
+						key="staticText-11"/>
+					<box></box>
+					<textElement>
+						<font pdfFontName="SimSun (simsun.ttf)" size="14" isBold="true" pdfEncoding ="Identity-H (Unicode with horizontal writing)"/>
+					</textElement>
+				<text><![CDATA[Date日期:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="300"
+						y="0"
+						width="600"
+						height="20"
+						key="staticText-12"/>
+					<box></box>
+					<textElement>
+						<font pdfFontName="SimSun (simsun.ttf)" size="14" isBold="true" pdfEncoding ="Identity-H (Unicode with horizontal writing)"/>
+					</textElement>
+				<text><![CDATA[Analyst检验:]]></text>
+				</staticText>
+			</band>
+		</pageHeader>
+		<columnHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnHeader>
+		<detail>
+			<band height="48"  isSplitAllowed="true" >
+				<subreport  isUsingCache="true">
+					<reportElement
+						x="0"
+						y="9"
+						width="900"
+						height="34"
+						key="subreport-1"/>
+					<subreportParameter  name="param1">
+						<subreportParameterExpression><![CDATA[$P{param1}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter  name="SAPPHIRE_ReportPath">
+						<subreportParameterExpression><![CDATA[$P{SAPPHIRE_ReportPath}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression  class="java.lang.String"><![CDATA[$P{SAPPHIRE_ReportPath} + "/WorklistChem_SR.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
+		</detail>
+		<columnFooter>
+			<band height="77"  isSplitAllowed="true" >
+				<staticText>
+					<reportElement
+						x="0"
+						y="47"
+						width="200"
+						height="30"
+						key="staticText-7"
+						stretchType="RelativeToBandHeight"/>
+					<box></box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Check by:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="300"
+						y="47"
+						width="200"
+						height="30"
+						key="staticText-8"
+						stretchType="RelativeToBandHeight"/>
+					<box></box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Date:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="0"
+						y="0"
+						width="900"
+						height="47"
+						key="staticText-10"/>
+					<box></box>
+					<textElement verticalAlignment="Top">
+						<font fontName="Arial" pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Remark:]]></text>
+				</staticText>
+			</band>
+		</columnFooter>
+		<pageFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageFooter>
+		<summary>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</summary>
+</jasperReport>

@@ -1,0 +1,1262 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.14.0.final using JasperReports Library version 5.5.0  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="SamplesListing" pageWidth="3008" pageHeight="595" orientation="Landscape" columnWidth="3008" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" isIgnorePagination="true" uuid="eafa516c-8c32-4c58-83b5-f302a653df7f">
+	<property name="ireport.zoom" value="1.2100000000000124"/>
+	<property name="ireport.x" value="369"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="danonewold"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.property.dataset.dialog.DatasetDialog.sash.w1" value="732"/>
+	<property name="com.jaspersoft.studio.property.dataset.dialog.DatasetDialog.sash.w2" value="260"/>
+	<parameter name="SAPPHIRE_CurrentUser" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[Current Sapphire SYSUSERID]]></parameterDescription>
+		<defaultValueExpression><![CDATA["<currentuser>"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportID" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[KeyID of the Report SDI]]></parameterDescription>
+		<defaultValueExpression><![CDATA["<Report1>"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_KEYID3" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[keyid list in format ID1','ID2',...,'IDn]]></parameterDescription>
+	</parameter>
+	<parameter name="SAPPHIRE_KEYID2" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[keyid list in format ID1','ID2',...,'IDn]]></parameterDescription>
+	</parameter>
+	<parameter name="SAPPHIRE_KEYID1" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[keyid list in format ID1','ID2',...,'IDn]]></parameterDescription>
+	</parameter>
+	<parameter name="SAPPHIRE_KEYID1List" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[list of KeyIDs in format 'asdf','asdf',etc or a subselect]]></parameterDescription>
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_SDCID" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[SDCID for this report]]></parameterDescription>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[Folder where this Report File is located]]></parameterDescription>
+		<defaultValueExpression><![CDATA["C:\\TEMP"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportRoot" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[Root Folder where Report Files are Stored]]></parameterDescription>
+		<defaultValueExpression><![CDATA[".\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportVersion" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[Version Number of the Report SDI]]></parameterDescription>
+		<defaultValueExpression><![CDATA["<1>"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportTitle" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[Title of the Report SDI.  Comes from the Description]]></parameterDescription>
+		<defaultValueExpression><![CDATA["<ReportTitle>"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_DatabaseName" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[Name of the Sapphire Database Connection]]></parameterDescription>
+		<defaultValueExpression><![CDATA["<databaseName>"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sdcid" class="java.lang.String"/>
+	<parameter name="keyid1" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="displaytime" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="datewithouttime" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="studies" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="subjects" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sites" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="visits" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pi" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sampletypes" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="samplestatus" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="consenttype" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="laboratory" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="reconciled" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="markedfordisposal" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="keyid1_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'"+ $P{keyid1}.replaceAll(";","','") +"'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="studies_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'"+ $P{studies}.replaceAll(";","','") +"'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="subjects_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'" + $P{subjects}.replaceAll(";","','") + "'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sites_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'" + $P{sites}.replaceAll(";","','") + "'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="visits_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'" + $P{visits}.replaceAll(";","','") + "'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pi_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'" + $P{pi}.replaceAll(";","','") + "'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sampletypes_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'" + $P{sampletypes}.replaceAll(";","','") + "'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="samplestatus_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'" + $P{samplestatus}.replaceAll(";","','") + "'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="laboratory_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{laboratory}.replaceAll(";","','")]]></defaultValueExpression>
+	</parameter>
+	<parameter name="consenttype_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'"+$P{consenttype}.replaceAll(";","','") + "'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="disposalstartdate" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="disposalenddate" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="additionalfiltre" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT  s_sample.SSTUDYID "SSTUDYID",
+    s_sample.S_SAMPLEID "S_SAMPLEID",
+    s_sample.U_SUBJECTID "U_SUBJECTID",
+    department.departmentdesc "SITE_DESC",
+    s_sample.U_VISITID "U_VISITID",
+    s_sample.u_expirationdt "U_EXPIRATIONDT",
+    visit.clinicaleventdesc "VISITE_DESC",
+    s_sample.SAMPLETYPEID "SAMPLETYPEID",
+    s_sample.u_cali_status "U_CALI_STATUS",
+    s_sample.securitydepartment "SECURITYDEPARTMENT",
+    s_sample.disposaltargetdt "DISPOSALTARGETDT",
+    s_clinicalevent.clinicaleventdesc "CLINICALEVENTDESC",
+    s_sample.disposalstatus "DISPOSALSTATUS",
+    S_STUDYSITE.u_sitenumber "SITE_NUMBER",
+    department.u_country "SITE_COUNTRY",
+    department.u_contact "PI",
+    s_sample.U_subjectid "SUBJECT_ID",
+    s_sample.sampletypeid "SAMPLETYPE",
+    s_sample.receiveddt "RECEPTIONDATE",
+    s_sample.collectiondt "COLLECTIONDT",
+    s_sample.u_samplingtime "COLLECTION_TIME",
+    s_sample.u_laboratory "U_LABORATORY",
+    s_sample.u_sample_prep_remarks "LMC",
+    s_sample.notes "CSM",
+    s_sample.u_product_info "PURPOSE",
+    s_sample.u_phenotype "U_PHENOTYPE",
+    u_studyspltype.colorlabel "COLORLABEL",
+    concat(s_sample.u_cali_volume , ' ' , s_sample.u_size_units) "VOLUME" ,
+    s_sample.u_toughed_time "U_TOUGHED_TIME",
+    s_sample.AUTOFINALRPTFLAG "AUTOFINALRPTFLAG",
+    s_sample.U_CONSENTTYPE1 "U_CONSENTTYPE1",
+    s_sample.U_CONSENTTYPE2 "U_CONSENTTYPE2",
+    s_sample.U_CONSENTTYPE3 "U_CONSENTTYPE3",
+    grandparent.LABELPATH "LABELPATH",
+     parent.STORAGEUNITLABEL "STRGENBEL_LOCATION_PARENT",
+    storageunit.STORAGEUNITLABEL "STRG_LCTONBXPSTION",
+
+	(SELECT CASE COUNT(*) WHEN 0 THEN 'N' ELSE 'Y' END 
+	FROM s_sample s 
+	WHERE s.u_cali_status = 'Sent to lab' 
+		AND s.u_shipmentdt < DATEADD(MONTH, -3, GETDATE()) 
+		AND s.s_sampleid = s_sample.s_sampleid) "TIME_FLAG_FOR_SENT_TO_LAB"
+FROM s_sample
+join S_STUDYSITE On S_STUDYSITE.S_STUDYSITEid = s_sample.u_studysiteid
+left join u_studyspltype on u_studyspltype.sampletypeid=s_sample.SAMPLETYPEID and u_studyspltype.S_STUDYID = s_sample.SSTUDYID
+join department  On department.departmentid = S_STUDYSITE.departmentid
+join s_clinicalevent visit  On visit.s_clinicaleventid = s_sample.U_VISITID
+left join trackitem on trackitem.linksdcid = 'Sample'  and trackitem.linkkeyid1 = s_sample.s_sampleid
+left join storageunit on trackitem.currentstorageunitid = storageunit.storageunitid
+left join storageunit parent on storageunit.PARENTID = parent.storageunitid
+left join storageunit grandparent ON parent.PARENTID = grandparent.STORAGEUNITID
+left join s_clinicalevent on s_sample.u_visitid=s_clinicalevent.s_clinicaleventid
+where
+(s_sample.SSTUDYID IN ($P!{studies_sql}) OR len($P{studies}) = 0)
+AND (s_sample.S_SAMPLEID IN ($P!{keyid1_sql}) OR len($P{keyid1}) = 0)
+AND (s_sample.U_SUBJECTID IN ($P!{subjects_sql}) OR len($P{subjects}) = 0)
+AND (department.departmentid IN ($P!{sites_sql}) OR len($P{sites}) = 0)
+AND (s_sample.U_VISITID IN ($P!{visits_sql}) OR len($P{visits}) = 0)
+AND (department.u_contact IN ($P!{pi_sql}) OR len($P{pi}) = 0)
+AND (s_sample.SAMPLETYPEID IN ($P!{sampletypes_sql}) OR len($P{sampletypes}) = 0)
+AND (s_sample.u_cali_status IN ($P!{samplestatus_sql}) OR len($P{samplestatus}) = 0)
+AND (s_sample.u_laboratory=$P{laboratory} or len($P{laboratory}) = 0)
+AND (s_sample.u_preparation_status=$P{reconciled} or len($P{reconciled}) = 0)
+and (s_sample.disposalstatus=$P{markedfordisposal} or len($P{markedfordisposal}) = 0)
+
+and (s_sample.u_consenttype1 in ($P!{consenttype_sql}) or
+     s_sample.u_consenttype2 in ($P!{consenttype_sql}) or
+     s_sample.u_consenttype3 in ($P!{consenttype_sql}) or
+     len($P{consenttype}) = 0          )
+
+and (
+ CONVERT(DATE,s_sample.u_expirationdt)  >
+ CONVERT(DATE,$P{disposalstartdate}) or len($P{disposalstartdate}) = 0 )
+and(
+ CONVERT(DATE,s_sample.u_expirationdt)  <
+ CONVERT(DATE,$P{disposalenddate})   or len($P{disposalenddate}) = 0 )
+
+order by s_sample.s_sampleid]]>
+	</queryString>
+	<field name="SSTUDYID" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="SSTUDYID"/>
+		<property name="com.jaspersoft.studio.field.label" value="SSTUDYID"/>
+	</field>
+	<field name="S_SAMPLEID" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="S_SAMPLEID"/>
+		<property name="com.jaspersoft.studio.field.label" value="S_SAMPLEID"/>
+	</field>
+	<field name="U_SUBJECTID" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="U_SUBJECTID"/>
+		<property name="com.jaspersoft.studio.field.label" value="U_SUBJECTID"/>
+	</field>
+	<field name="SITE_DESC" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="SITE_DESC"/>
+		<property name="com.jaspersoft.studio.field.label" value="SITE_DESC"/>
+	</field>
+	<field name="U_VISITID" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="U_VISITID"/>
+		<property name="com.jaspersoft.studio.field.label" value="U_VISITID"/>
+	</field>
+	<field name="U_EXPIRATIONDT" class="java.sql.Timestamp">
+		<property name="com.jaspersoft.studio.field.name" value="U_EXPIRATIONDT"/>
+		<property name="com.jaspersoft.studio.field.label" value="U_EXPIRATIONDT"/>
+	</field>
+	<field name="VISITE_DESC" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="VISITE_DESC"/>
+		<property name="com.jaspersoft.studio.field.label" value="VISITE_DESC"/>
+	</field>
+	<field name="SAMPLETYPEID" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="SAMPLETYPEID"/>
+		<property name="com.jaspersoft.studio.field.label" value="SAMPLETYPEID"/>
+	</field>
+	<field name="U_CALI_STATUS" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="U_CALI_STATUS"/>
+		<property name="com.jaspersoft.studio.field.label" value="U_CALI_STATUS"/>
+	</field>
+	<field name="SECURITYDEPARTMENT" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="SECURITYDEPARTMENT"/>
+		<property name="com.jaspersoft.studio.field.label" value="SECURITYDEPARTMENT"/>
+	</field>
+	<field name="DISPOSALTARGETDT" class="java.sql.Timestamp">
+		<property name="com.jaspersoft.studio.field.name" value="DISPOSALTARGETDT"/>
+		<property name="com.jaspersoft.studio.field.label" value="DISPOSALTARGETDT"/>
+	</field>
+	<field name="CLINICALEVENTDESC" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="CLINICALEVENTDESC"/>
+		<property name="com.jaspersoft.studio.field.label" value="CLINICALEVENTDESC"/>
+	</field>
+	<field name="DISPOSALSTATUS" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="DISPOSALSTATUS"/>
+		<property name="com.jaspersoft.studio.field.label" value="DISPOSALSTATUS"/>
+	</field>
+	<field name="SITE_NUMBER" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="SITE_NUMBER"/>
+		<property name="com.jaspersoft.studio.field.label" value="SITE_NUMBER"/>
+	</field>
+	<field name="SITE_COUNTRY" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="SITE_COUNTRY"/>
+		<property name="com.jaspersoft.studio.field.label" value="SITE_COUNTRY"/>
+	</field>
+	<field name="PI" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="PI"/>
+		<property name="com.jaspersoft.studio.field.label" value="PI"/>
+	</field>
+	<field name="SUBJECT_ID" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="SUBJECT_ID"/>
+		<property name="com.jaspersoft.studio.field.label" value="SUBJECT_ID"/>
+	</field>
+	<field name="SAMPLETYPE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="SAMPLETYPE"/>
+		<property name="com.jaspersoft.studio.field.label" value="SAMPLETYPE"/>
+	</field>
+	<field name="RECEPTIONDATE" class="java.sql.Timestamp">
+		<property name="com.jaspersoft.studio.field.name" value="RECEPTIONDATE"/>
+		<property name="com.jaspersoft.studio.field.label" value="RECEPTIONDATE"/>
+	</field>
+	<field name="COLLECTIONDT" class="java.sql.Timestamp">
+		<property name="com.jaspersoft.studio.field.name" value="COLLECTIONDT"/>
+		<property name="com.jaspersoft.studio.field.label" value="COLLECTIONDT"/>
+	</field>
+	<field name="COLLECTION_TIME" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="COLLECTION_TIME"/>
+		<property name="com.jaspersoft.studio.field.label" value="COLLECTION_TIME"/>
+	</field>
+	<field name="U_LABORATORY" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="U_LABORATORY"/>
+		<property name="com.jaspersoft.studio.field.label" value="U_LABORATORY"/>
+	</field>
+	<field name="LMC" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="LMC"/>
+		<property name="com.jaspersoft.studio.field.label" value="LMC"/>
+	</field>
+	<field name="CSM" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="CSM"/>
+		<property name="com.jaspersoft.studio.field.label" value="CSM"/>
+	</field>
+	<field name="PURPOSE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="PURPOSE"/>
+		<property name="com.jaspersoft.studio.field.label" value="PURPOSE"/>
+	</field>
+	<field name="U_PHENOTYPE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="U_PHENOTYPE"/>
+		<property name="com.jaspersoft.studio.field.label" value="U_PHENOTYPE"/>
+	</field>
+	<field name="COLORLABEL" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="COLORLABEL"/>
+		<property name="com.jaspersoft.studio.field.label" value="COLORLABEL"/>
+	</field>
+	<field name="VOLUME" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="VOLUME"/>
+		<property name="com.jaspersoft.studio.field.label" value="VOLUME"/>
+	</field>
+	<field name="U_TOUGHED_TIME" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="U_TOUGHED_TIME"/>
+		<property name="com.jaspersoft.studio.field.label" value="U_TOUGHED_TIME"/>
+	</field>
+	<field name="AUTOFINALRPTFLAG" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="AUTOFINALRPTFLAG"/>
+		<property name="com.jaspersoft.studio.field.label" value="AUTOFINALRPTFLAG"/>
+	</field>
+	<field name="U_CONSENTTYPE1" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="U_CONSENTTYPE1"/>
+		<property name="com.jaspersoft.studio.field.label" value="U_CONSENTTYPE1"/>
+	</field>
+	<field name="U_CONSENTTYPE2" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="U_CONSENTTYPE2"/>
+		<property name="com.jaspersoft.studio.field.label" value="U_CONSENTTYPE2"/>
+	</field>
+	<field name="U_CONSENTTYPE3" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="U_CONSENTTYPE3"/>
+		<property name="com.jaspersoft.studio.field.label" value="U_CONSENTTYPE3"/>
+	</field>
+	<field name="LABELPATH" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="LABELPATH"/>
+		<property name="com.jaspersoft.studio.field.label" value="LABELPATH"/>
+	</field>
+	<field name="STRGENBEL_LOCATION_PARENT" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="STRGENBEL_LOCATION_PARENT"/>
+		<property name="com.jaspersoft.studio.field.label" value="STRGENBEL_LOCATION_PARENT"/>
+	</field>
+	<field name="STRG_LCTONBXPSTION" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="STRG_LCTONBXPSTION"/>
+		<property name="com.jaspersoft.studio.field.label" value="STRG_LCTONBXPSTION"/>
+	</field>
+	<field name="TIME_FLAG_FOR_SENT_TO_LAB" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="TIME_FLAG_FOR_SENT_TO_LAB"/>
+		<property name="com.jaspersoft.studio.field.label" value="TIME_FLAG_FOR_SENT_TO_LAB"/>
+	</field>
+	<group name="empty_grp">
+		<groupExpression><![CDATA[""]]></groupExpression>
+		<groupHeader>
+			<band height="20" splitType="Prevent">
+				<staticText>
+					<reportElement x="0" y="0" width="137" height="20" uuid="3818128f-fb97-4a20-b534-ead421eb0c34"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Sample ID]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="137" y="0" width="85" height="20" uuid="18e67e8e-066f-4514-b7af-7c974e75826b"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Organization creator]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="222" y="0" width="66" height="20" uuid="ab0f58a4-cd52-493d-a8cb-a278706a0e50"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Status]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="288" y="0" width="94" height="20" uuid="8266436d-74e4-4ab3-b76d-74673adea598"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Disposal Target Date]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="476" y="0" width="94" height="20" uuid="7b99f857-085f-4ae6-95b5-bd0737593973"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Study Name]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="382" y="0" width="94" height="20" uuid="485ebe3b-2787-42e5-8932-8beba6d7b213"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Disposal Status]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="570" y="0" width="74" height="20" uuid="d37dd8de-7caa-47dc-b008-d99e7dc0476d"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Site Country]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="644" y="0" width="76" height="20" uuid="61f74e56-4ee1-4308-b744-ccfc5c171b1e"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Site Number]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1194" y="0" width="94" height="20" uuid="202dd92e-deb2-482f-8a01-6e8233b46f32"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Collection Date]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1288" y="0" width="94" height="20" uuid="e1d5c573-4039-4a71-ae69-1cbe0eaf1187"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Collection Time]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1382" y="0" width="128" height="20" uuid="5b83daed-6479-4dde-a028-77a203da828c"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Location Parent Box]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1510" y="0" width="84" height="20" uuid="78deee62-cc77-462a-a0ad-1687189e47f1"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Location Box]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1594" y="0" width="139" height="20" uuid="a623c432-c1dc-462b-a414-6d9d16c48de3"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Location Box Position]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1733" y="0" width="88" height="20" uuid="318ea2b2-d4db-48b2-a70b-5fbac98a5524"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Laboratory]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1821" y="0" width="100" height="20" uuid="b8e33e07-6757-4709-abb2-0b4abf0d97ec"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Comments LMC]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1921" y="0" width="100" height="20" uuid="5e16dba0-487e-42ff-8db3-25ed2e46d789"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Comments CSM]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="2021" y="0" width="88" height="20" uuid="d340c2f5-f034-4c84-9444-49470e5d2d8a"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[PURPOSE]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="2109" y="0" width="75" height="20" uuid="73c60ace-73d2-4a8a-b65d-49fe09507570"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Phenotype]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="2184" y="0" width="64" height="20" uuid="b0363d4a-211d-4a62-b18b-f92a61fcaddf"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Color Code]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="2248" y="0" width="150" height="20" uuid="0fb78b24-4ad0-482a-83ec-1dfabf5fe4f1"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Volume (value and unit)]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="2398" y="0" width="88" height="20" uuid="8c19c9c1-0c82-4252-96a1-025abd078d2c"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Toughed times]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="2486" y="0" width="100" height="20" uuid="efdc75a5-e4fb-4ae8-a99a-bbd2b92d8b3d"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Already Printed?]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="2586" y="0" width="94" height="20" uuid="e2196a1b-92d4-4ca3-a48d-9917e81179da"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Consent Type 1]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="2774" y="0" width="94" height="20" uuid="493b8800-4600-44cf-aeeb-c5f527ae4eb5"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Consent Type 3]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="2680" y="0" width="94" height="20" uuid="cd4fa166-3443-4858-b695-9b8c6d474403"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Consent Type 2]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="720" y="0" width="61" height="20" uuid="a6089717-caae-4f35-8cc7-1b9fc650e83d"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[PI]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="781" y="0" width="167" height="20" uuid="a78b2b1d-678d-44f8-904e-6849101e9d61"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[SUBJECT_ID]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="948" y="0" width="72" height="20" uuid="3787f062-5302-4c74-9a96-8077364215ad"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Visit Name]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1020" y="0" width="80" height="20" uuid="666a8b02-6f06-48ba-8dab-72e8a9b45c5c"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Sample Type]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1100" y="0" width="94" height="20" uuid="ea0e415a-3f89-4a31-8166-193c1f569318"/>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Reception Date]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="2868" y="0" width="140" height="20" uuid="1d2d041e-2a48-4050-ac6a-8d1d5d143d93">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box leftPadding="3">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Time Flag for Sent to Lab]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="30">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="106" y="0" width="1160" height="30" uuid="352a9eb5-9705-4606-a89f-17cf3cf8ee34"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="14" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Samples Search Listing"]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+	<detail>
+		<band height="25" splitType="Prevent">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="0" y="0" width="137" height="25" isPrintWhenDetailOverflows="true" uuid="db36ffa2-d636-4191-ba2f-abb1649ef47e"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{S_SAMPLEID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="222" y="0" width="66" height="25" isPrintWhenDetailOverflows="true" uuid="04b324ba-6e45-42a0-ab10-9cec0b675f26"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_CALI_STATUS}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="288" y="0" width="94" height="25" isPrintWhenDetailOverflows="true" uuid="58380bda-8117-4aa8-b9cc-4bc9d4984c34"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_EXPIRATIONDT}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="476" y="0" width="94" height="25" isPrintWhenDetailOverflows="true" uuid="3bcb1bfc-08fc-44a9-8c51-a64f710fea9c"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SSTUDYID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="948" y="0" width="72" height="25" isPrintWhenDetailOverflows="true" uuid="e72ce839-78e7-45c3-896d-cac5078492d5"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{CLINICALEVENTDESC}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="1020" y="0" width="80" height="25" isPrintWhenDetailOverflows="true" uuid="2a2b1ec3-1f94-4113-a62d-99f3cd0336d7"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SAMPLETYPEID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="yyyy/MM/dd" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="1100" y="0" width="94" height="25" isPrintWhenDetailOverflows="true" uuid="d6b3a479-6bbd-42a0-85d3-9642ccc2ec16"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{RECEPTIONDATE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="382" y="0" width="94" height="25" isPrintWhenDetailOverflows="true" uuid="da61a845-60ee-4091-ab10-911bd5f3c920"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{DISPOSALSTATUS}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="570" y="0" width="74" height="25" isPrintWhenDetailOverflows="true" uuid="ad14ca97-5390-4d0b-96c6-dac5b90c9d4b"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SITE_COUNTRY}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="644" y="0" width="76" height="25" isPrintWhenDetailOverflows="true" uuid="e69837de-5ced-4864-b5c9-e8c43a8ed34e"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SITE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="yyyy/MM/dd" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="1194" y="0" width="94" height="25" isPrintWhenDetailOverflows="true" uuid="eaac2947-71eb-478c-b739-1d7255ced8ca"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{COLLECTIONDT}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="1288" y="0" width="94" height="25" isPrintWhenDetailOverflows="true" uuid="ce1dba89-277a-496e-8cb7-ae8089da85ae"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{COLLECTION_TIME}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="1382" y="0" width="128" height="25" isPrintWhenDetailOverflows="true" uuid="8672821a-840a-49b9-994f-f2f95523ae09"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{LABELPATH}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="1510" y="0" width="84" height="25" isPrintWhenDetailOverflows="true" uuid="f72dda87-36e0-430f-8df6-e2250a47ef60"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{STRGENBEL_LOCATION_PARENT}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="1594" y="0" width="139" height="25" isPrintWhenDetailOverflows="true" uuid="cbc0281b-6357-49e0-a433-cae2de1c50e1"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{STRG_LCTONBXPSTION}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="1733" y="0" width="88" height="25" isPrintWhenDetailOverflows="true" uuid="103b8be4-c09e-4084-b5cb-5d68c3f3b83d"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_LABORATORY}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="1821" y="0" width="100" height="25" isPrintWhenDetailOverflows="true" uuid="321c3e92-c55d-4bca-a485-576b188598c6"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{LMC}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="1921" y="0" width="100" height="25" isPrintWhenDetailOverflows="true" uuid="a949dc1f-a0c5-433b-ae26-acfe7d8d671c"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{CSM}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="2021" y="0" width="88" height="25" isPrintWhenDetailOverflows="true" uuid="627cfe09-6b20-46b8-9d9b-ddac0dca87bb"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PURPOSE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="2109" y="0" width="75" height="25" isPrintWhenDetailOverflows="true" uuid="cef241c9-a998-4208-a229-ab813f5ffb6b"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_PHENOTYPE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="2184" y="0" width="64" height="25" isPrintWhenDetailOverflows="true" uuid="d1dcd412-a833-46f1-8133-9f7da45326a5"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{COLORLABEL}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="2248" y="0" width="150" height="25" isPrintWhenDetailOverflows="true" uuid="9cc4966a-d4e7-487a-9319-2da131ecc09f"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{VOLUME}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="2398" y="0" width="88" height="25" isPrintWhenDetailOverflows="true" uuid="22d9be42-0eec-4bfe-972e-65e8f0d4edfc"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_TOUGHED_TIME}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="2486" y="0" width="100" height="25" isPrintWhenDetailOverflows="true" uuid="0b6f154a-f604-4a16-b156-be51514b26dd"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{AUTOFINALRPTFLAG}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="2586" y="0" width="94" height="25" isPrintWhenDetailOverflows="true" uuid="da3ca433-6808-43bc-b186-ad424e541e93"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_CONSENTTYPE1}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="2680" y="0" width="94" height="25" isPrintWhenDetailOverflows="true" uuid="ca50c206-129a-4d08-972a-40210cd14453"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_CONSENTTYPE2}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="2774" y="0" width="94" height="25" isPrintWhenDetailOverflows="true" uuid="04327120-d06e-4d78-873a-b81a1d249fdc"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_CONSENTTYPE3}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="137" y="0" width="85" height="25" isPrintWhenDetailOverflows="true" uuid="5f8eb39c-8409-48ed-9dbf-23c9358cff12"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SECURITYDEPARTMENT}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="720" y="0" width="61" height="25" isPrintWhenDetailOverflows="true" uuid="9277c4a1-ba76-4a21-8ced-5a73db7509cd"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PI}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="781" y="0" width="167" height="25" isPrintWhenDetailOverflows="true" uuid="e942ee0c-75bd-466e-b30a-cdd49c3760f6"/>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SUBJECT_ID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="2868" y="0" width="140" height="25" isPrintWhenDetailOverflows="true" uuid="d0767635-6081-4940-a471-1a7632688e58">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box leftPadding="3">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{TIME_FLAG_FOR_SENT_TO_LAB}.equals( "Y" ) ? $F{TIME_FLAG_FOR_SENT_TO_LAB} : ""]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

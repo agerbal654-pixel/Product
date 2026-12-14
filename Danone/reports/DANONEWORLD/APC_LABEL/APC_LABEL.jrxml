@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.14.0.final using JasperReports Library version 5.5.0  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="SAB_HYDRE_LABEL" pageWidth="288" pageHeight="144" orientation="Landscape" columnWidth="288" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="4541af20-c6ea-4fb4-af1d-65f4afc46cb9">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="ireport.zoom" value="2.732053821460284"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.property.dataset.dialog.DatasetDialog.sash.w1" value="768"/>
+	<property name="com.jaspersoft.studio.property.dataset.dialog.DatasetDialog.sash.w2" value="221"/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<parameter name="param1" class="java.lang.String">
+		<parameterDescription><![CDATA[SAMPLES IDS]]></parameterDescription>
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="samplelist" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["('" + $P{param1}.replaceAll(";", "','").replaceAll("%3B", "','") + "')"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT smp.s_sampleid AS s_sampleid,
+	smp.receiveddt AS receiveddt,
+	smp.requestid,
+	p.productdesc,
+
+	(SELECT DISTINCT p.u_specificdesc + Char(10)--'[ ]' 
+	FROM sdidataitem sd 
+	LEFT JOIN paramlist p 
+		ON sd.paramlistid = p.paramlistid
+		AND sd.paramlistversionid = p.paramlistversionid
+		AND sd.variantid = p.variantid
+		WHERE keyid1 = smp.s_sampleid
+				FOR XML PATH('')) AS WORKITEMID
+
+FROM s_sample smp
+
+LEFT JOIN sdidataitem sd 
+	ON smp.s_sampleid = sd.keyid1
+LEFT JOIN s_product p 
+	ON smp.productid = p.s_productid
+LEFT JOIN storageunit su 
+	ON su.storageunitid = smp.u_storage_location
+	
+WHERE smp.s_sampleid IN $P!{samplelist}
+
+GROUP BY smp.s_sampleid, smp.receiveddt, smp.requestid, p.productdesc
+ORDER BY smp.s_sampleid]]>
+	</queryString>
+	<field name="S_SAMPLEID" class="java.lang.String"/>
+	<field name="RECEIVEDDT" class="java.sql.Timestamp"/>
+	<field name="REQUESTID" class="java.lang.String"/>
+	<field name="PRODUCTDESC" class="java.lang.String"/>
+	<field name="WORKITEMID" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band/>
+		<band height="109" splitType="Stretch">
+			<image scaleImage="FillFrame" hAlign="Left" vAlign="Top">
+				<reportElement key="barcode-1" mode="Opaque" x="1" y="0" width="168" height="60" forecolor="#000000" backcolor="#FFFFFF" uuid="1282894b-af49-4dd0-83ba-2d2975ebb192"/>
+				<graphicElement fill="Solid"/>
+				<imageExpression><![CDATA[it.businesslogic.ireport.barcode.BcImage.getBarcodeImage(5,$F{S_SAMPLEID},false,false,null,0,0)]]></imageExpression>
+			</image>
+			<staticText>
+				<reportElement key="staticText-7" x="0" y="93" width="42" height="11" uuid="4b340c48-b9ee-4bb7-8d6b-4d026840d801"/>
+				<textElement textAlignment="Right">
+					<font fontName="Times New Roman" size="9" isBold="true" pdfFontName="Times-Bold"/>
+				</textElement>
+				<text><![CDATA[RCVD: ]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField-1" isPrintRepeatedValues="false" x="12" y="71" width="157" height="11" isPrintInFirstWholeBand="true" uuid="7a2e982d-d910-4d06-9246-dc78054708f7"/>
+				<textElement>
+					<font fontName="Times New Roman" size="9" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{S_SAMPLEID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement key="textField-4" x="50" y="93" width="119" height="11" uuid="bd242310-419c-4a35-8bca-6f8bbbadeb73"/>
+				<textElement>
+					<font fontName="Times New Roman" size="9" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{RECEIVEDDT}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" x="12" y="82" width="157" height="11" uuid="b62d46a9-936b-4acd-b0e5-394d6b5e8367"/>
+				<textElement>
+					<font fontName="Times New Roman" size="9" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PRODUCTDESC}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField-1" x="12" y="60" width="157" height="11" uuid="bef8ba59-b19a-4f4c-888a-dc2900e6f398"/>
+				<textElement>
+					<font fontName="Times New Roman" size="9" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{REQUESTID}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement key="staticText-7" positionType="FixRelativeToBottom" isPrintRepeatedValues="false" x="169" y="0" width="118" height="26" uuid="b2909294-e0d2-4852-b87c-29c370b27afb">
+					<printWhenExpression><![CDATA[!$F{WORKITEMID}.isEmpty()]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Times New Roman" size="11" isBold="true" isUnderline="true" isStrikeThrough="false" pdfFontName="Times-Bold"/>
+				</textElement>
+				<text><![CDATA[Analysis]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="169" y="26" width="118" height="83" isPrintInFirstWholeBand="true" uuid="39ee46a4-9555-4b0f-9a72-35c628be0bc5"/>
+				<textFieldExpression><![CDATA[$F{WORKITEMID}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

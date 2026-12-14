@@ -1,0 +1,286 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-12-28T13:00:50 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Hydre_F_SAPPHIRE_subreport1" pageWidth="1417" pageHeight="802" orientation="Landscape" whenNoDataType="NoPages" columnWidth="1417" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="74e0491a-faf1-4a5e-bc5d-4d5131734650">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<parameter name="PointId" class="java.lang.String">
+		<defaultValueExpression><![CDATA["'W-FR-EVIA-5000GW0019'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="Debut" class="java.util.Date">
+		<defaultValueExpression><![CDATA[new java.util.Date()]]></defaultValueExpression>
+	</parameter>
+	<parameter name="Fin" class="java.util.Date">
+		<defaultValueExpression><![CDATA[new java.util.Date()]]></defaultValueExpression>
+	</parameter>
+	<parameter name="EventStatus" class="java.lang.String">
+		<defaultValueExpression><![CDATA["''"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="EventType" class="java.lang.String">
+		<defaultValueExpression><![CDATA["''"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="ParamList" class="java.lang.String">
+		<defaultValueExpression><![CDATA["'Yeast_Mould(cfu/ml)|WI-QC-04-14', 'Nitrite|WI-QC-02-43'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="ParamListList" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{ParamList}.replaceAll("%3B", "','").replaceAll(";", "','")]]></defaultValueExpression>
+	</parameter>
+	<parameter name="PointIdList" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{PointId}.replaceAll("%3B", "','").replaceAll(";", "','")]]></defaultValueExpression>
+	</parameter>
+	<parameter name="EventStatusList" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{EventStatus}.replaceAll("%3B", "','").replaceAll(";", "','")]]></defaultValueExpression>
+	</parameter>
+	<parameter name="EventTypeList" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{EventType}.replaceAll("%3B", "','").replaceAll(";", "','")]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\Documents and Settings\\Admin\\Mes documents\\WORK\\SPLIMS\\DANONE\\RapportHydreF\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_CurrentUser" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["dsoares"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select e.u_eventid,e.type,e.subtype,e.comments,e.begindate,e.status,e.done_undone
+FROM s_samplepoint sp
+join u_event e on e.samplepointid = sp.s_samplepointid
+where sp.s_samplepointid in ($P!{PointIdList})
+AND cast(e.begindate as date) >= $P{Debut}
+AND cast(e.begindate as date) <= $P{Fin}
+AND e.status IN ($P!{EventStatusList})
+AND e.type IN ($P!{EventTypeList})
+AND e.type NOT IN ('MC', 'MM', 'PM')]]>
+	</queryString>
+	<field name="U_EVENTID" class="java.lang.String"/>
+	<field name="TYPE" class="java.lang.String"/>
+	<field name="SUBTYPE" class="java.lang.String"/>
+	<field name="COMMENTS" class="java.lang.String"/>
+	<field name="BEGINDATE" class="java.sql.Timestamp"/>
+	<field name="STATUS" class="java.lang.String"/>
+	<field name="DONE_UNDONE" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band height="20" splitType="Stretch">
+			<staticText>
+				<reportElement key="staticText-1" x="0" y="0" width="92" height="20" uuid="36231550-0489-4ffd-866e-61fa5c4f2ba4"/>
+				<box>
+					<pen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Event Id]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-2" x="92" y="0" width="69" height="20" uuid="4b3fbd6c-47c3-41bf-a73a-1f3f5c7fb8bb"/>
+				<box>
+					<pen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Type]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-3" x="161" y="0" width="113" height="20" uuid="22f755f8-f535-42d0-a5dc-ab09be2f1332"/>
+				<box>
+					<pen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[SubType]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-4" x="274" y="0" width="113" height="20" uuid="d0fec6bc-c502-422f-9226-a9cebce41174"/>
+				<box>
+					<pen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Comments]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-5" x="387" y="0" width="113" height="20" uuid="40c34423-65b0-45aa-881c-4a82a91dd68c"/>
+				<box>
+					<pen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Begin date]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-6" x="500" y="0" width="113" height="20" uuid="b2e65c0b-ce8c-4d5f-adf2-0b698dfe93f0"/>
+				<box>
+					<pen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Status]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-7" x="613" y="0" width="113" height="20" uuid="414194d8-6746-4f70-a393-6eeca0639649"/>
+				<box>
+					<pen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Done / Undone]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="20" splitType="Stretch">
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+				<reportElement key="textField-1" stretchType="RelativeToBandHeight" x="0" y="0" width="92" height="20" uuid="9b1c72e8-e31f-4a33-bdff-f2ade9cae4e4"/>
+				<box leftPadding="2" rightPadding="2">
+					<pen lineWidth="1.0" lineColor="#009999"/>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<bottomPen lineWidth="1.0" lineColor="#009999"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+				</box>
+				<textElement>
+					<font fontName="Times-Roman" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_EVENTID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+				<reportElement key="textField-2" stretchType="RelativeToBandHeight" x="92" y="0" width="69" height="20" uuid="75686a77-af95-4fb5-8f1c-29e8cbe5d145"/>
+				<box leftPadding="2" rightPadding="2">
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<bottomPen lineWidth="1.0" lineColor="#009999"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+				</box>
+				<textElement>
+					<font fontName="Times-Roman" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{TYPE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+				<reportElement key="textField-3" stretchType="RelativeToBandHeight" x="161" y="0" width="113" height="20" uuid="eb38185a-f5b1-4f1f-8104-dfc93b8e5bb5"/>
+				<box leftPadding="2" rightPadding="2">
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<bottomPen lineWidth="1.0" lineColor="#009999"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+				</box>
+				<textElement>
+					<font fontName="Times-Roman" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SUBTYPE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+				<reportElement key="textField-4" stretchType="RelativeToBandHeight" x="274" y="0" width="113" height="20" uuid="6952d8c2-e7c6-46d3-9ac0-88a53250134d"/>
+				<box leftPadding="2" rightPadding="2">
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<bottomPen lineWidth="1.0" lineColor="#009999"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+				</box>
+				<textElement>
+					<font fontName="Times-Roman" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{COMMENTS}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+				<reportElement key="textField-5" stretchType="RelativeToBandHeight" x="387" y="0" width="113" height="20" uuid="40d68ab8-9077-44b3-a824-225b25a4a0a2"/>
+				<box leftPadding="2" rightPadding="2">
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<bottomPen lineWidth="1.0" lineColor="#009999"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+				</box>
+				<textElement>
+					<font fontName="Times-Roman" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($F{BEGINDATE}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+				<reportElement key="textField-6" stretchType="RelativeToBandHeight" x="500" y="0" width="113" height="20" uuid="5479a652-f730-4d83-ac0f-bd38ae0c8aab"/>
+				<box leftPadding="2" rightPadding="2">
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<bottomPen lineWidth="1.0" lineColor="#009999"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+				</box>
+				<textElement>
+					<font fontName="Times-Roman" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{STATUS}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+				<reportElement key="textField-7" stretchType="RelativeToBandHeight" x="613" y="0" width="113" height="20" uuid="5d22f453-0464-462a-8644-8efe5b7112bc"/>
+				<box leftPadding="2" rightPadding="2">
+					<pen lineWidth="1.0" lineColor="#009999"/>
+					<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+					<bottomPen lineWidth="1.0" lineColor="#009999"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+				</box>
+				<textElement>
+					<font fontName="Times-Roman" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{DONE_UNDONE}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

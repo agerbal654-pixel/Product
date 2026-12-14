@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2023-11-02T12:24:00 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="SNFGCoAByReceipe_SR1" pageWidth="363" pageHeight="802" whenNoDataType="AllSectionsNoDetail" columnWidth="363" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="1ad1d998-1ba0-40cc-9efa-157879a22fee">
+	<property name="ireport.zoom" value="1.771561000000001"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<parameter name="SAPPHIRE_CurrentUser" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="batchid" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pallet_list" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="ispallet" class="java.lang.String"/>
+	<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<parameter name="securitydepartment" class="java.lang.String"/>
+	<parameter name="CollDateStart" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="CollDateEnd" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="where_clause" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[""
++
+(($P{CollDateStart}.equals( "" ) || $P{CollDateStart}==null || $P{CollDateEnd}.equals("") || $P{CollDateEnd}==null)? "" : " and CAST(B.CREATEDT AS DATE) BETWEEN CAST( '"+ $P{CollDateStart} +"' AS DATE) AND CAST( '"+ $P{CollDateEnd} +"' AS DATE)")
++
+(($P{securitydepartment}.equalsIgnoreCase("") || $P{securitydepartment}==null) ? "" : " and b.securitydepartment in ('"+ $P{securitydepartment} +"') ")]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select b.S_BATCHID, b.productid,  b.u_erp_code, ERP.U_ERPNUMBER,ERP.U_ERPCODEID, ERP.ERPCODEDESC,
+    B.U_EXPIRATION_DATE, B.U_SUPPLIER_PROD_DT, b.U_BBD_UBD, B.U_EXPECTED_REPORT_DT, B.CREATEDT
+,b.u_workorderid
+from s_batch b
+
+left join u_erpcode erp
+    on ERP.U_SDCID = 'Product'
+    and ERP.U_KEYID1 = B.PRODUCTID
+    and ERP.u_departmentid = B.securitydepartment
+where (b.s_batchid in ( $P!{batchid} )
+) 
+$P!{where_clause} ]]>
+	</queryString>
+	<field name="S_BATCHID" class="java.lang.String"/>
+	<field name="PRODUCTID" class="java.lang.String"/>
+	<field name="U_ERP_CODE" class="java.lang.String"/>
+	<field name="U_ERPNUMBER" class="java.lang.String"/>
+	<field name="U_ERPCODEID" class="java.lang.String"/>
+	<field name="ERPCODEDESC" class="java.lang.String"/>
+	<field name="U_EXPIRATION_DATE" class="java.sql.Timestamp"/>
+	<field name="U_SUPPLIER_PROD_DT" class="java.sql.Timestamp"/>
+	<field name="U_BBD_UBD" class="java.sql.Timestamp"/>
+	<field name="U_EXPECTED_REPORT_DT" class="java.sql.Timestamp"/>
+	<field name="CREATEDT" class="java.sql.Timestamp"/>
+	<field name="U_WORKORDERID" class="java.lang.String"/>
+	<group name="Batch">
+		<groupExpression><![CDATA[$F{S_BATCHID}]]></groupExpression>
+		<groupHeader>
+			<band height="20">
+				<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+				<subreport>
+					<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="0" y="10" width="363" height="5" isRemoveLineWhenBlank="true" uuid="30a8958a-821b-41fc-8b4e-d96324e00964">
+						<property name="com.jaspersoft.studio.unit.y" value="pixel"/>
+						<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+					</reportElement>
+					<subreportParameter name="batchid">
+						<subreportParameterExpression><![CDATA[$F{S_BATCHID}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pallet_list">
+						<subreportParameterExpression><![CDATA[$P{pallet_list}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="ispallet">
+						<subreportParameterExpression><![CDATA[$P{ispallet}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath}+ "/SNFGCoAByReceipe_SR2.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
+		</groupHeader>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<pageHeader>
+		<band>
+			<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+		</band>
+	</pageHeader>
+</jasperReport>

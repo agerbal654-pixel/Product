@@ -1,0 +1,771 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-12-16T15:04:27 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="production_packaging_B" pageWidth="5609" pageHeight="5669" whenNoDataType="NoPages" columnWidth="5609" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="7696be23-1561-4a0f-9b49-9baf3ed4b1b2">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<subDataset name="crosstab-1" uuid="0d11faf0-f6e0-4bf2-b387-cca85747c2e4">
+		<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+		<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+		<parameter name="reportitemkeyid1list" class="java.lang.String" isForPrompting="false">
+			<defaultValueExpression><![CDATA["('" + $P{reportitemkeyid1}.replaceAll("%3B", "','").replaceAll(";", "','") + "')"]]></defaultValueExpression>
+		</parameter>
+		<parameter name="SAPPHIRE_CurrentUser" class="java.lang.String" isForPrompting="false">
+			<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+		</parameter>
+		<parameter name="reportitemkeyid1" class="java.lang.String">
+			<parameterDescription><![CDATA[SAMPLE IDS LIST]]></parameterDescription>
+			<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+		</parameter>
+		<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object" isForPrompting="false">
+			<parameterDescription><![CDATA[USER TIMEZONE]]></parameterDescription>
+		</parameter>
+		<queryString>
+			<![CDATA[SELECT
+  bch.createdt AS BATCH_DATE,
+  sp.u_sampling_dt AS SAMPLE_SAMPLING_DATE,
+  sp.u_samplingtime AS SAMPLE_SAMPLING_TIME,
+  erpc.u_erpnumber AS PRODUCT_ERP_CODE,
+  prd.productdesc AS PRODUCT_DESC,
+  bch.u_production_line AS PRODUCTION_LINE,
+  bch.u_erp_code AS BATCH_ERP_CODE,
+  usr.sysuserdesc AS USER_DESC,
+  sp.s_sampleid AS SAMPLE_ID,
+  wkii.usersequence AS ANALYSIS_POS,
+  pl.paramlistdesc AS ANALYSIS_DESC,
+  sdidi.displayvalue AS DISPLAYVALUE,
+  sp.u_sampling_notes AS COMMENTS
+  
+FROM s_sample sp
+
+JOIN s_batch bch
+  ON bch.s_batchid = sp.batchid
+  AND bch.s_batchid IN ($P!{reportitemkeyid1list})
+
+LEFT JOIN s_product prd
+  ON bch.productid = prd.s_productid
+
+LEFT JOIN u_erpcode erpc
+  ON erpc.u_sdcid = 'Product'
+  AND erpc.u_keyid1 = prd.s_productid
+  AND erpc.u_status = 'Active'
+  AND erpc.u_departmentid = 'B-RU-4002'
+
+JOIN sdidataitem sdidi
+  ON sdidi.sdcid = 'Sample'
+  AND sdidi.keyid1 = sp.s_sampleid
+
+JOIN sdidata sdid
+  ON sdidi.sdcid = 'Sample'
+  AND sdidi.keyid1 = sdid.keyid1
+  AND sdidi.paramlistid = sdid.paramlistid
+  AND sdidi.paramlistversionid = sdid.paramlistversionid
+  AND sdidi.variantid = sdid.variantid
+  AND sdidi.dataset = sdid.dataset
+  AND (sdid.u_departmentid = 'B-RU-4002-PROD-003' OR sdid.u_departmentid = 'B-RU-4002-PRTE-001')
+
+JOIN workitemitem wkii
+  ON wkii.sdcid = 'ParamList'
+  AND wkii.keyid1 = sdidi.paramlistid
+  AND wkii.keyid3 = sdidi.variantid
+  AND wkii.workitemid = '4002-PROD-FG-005'
+
+JOIN paramlist pl
+  ON pl.paramlistid = sdidi.paramlistid
+  AND pl.paramlistversionid = sdidi.paramlistversionid
+  AND pl.variantid = sdidi.variantid
+  
+LEFT JOIN sysuser usr
+  ON usr.sysuserid = sp.createby]]>
+		</queryString>
+		<field name="BATCH_DATE" class="java.sql.Timestamp"/>
+		<field name="SAMPLE_SAMPLING_DATE" class="java.sql.Timestamp"/>
+		<field name="SAMPLE_SAMPLING_TIME" class="java.lang.String"/>
+		<field name="PRODUCT_ERP_CODE" class="java.lang.String"/>
+		<field name="PRODUCT_DESC" class="java.lang.String"/>
+		<field name="PRODUCTION_LINE" class="java.lang.String"/>
+		<field name="BATCH_ERP_CODE" class="java.lang.String"/>
+		<field name="USER_DESC" class="java.lang.String"/>
+		<field name="SAMPLE_ID" class="java.lang.String"/>
+		<field name="ANALYSIS_POS" class="java.math.BigDecimal"/>
+		<field name="ANALYSIS_DESC" class="java.lang.String"/>
+		<field name="DISPLAYVALUE" class="java.lang.String"/>
+		<field name="COMMENTS" class="java.lang.String"/>
+	</subDataset>
+	<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object" isForPrompting="false">
+		<parameterDescription><![CDATA[USER TIMEZONE]]></parameterDescription>
+		<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_CurrentUser" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="param1" class="java.lang.String">
+		<parameterDescription><![CDATA[BATCH IDS LIST]]></parameterDescription>
+		<defaultValueExpression><![CDATA["B-100830-000024"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="reportitemkeyid1list" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["('" + $P{param1}.replaceAll("%3B", "','").replaceAll(";", "','") + "')"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT 1 as "1"]]>
+	</queryString>
+	<field name="1" class="java.lang.Integer"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="101" splitType="Stretch">
+			<crosstab>
+				<reportElement key="crosstab-1" x="0" y="0" width="5609" height="101" uuid="b3c60cce-2387-45b3-8007-f1da2f0f136e"/>
+				<crosstabDataset>
+					<dataset>
+						<datasetRun subDataset="crosstab-1" uuid="b3729cde-e53e-4379-9d3f-090c2fbb9e7a">
+							<datasetParameter name="reportitemkeyid1list">
+								<datasetParameterExpression><![CDATA[$P{reportitemkeyid1list}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="SAPPHIRE_USERTIMEZONE">
+								<datasetParameterExpression><![CDATA[$P{SAPPHIRE_USERTIMEZONE}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="REPORT_PARAMETERS_MAP">
+								<datasetParameterExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="SAPPHIRE_CurrentUser">
+								<datasetParameterExpression><![CDATA[$P{SAPPHIRE_CurrentUser}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="reportitemkeyid1">
+								<datasetParameterExpression><![CDATA[$P{param1}]]></datasetParameterExpression>
+							</datasetParameter>
+							<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+						</datasetRun>
+					</dataset>
+				</crosstabDataset>
+				<crosstabHeaderCell>
+					<cellContents mode="Transparent">
+						<staticText>
+							<reportElement key="staticText-1" mode="Opaque" x="0" y="0" width="100" height="25" backcolor="#FFFF00" uuid="f8ff79e6-05f6-405f-abc5-4f42dfceeede"/>
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial"/>
+							</textElement>
+							<text><![CDATA[Batch date]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-1" mode="Opaque" x="100" y="0" width="100" height="25" backcolor="#FFFF00" uuid="631d048b-88a2-4450-987e-ece196e793ac"/>
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial"/>
+							</textElement>
+							<text><![CDATA[Sampling date]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-1" mode="Opaque" x="200" y="0" width="100" height="25" backcolor="#FFFF00" uuid="285bac00-26b5-4350-abf3-b717dc53811c"/>
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial"/>
+							</textElement>
+							<text><![CDATA[Sampling time]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-1" mode="Opaque" x="400" y="0" width="100" height="25" backcolor="#FFFF00" uuid="3d477f42-109b-45a6-95c4-861543ff6cb8"/>
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial"/>
+							</textElement>
+							<text><![CDATA[Product ERP code]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-1" mode="Opaque" x="500" y="0" width="300" height="25" backcolor="#FFFF00" uuid="cd031243-7725-4d47-81aa-b5839b518e3c"/>
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial"/>
+							</textElement>
+							<text><![CDATA[Product description]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-1" mode="Opaque" x="800" y="0" width="100" height="25" backcolor="#FFFF00" uuid="89b152b5-5430-4349-aa9d-09c6fb97c9a3"/>
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial"/>
+							</textElement>
+							<text><![CDATA[Batch Local ERP number]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-1" mode="Opaque" x="900" y="0" width="100" height="25" backcolor="#FFFF00" uuid="51f0055d-4b38-473b-aa3c-012d293926a5"/>
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial"/>
+							</textElement>
+							<text><![CDATA[Production Line]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-1" mode="Opaque" x="1000" y="0" width="100" height="25" backcolor="#FFFF00" uuid="4bcae321-5e77-4542-aebd-98439a0666be"/>
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial"/>
+							</textElement>
+							<text><![CDATA[User name]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-1" mode="Opaque" x="300" y="0" width="100" height="25" backcolor="#FFFF00" uuid="4075c631-5340-49ae-9239-b23a5457d657"/>
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial"/>
+							</textElement>
+							<text><![CDATA[Sample ID]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-1" mode="Opaque" x="1100" y="0" width="100" height="25" backcolor="#FFFF00" uuid="08397715-ee31-44fe-9c6c-75d7d38e420f"/>
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial"/>
+							</textElement>
+							<text><![CDATA[Comments]]></text>
+						</staticText>
+					</cellContents>
+				</crosstabHeaderCell>
+				<rowGroup name="BATCH_DATE" width="100" headerPosition="Stretch">
+					<bucket class="java.sql.Timestamp">
+						<bucketExpression><![CDATA[sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B($F{BATCH_DATE}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents mode="Transparent">
+							<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy" isBlankWhenNull="true">
+								<reportElement key="textField" x="0" y="0" width="100" height="30" uuid="dd6dd111-e366-43e3-abdf-1fcae8d756e1"/>
+								<box>
+									<pen lineWidth="0.5"/>
+									<topPen lineWidth="0.5"/>
+									<leftPen lineWidth="0.5"/>
+									<bottomPen lineWidth="0.5"/>
+									<rightPen lineWidth="0.5"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Arial"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{BATCH_DATE}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="SAMPLE_SAMPLING_DATE" width="100" headerPosition="Stretch">
+					<bucket class="java.sql.Timestamp">
+						<bucketExpression><![CDATA[$F{SAMPLE_SAMPLING_DATE}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents mode="Transparent">
+							<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy" isBlankWhenNull="true">
+								<reportElement key="textField" x="0" y="0" width="100" height="30" uuid="18049350-b985-48de-b8a0-631ba8cacd01"/>
+								<box>
+									<pen lineWidth="0.5"/>
+									<topPen lineWidth="0.5"/>
+									<leftPen lineWidth="0.5"/>
+									<bottomPen lineWidth="0.5"/>
+									<rightPen lineWidth="0.5"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Arial"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{SAMPLE_SAMPLING_DATE}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="SAMPLE_SAMPLING_TIME" width="100">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{SAMPLE_SAMPLING_TIME}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents mode="Transparent">
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" stretchType="RelativeToBandHeight" x="0" y="0" width="100" height="30" uuid="2cd1907d-a279-46aa-abf5-ee2d21e77ac4"/>
+								<box>
+									<pen lineWidth="0.5"/>
+									<topPen lineWidth="0.5"/>
+									<leftPen lineWidth="0.5"/>
+									<bottomPen lineWidth="0.5"/>
+									<rightPen lineWidth="0.5"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Arial"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{SAMPLE_SAMPLING_TIME}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="SAMPLE_ID" width="100">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{SAMPLE_ID}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents mode="Transparent">
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" stretchType="RelativeToBandHeight" x="0" y="0" width="100" height="30" uuid="b3869846-b96a-4778-8908-fe1eebaad5e3"/>
+								<box>
+									<pen lineWidth="0.5"/>
+									<topPen lineWidth="0.5"/>
+									<leftPen lineWidth="0.5"/>
+									<bottomPen lineWidth="0.5"/>
+									<rightPen lineWidth="0.5"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Arial"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{SAMPLE_ID}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="PRODUCT_ERP_CODE" width="100">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{PRODUCT_ERP_CODE}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents mode="Transparent">
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" stretchType="RelativeToBandHeight" x="0" y="0" width="100" height="30" uuid="eaf29e9a-0c56-45e9-982a-cfb27d10683c"/>
+								<box>
+									<pen lineWidth="0.5"/>
+									<topPen lineWidth="0.5"/>
+									<leftPen lineWidth="0.5"/>
+									<bottomPen lineWidth="0.5"/>
+									<rightPen lineWidth="0.5"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Arial"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{PRODUCT_ERP_CODE}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="PRODUCT_DESC" width="300">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{PRODUCT_DESC}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents mode="Transparent">
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" stretchType="RelativeToBandHeight" x="0" y="0" width="300" height="30" uuid="0884db90-8e2b-4367-89dd-2d91ede20a96"/>
+								<box>
+									<pen lineWidth="0.5"/>
+									<topPen lineWidth="0.5"/>
+									<leftPen lineWidth="0.5"/>
+									<bottomPen lineWidth="0.5"/>
+									<rightPen lineWidth="0.5"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Arial"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{PRODUCT_DESC}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="BATCH_ERP_CODE" width="100">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{BATCH_ERP_CODE}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents mode="Transparent">
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" stretchType="RelativeToBandHeight" x="0" y="0" width="100" height="30" uuid="dc0730bf-dcdc-4c43-aac8-355efd810340"/>
+								<box>
+									<pen lineWidth="0.5"/>
+									<topPen lineWidth="0.5"/>
+									<leftPen lineWidth="0.5"/>
+									<bottomPen lineWidth="0.5"/>
+									<rightPen lineWidth="0.5"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Arial"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{BATCH_ERP_CODE}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="PRODUCTION_LINE" width="100">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{PRODUCTION_LINE}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents mode="Transparent">
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" stretchType="RelativeToBandHeight" x="0" y="0" width="100" height="30" uuid="9cf129e2-f865-4f7f-be19-cedc9b3be029"/>
+								<box>
+									<pen lineWidth="0.5"/>
+									<topPen lineWidth="0.5"/>
+									<leftPen lineWidth="0.5"/>
+									<bottomPen lineWidth="0.5"/>
+									<rightPen lineWidth="0.5"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Arial"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{PRODUCTION_LINE}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="USER_DESC" width="100">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{USER_DESC}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents mode="Transparent">
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" stretchType="RelativeToBandHeight" x="0" y="0" width="100" height="30" uuid="c087dd56-6ac7-4139-9f08-a3c314c0b28a"/>
+								<box>
+									<pen lineWidth="0.5"/>
+									<topPen lineWidth="0.5"/>
+									<leftPen lineWidth="0.5"/>
+									<bottomPen lineWidth="0.5"/>
+									<rightPen lineWidth="0.5"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Arial"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{USER_DESC}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="COMMENTS" width="100" headerPosition="Stretch">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{COMMENTS}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents mode="Transparent">
+							<staticText>
+								<reportElement key="staticText-1" stretchType="RelativeToBandHeight" x="0" y="0" width="100" height="30" uuid="340e1c70-e24f-4e5a-806a-b498f90d9203"/>
+								<box>
+									<pen lineWidth="0.5"/>
+									<topPen lineWidth="0.5"/>
+									<leftPen lineWidth="0.5"/>
+									<bottomPen lineWidth="0.5"/>
+									<rightPen lineWidth="0.5"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Arial"/>
+								</textElement>
+								<text><![CDATA[]]></text>
+							</staticText>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" x="0" y="0" width="100" height="30" uuid="5193bfcb-8e24-4586-8169-9d9fd8bef49d"/>
+								<box>
+									<pen lineWidth="0.5"/>
+									<topPen lineWidth="0.5"/>
+									<leftPen lineWidth="0.5"/>
+									<bottomPen lineWidth="0.5"/>
+									<rightPen lineWidth="0.5"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Arial"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{COMMENTS}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<columnGroup name="ANALYSIS_POS" height="0" headerPosition="Center">
+					<bucket class="java.math.BigDecimal">
+						<bucketExpression><![CDATA[$F{ANALYSIS_POS}]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents/>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents/>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<columnGroup name="ANALYSIS_DESC" height="25" headerPosition="Center">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{ANALYSIS_DESC}]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents mode="Transparent">
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isBlankWhenNull="false">
+								<reportElement key="textField" mode="Opaque" x="0" y="0" width="99" height="25" backcolor="#FFFF00" uuid="78bfc5c0-56d4-4514-962b-80edf0d85a58"/>
+								<box>
+									<pen lineWidth="0.5"/>
+									<topPen lineWidth="0.5"/>
+									<leftPen lineWidth="0.5"/>
+									<bottomPen lineWidth="0.5"/>
+									<rightPen lineWidth="0.5"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Arial"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{ANALYSIS_DESC}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents/>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<measure name="DISPLAYVALUE_Nothing" class="java.lang.String">
+					<measureExpression><![CDATA[$F{DISPLAYVALUE}]]></measureExpression>
+				</measure>
+				<crosstabCell width="99" height="30">
+					<cellContents mode="Transparent">
+						<box>
+							<pen lineWidth="0.5"/>
+							<topPen lineWidth="0.5"/>
+							<leftPen lineWidth="0.5"/>
+							<bottomPen lineWidth="0.5"/>
+							<rightPen lineWidth="0.5"/>
+						</box>
+						<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+							<reportElement key="textField" stretchType="RelativeToBandHeight" x="0" y="0" width="99" height="30" uuid="e72ab484-3490-4d91-926f-e5454bd64606"/>
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{DISPLAYVALUE_Nothing}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="0" height="30" columnTotalGroup="ANALYSIS_DESC">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="30" columnTotalGroup="ANALYSIS_POS">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="99" height="0" rowTotalGroup="SAMPLE_SAMPLING_DATE">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="SAMPLE_SAMPLING_DATE" columnTotalGroup="ANALYSIS_DESC">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="SAMPLE_SAMPLING_DATE" columnTotalGroup="ANALYSIS_POS">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="99" height="0" rowTotalGroup="BATCH_DATE">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="BATCH_DATE" columnTotalGroup="ANALYSIS_DESC">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="BATCH_DATE" columnTotalGroup="ANALYSIS_POS">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="99" height="0" rowTotalGroup="SAMPLE_SAMPLING_TIME">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="SAMPLE_SAMPLING_TIME" columnTotalGroup="ANALYSIS_DESC">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="SAMPLE_SAMPLING_TIME" columnTotalGroup="ANALYSIS_POS">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="99" height="0" rowTotalGroup="PRODUCT_ERP_CODE">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PRODUCT_ERP_CODE" columnTotalGroup="ANALYSIS_DESC">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PRODUCT_ERP_CODE" columnTotalGroup="ANALYSIS_POS">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="99" height="0" rowTotalGroup="PRODUCT_DESC">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PRODUCT_DESC" columnTotalGroup="ANALYSIS_DESC">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PRODUCT_DESC" columnTotalGroup="ANALYSIS_POS">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="99" height="0" rowTotalGroup="PRODUCTION_LINE">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PRODUCTION_LINE" columnTotalGroup="ANALYSIS_DESC">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PRODUCTION_LINE" columnTotalGroup="ANALYSIS_POS">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="99" height="0" rowTotalGroup="USER_DESC">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="USER_DESC" columnTotalGroup="ANALYSIS_DESC">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="USER_DESC" columnTotalGroup="ANALYSIS_POS">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="99" height="0" rowTotalGroup="SAMPLE_ID">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="SAMPLE_ID" columnTotalGroup="ANALYSIS_DESC">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="SAMPLE_ID" columnTotalGroup="ANALYSIS_POS">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="99" height="0" rowTotalGroup="BATCH_ERP_CODE">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="BATCH_ERP_CODE" columnTotalGroup="ANALYSIS_DESC">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="BATCH_ERP_CODE" columnTotalGroup="ANALYSIS_POS">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="99" height="0" rowTotalGroup="COMMENTS">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="COMMENTS" columnTotalGroup="ANALYSIS_DESC">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="COMMENTS" columnTotalGroup="ANALYSIS_POS">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<whenNoDataCell>
+					<cellContents mode="Transparent"/>
+				</whenNoDataCell>
+			</crosstab>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

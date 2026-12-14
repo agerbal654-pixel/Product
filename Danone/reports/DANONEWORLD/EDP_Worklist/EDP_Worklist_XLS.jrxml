@@ -1,0 +1,368 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.10.0.final using JasperReports Library version 6.10.0-unknown  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="EDP_Worklist_XLS" pageWidth="595" pageHeight="842" columnWidth="595" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" isIgnorePagination="true" uuid="d6df9427-4941-49b2-b8f8-6f844b719030">
+	<property name="ireport.zoom" value="2.6573415000000167"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="danoneW"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<style name="Crosstab Data Text" hTextAlign="Center" hImageAlign="Center"/>
+	<style name="table">
+		<box>
+			<pen lineWidth="1.0" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table_TH" mode="Opaque" backcolor="#FFE4C4">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table_CH" mode="Opaque" backcolor="#FFE2BF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table_TD" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<subDataset name="Table Dataset 1" uuid="975ef8f3-07e2-4ed8-aa90-010edbcf76a0">
+		<parameter name="param1" class="java.lang.String" isForPrompting="false"/>
+		<parameter name="paramlists" class="java.lang.String"/>
+		<parameter name="sampletypes" class="java.lang.String" isForPrompting="false"/>
+		<parameter name="departmentcond" class="java.lang.String" isForPrompting="false"/>
+		<parameter name="department" class="java.lang.String"/>
+		<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object" isForPrompting="false">
+			<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+		</parameter>
+		<parameter name="SAPPHIRE_CurrentUser" class="java.lang.String"/>
+		<queryString>
+			<![CDATA[SELECT distinct * 
+FROM
+
+    (SELECT
+        SDIALIAS.ALIASID
+        ,S_SAMPLE.S_SAMPLEID
+        ,S_SAMPLE.COLLECTIONDT
+        ,s_samplepoint.u_label ProductionLineLabel
+        ,s_product.u_family4
+        ,SDIDATA.PARAMLISTID
+    
+        From S_QCBATCH
+        
+        LEFT JOIN SDIDATA ON SDIDATA.S_QCBATCHID=S_QCBATCH.S_QCBATCHID
+            and SDIDATA.SDCID = 'Sample'
+        LEFT JOIN  SDIDATAITEM  on  SDIDATAITEM.SDCID=SDIDATA.SDCID
+            and SDIDATAITEM.PARAMLISTID=SDIDATA.PARAMLISTID
+            and SDIDATAITEM.PARAMLISTVERSIONID=SDIDATA.PARAMLISTVERSIONID
+            and SDIDATAITEM.VARIANTID=SDIDATA.VARIANTID
+            and SDIDATAITEM.KEYID1=SDIDATA.KEYID1
+            and SDIDATAITEM.DATASET=SDIDATA.DATASET
+        LEFT JOIN S_SAMPLE on S_SAMPLE.S_SAMPLEID = SDIDATA.KEYID1
+        LEFT JOIN s_batch  on s_batch.s_batchid = S_SAMPLE.batchid
+        LEFT JOIN s_samplepoint on s_batch.u_production_line = s_samplepoint.s_samplepointid
+        LEFT JOIN SDIALIAS  on S_SAMPLE.S_SAMPLEID = SDIALIAS.KEYID1
+            and SDIALIAS.SDCID = 'Sample'
+            and SDIALIAS.aliastype='MESSampleID'
+        LEFT JOIN s_product on s_product.s_productid = S_SAMPLE.productid
+            and s_product.s_productversionid = S_SAMPLE.productversionid
+        
+        WHERE 1=1
+        $P!{departmentcond}
+    ) t
+    
+ORDER BY
+t.u_family4
+,t.ALIASID
+,t.S_SAMPLEID
+,t.PARAMLISTID
+,t.COLLECTIONDT
+,t.ProductionLineLabel]]>
+		</queryString>
+		<field name="ALIASID" class="java.lang.String"/>
+		<field name="S_SAMPLEID" class="java.lang.String"/>
+		<field name="COLLECTIONDT" class="java.sql.Timestamp"/>
+		<field name="ProductionLineLabel" class="java.lang.String"/>
+		<field name="U_FAMILY4" class="java.lang.String"/>
+		<field name="PARAMLISTID" class="java.lang.String"/>
+		<variable name="var_ufamily4" class="java.lang.String" resetType="Group" resetGroup="U_Familily_4_Group"/>
+		<group name="U_Familily_4_Group">
+			<groupExpression><![CDATA[$F{U_FAMILY4}]]></groupExpression>
+		</group>
+	</subDataset>
+	<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<parameter name="param1" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="paramlists" class="java.lang.String"/>
+	<parameter name="sampletypes" class="java.lang.String"/>
+	<parameter name="departmentcond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[($P{param1} == null || $P{param1}.trim().equals("''") || $P{param1}.trim().equals("") ? " " :
+" and   s_qcbatch.s_qcbatchid = '"+$P{param1}+"' ")  +
+($P{paramlists} == null || $P{paramlists}.trim().equals("''") || $P{paramlists}.trim().equals("'") || $P{paramlists}.trim().equals("") ? " " :
+" And SDIDATA.paramlistid in ('" + $P{paramlists}.replaceAll("%3B", "', '").replaceAll(";","','") + "') ") +
+($P{sampletypes} == null || $P{sampletypes}.trim().equals("''") || $P{sampletypes}.trim().equals("'") || $P{sampletypes}.trim().equals("") ? " " :
+" And s_sample.sampletypeid in ('" + $P{sampletypes}.replaceAll("%3B", "','").replaceAll(";","','") + "') ")]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_CurrentUser" class="java.lang.String" isForPrompting="false"/>
+	<queryString>
+		<![CDATA[ SELECT
+ distinct
+department.departmentdesc
+,S_QCBATCH.securitydepartment
+
+From S_QCBATCH
+Left join department on department.departmentid=S_QCBATCH.securitydepartment
+
+WHERE 1=1
+$P!{departmentcond}]]>
+	</queryString>
+	<field name="DEPARTMENTDESC" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="DEPARTMENTDESC"/>
+	</field>
+	<field name="SECURITYDEPARTMENT" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="SECURITYDEPARTMENT"/>
+	</field>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<columnHeader>
+		<band height="77">
+			<textField pattern="dd-MM-yyyy HH.mm.ss">
+				<reportElement x="73" y="39" width="107" height="15" uuid="70dcca02-ae7d-4c05-ab56-58370ae2027c"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2(new Date(), (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="73" y="24" width="107" height="15" uuid="1b1028bd-4be2-401d-8abc-db5a572d42db"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{param1}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="3" y="9" width="70" height="15" uuid="ebd3a2db-4a27-42f7-a0bd-7e1c64a3238a"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="8" isBold="true" isItalic="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Laboratory"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement mode="Transparent" x="3" y="24" width="70" height="15" uuid="f395d37a-fd96-448e-898c-46de92f0cb9d"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Worklist"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement mode="Transparent" x="3" y="39" width="70" height="15" uuid="b2923239-8137-4bf8-9fae-60461c9a320e"/>
+				<textElement>
+					<font fontName="Calibri" size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Creation Date"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement mode="Transparent" x="3" y="54" width="70" height="15" uuid="a1989962-427c-4889-a5b8-41f99a5b1544"/>
+				<textElement>
+					<font fontName="Calibri" size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["ISO Number"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="73" y="9" width="107" height="15" uuid="ee864dc5-99ff-436a-86f1-0e0d4afca753"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{DEPARTMENTDESC}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd-MM-yyyy HH.mm.ss">
+				<reportElement x="73" y="54" width="107" height="15" uuid="3e424e19-38d3-4c64-83f5-fbd5ea38e0df"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{SECURITYDEPARTMENT}== "D-BE-0063" || $F{SECURITYDEPARTMENT}.equalsIgnoreCase("D-BE-0063")) ?"SP-3.8/F-605":""
+
+]]></textFieldExpression>
+			</textField>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="50" splitType="Stretch">
+			<componentElement>
+				<reportElement key="table" style="table" x="2" y="0" width="590" height="50" uuid="16f99856-c68a-4326-975f-e54717635070">
+					<propertyExpression name="param1"><![CDATA[]]></propertyExpression>
+				</reportElement>
+				<jr:table xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd">
+					<datasetRun subDataset="Table Dataset 1" uuid="1a54164f-9917-482b-8618-816a3f5e48c2">
+						<datasetParameter name="departmentcond">
+							<datasetParameterExpression><![CDATA[$P{departmentcond}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="SAPPHIRE_USERTIMEZONE">
+							<datasetParameterExpression><![CDATA[$P{SAPPHIRE_USERTIMEZONE}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="SAPPHIRE_CurrentUser">
+							<datasetParameterExpression><![CDATA[$P{SAPPHIRE_CurrentUser}]]></datasetParameterExpression>
+						</datasetParameter>
+						<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					</datasetRun>
+					<jr:column width="0" uuid="0f14d35e-49b6-49b2-bb44-75fa7a242c09">
+						<jr:tableHeader height="0" rowSpan="1"/>
+						<jr:tableFooter height="0" rowSpan="1"/>
+						<jr:groupHeader groupName="U_Familily_4_Group">
+							<jr:cell height="18" rowSpan="1"/>
+						</jr:groupHeader>
+						<jr:columnHeader height="31" rowSpan="1"/>
+						<jr:columnFooter height="0" rowSpan="1"/>
+						<jr:detailCell height="39" rowSpan="1"/>
+					</jr:column>
+					<jr:columnGroup width="590" uuid="300ebc1a-d0c4-412d-8b8a-86fb877c0229">
+						<jr:groupHeader groupName="U_Familily_4_Group">
+							<jr:cell height="18" rowSpan="1">
+								<textField>
+									<reportElement mode="Opaque" x="0" y="0" width="590" height="18" backcolor="#FFAFAF" uuid="f7781a0f-6cc2-4fd4-8c16-200018ce5ea7"/>
+									<textElement verticalAlignment="Middle">
+										<font fontName="Calibri" size="8" isBold="true" isItalic="false"/>
+									</textElement>
+									<textFieldExpression><![CDATA[( $F{U_FAMILY4} == null ? "" : " " + $F{U_FAMILY4})]]></textFieldExpression>
+								</textField>
+							</jr:cell>
+						</jr:groupHeader>
+						<jr:columnGroup width="210" uuid="dfe4afe3-670c-4720-b6e2-3de30c97c7e2">
+							<jr:column width="100" uuid="0d42b5ba-89a2-4ae4-ad2d-ccedbbc325c4">
+								<jr:columnHeader style="table_CH" height="31" rowSpan="1">
+									<staticText>
+										<reportElement x="0" y="0" width="100" height="31" uuid="049b5b2c-abf6-450d-8f75-ec11d222fdec"/>
+										<textElement textAlignment="Center" verticalAlignment="Middle">
+											<font fontName="Calibri" isBold="true"/>
+										</textElement>
+										<text><![CDATA[MES ID]]></text>
+									</staticText>
+								</jr:columnHeader>
+								<jr:detailCell style="table_TD" height="39" rowSpan="1">
+									<textField>
+										<reportElement x="0" y="0" width="100" height="39" uuid="8d634ee0-1006-4df9-96f1-b357ab514325"/>
+										<textElement textAlignment="Center" verticalAlignment="Middle">
+											<font fontName="Calibri" size="8"/>
+										</textElement>
+										<textFieldExpression><![CDATA[$F{ALIASID} == null ? "" : $F{ALIASID}]]></textFieldExpression>
+									</textField>
+								</jr:detailCell>
+							</jr:column>
+							<jr:column width="110" uuid="6d603811-9e4a-45be-b063-efae20de364a">
+								<jr:columnHeader style="table_CH" height="31" rowSpan="1">
+									<staticText>
+										<reportElement x="0" y="0" width="110" height="31" uuid="b02ab1e7-e0c8-44d2-af06-033c0a1c9804"/>
+										<textElement textAlignment="Center" verticalAlignment="Middle">
+											<font fontName="Calibri" size="8" isBold="true"/>
+										</textElement>
+										<text><![CDATA[Sample ID]]></text>
+									</staticText>
+								</jr:columnHeader>
+								<jr:detailCell style="table_TD" height="39" rowSpan="1">
+									<textField>
+										<reportElement x="0" y="0" width="110" height="39" uuid="f375c85f-5afe-4e3a-a32a-1bb171c08f3d"/>
+										<textElement textAlignment="Center" verticalAlignment="Middle">
+											<font fontName="Calibri" size="8"/>
+										</textElement>
+										<textFieldExpression><![CDATA[$F{S_SAMPLEID}]]></textFieldExpression>
+									</textField>
+								</jr:detailCell>
+							</jr:column>
+						</jr:columnGroup>
+						<jr:column width="120" uuid="473604fc-a2cb-4f21-b765-62a89362686b">
+							<jr:columnHeader style="table_CH" height="31" rowSpan="1">
+								<staticText>
+									<reportElement x="0" y="0" width="120" height="31" uuid="e5c77754-a5d7-42eb-94ec-3d77c3b0ef18"/>
+									<textElement textAlignment="Center" verticalAlignment="Middle">
+										<font fontName="Calibri" size="8" isBold="true"/>
+									</textElement>
+									<text><![CDATA[Name]]></text>
+								</staticText>
+							</jr:columnHeader>
+							<jr:detailCell style="table_TD" height="39" rowSpan="1">
+								<textField>
+									<reportElement x="0" y="0" width="120" height="39" uuid="0daff1f1-e1ca-4e67-8ee0-60f99d52ed11"/>
+									<textElement textAlignment="Center" verticalAlignment="Middle">
+										<font fontName="Calibri" size="8"/>
+									</textElement>
+									<textFieldExpression><![CDATA[$F{PARAMLISTID}]]></textFieldExpression>
+								</textField>
+							</jr:detailCell>
+						</jr:column>
+						<jr:column width="70" uuid="fdbf3e09-68bc-4c06-abc1-9c28ae43bfa0">
+							<jr:columnHeader style="table_CH" height="31" rowSpan="1">
+								<staticText>
+									<reportElement x="0" y="0" width="70" height="31" uuid="403b291b-f0fc-42cc-9ca3-00911f9bd505"/>
+									<textElement textAlignment="Center" verticalAlignment="Middle">
+										<font fontName="Calibri" size="8" isBold="true"/>
+									</textElement>
+									<text><![CDATA[Production Date]]></text>
+								</staticText>
+							</jr:columnHeader>
+							<jr:detailCell style="table_TD" height="39" rowSpan="1">
+								<textField pattern="dd-MM-yyyy HH.mm.ss">
+									<reportElement x="0" y="0" width="70" height="39" uuid="c8bc52cb-fe9b-41a5-8f9c-e278382f68c1"/>
+									<textElement textAlignment="Center" verticalAlignment="Middle">
+										<font fontName="Calibri" size="8"/>
+									</textElement>
+									<textFieldExpression><![CDATA[sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($F{COLLECTIONDT}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></textFieldExpression>
+								</textField>
+							</jr:detailCell>
+						</jr:column>
+						<jr:column width="50" uuid="f17b708e-1b24-440a-8c7b-54949e444b30">
+							<jr:columnHeader style="table_CH" height="31" rowSpan="1">
+								<staticText>
+									<reportElement x="0" y="0" width="50" height="31" uuid="8219a618-3e9d-4f5c-9616-91cfbb9d95dd"/>
+									<textElement textAlignment="Center" verticalAlignment="Middle">
+										<font fontName="Calibri" size="8" isBold="true"/>
+									</textElement>
+									<text><![CDATA[Location]]></text>
+								</staticText>
+							</jr:columnHeader>
+							<jr:detailCell style="table_TD" height="39" rowSpan="1">
+								<textField>
+									<reportElement x="0" y="0" width="50" height="39" uuid="1b28b497-1362-4fc5-8907-e4f5ee0091a8"/>
+									<textElement textAlignment="Center" verticalAlignment="Middle">
+										<font fontName="Calibri" size="8"/>
+									</textElement>
+									<textFieldExpression><![CDATA[$F{ProductionLineLabel} == null ? "" : $F{ProductionLineLabel}]]></textFieldExpression>
+								</textField>
+							</jr:detailCell>
+						</jr:column>
+						<jr:column width="70" uuid="a0c3a127-63d0-45ee-a29e-81b6f99d224b">
+							<jr:columnHeader style="table_CH" height="31" rowSpan="1">
+								<staticText>
+									<reportElement x="0" y="0" width="70" height="31" uuid="c1b7dce1-189a-4f82-9773-6fd061857cb4"/>
+									<textElement textAlignment="Center" verticalAlignment="Middle">
+										<font fontName="Calibri" size="8" isBold="true"/>
+									</textElement>
+									<text><![CDATA[Result]]></text>
+								</staticText>
+							</jr:columnHeader>
+							<jr:detailCell style="table_TD" height="39" rowSpan="1"/>
+						</jr:column>
+						<jr:column width="70" uuid="102c4b5f-c3a0-4806-bb0e-404e532e718d">
+							<jr:columnHeader style="table_CH" height="31" rowSpan="1">
+								<staticText>
+									<reportElement x="0" y="0" width="70" height="31" uuid="7b6c5295-13a3-4b72-afd1-568e8ea4f2cc"/>
+									<textElement textAlignment="Center" verticalAlignment="Middle">
+										<font fontName="Calibri" size="8" isBold="true"/>
+									</textElement>
+									<text><![CDATA[Remarks]]></text>
+								</staticText>
+							</jr:columnHeader>
+							<jr:detailCell style="table_TD" height="39" rowSpan="1"/>
+						</jr:column>
+					</jr:columnGroup>
+				</jr:table>
+			</componentElement>
+		</band>
+	</detail>
+</jasperReport>

@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2023-12-28T17:02:01 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ELN_CAPA_IncidentReport" pageWidth="555" pageHeight="802" whenNoDataType="AllSectionsNoDetail" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="c08de464-205f-4504-add4-c1b32574a35d">
+	<property name="ireport.zoom" value="0.9090909090909095"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="actionplan" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="incidentid" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select WO.WORKORDERID,  WO.WORKORDERDESC, WO.MESSAGETEXT, WO.ASSIGNEDTO, WO.DUEDT, WO.U_COMPLETEDBY, WO.WORKORDERSTATUS, WO.COMPLETEDT, SU.SYSUSERDESC, SU_.SYSUSERDESC ASSIGNEDTO_name
+from workorder wo
+left join sysuser su on SU.SYSUSERID = WO.U_COMPLETEDBY
+left join sysuser su_ on SU_.SYSUSERID = WO.ASSIGNEDTO
+where WO.SOURCESDCID = 'LV_ActionPlan' and WO.SOURCEKEYID1 = $P{actionplan}
+
+order by WO.WORKORDERID]]>
+	</queryString>
+	<field name="WORKORDERID" class="java.lang.String"/>
+	<field name="WORKORDERDESC" class="java.lang.String"/>
+	<field name="MESSAGETEXT" class="java.lang.String"/>
+	<field name="ASSIGNEDTO" class="java.lang.String"/>
+	<field name="DUEDT" class="java.sql.Timestamp"/>
+	<field name="U_COMPLETEDBY" class="java.lang.String"/>
+	<field name="WORKORDERSTATUS" class="java.lang.String"/>
+	<field name="COMPLETEDT" class="java.sql.Timestamp"/>
+	<field name="SYSUSERDESC" class="java.lang.String"/>
+	<field name="ASSIGNEDTO_NAME" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="135" splitType="Stretch">
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="138" y="0" width="138" height="40" backcolor="#FFFFFF" uuid="31cb7ebd-00ee-48ed-87c7-3052e6c45963"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Status\n"
+    + ($F{WORKORDERSTATUS} == null ? "" :$F{WORKORDERSTATUS})]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="0" y="0" width="138" height="40" backcolor="#FFFFFF" uuid="6984ce1f-8823-4998-8066-389dd1d6e106"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="1.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["WO ID\n"
+    + $F{WORKORDERID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="0" y="40" width="555" height="60" backcolor="#FFFFFF" uuid="5213770f-3285-4977-9d82-cb21f04866e1"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="1.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{WORKORDERDESC} == null ?
+(
+    ($F{MESSAGETEXT} == null ? "" : "Message\n"+$F{MESSAGETEXT}))
+    : "Description\n"+$F{WORKORDERDESC}+
+     ($F{MESSAGETEXT} == null ? "" : "\nMessage\n"+$F{MESSAGETEXT})
+    )]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="276" y="0" width="139" height="40" backcolor="#FFFFFF" uuid="480663b7-e79f-43fa-9c5e-7ac05f4f7795"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Assigned To\n"
+    + ($F{ASSIGNEDTO_NAME} == null ? "" : $F{ASSIGNEDTO_NAME})]]></textFieldExpression>
+			</textField>
+			<textField pattern="" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="415" y="0" width="140" height="40" backcolor="#FFFFFF" uuid="ee0ee1db-bfc8-4acf-a7f7-574d9b78ad78"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA[( $F{DUEDT} != null
+ ? "Due date\n"
+ + new SimpleDateFormat("dd-MM-yyyy HH:mm").format(sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($F{DUEDT}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE}))
+ : "Due date\n" )]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement positionType="Float" mode="Transparent" x="0" y="100" width="276" height="35" backcolor="#FFFFFF" uuid="09f0df4d-3ec1-42fd-aac2-06c5003563e2"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="1.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Completed By "
+    + ($F{SYSUSERDESC} == null ? "" : $F{SYSUSERDESC})]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+				<reportElement positionType="Float" mode="Transparent" x="276" y="100" width="279" height="35" backcolor="#FFFFFF" uuid="b348eda7-aedc-41fa-8b2c-df0596b811f7"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.75"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA[( $F{COMPLETEDT} != null
+ ? "Completed Date\n"
+ + new SimpleDateFormat("dd-MM-yyyy HH:mm").format(sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($F{COMPLETEDT}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE}))
+ : "Completed Date\n" )]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<noData>
+		<band height="134">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="0" y="40" width="555" height="60" backcolor="#FFFFFF" uuid="9230cce6-4c91-47cc-9218-4d5e9a03ff2e"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="1.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{WORKORDERDESC} == null ?
+(
+    ($F{MESSAGETEXT} == null ? "" : "Message\n"+$F{MESSAGETEXT}))
+    : "Description\n"+$F{WORKORDERDESC}+
+     ($F{MESSAGETEXT} == null ? "" : "\nMessage\n"+$F{MESSAGETEXT})
+    )]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="138" y="0" width="138" height="40" backcolor="#FFFFFF" uuid="9bfdb04c-6f01-4047-abc7-9bafccef6d54"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Status\n"
+    + ($F{WORKORDERSTATUS} == null ? "" :$F{WORKORDERSTATUS})]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="0" y="0" width="138" height="40" backcolor="#FFFFFF" uuid="82876fe6-5022-4147-8627-6a80cbeb698b"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="1.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["WO ID\n"
+    + $F{WORKORDERID}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd-MM-yyyy HH:mm" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="415" y="0" width="140" height="40" backcolor="#FFFFFF" uuid="6819607a-1bf1-4aaf-97da-2f5059d3ea5b"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA[( $F{DUEDT} != null
+ ? "Due date\n"
+ + new SimpleDateFormat("dd-MM-yyyy HH:mm").format(sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($F{DUEDT}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE}))
+ : "Due date\n" )]]></textFieldExpression>
+			</textField>
+			<textField pattern="" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="276" y="100" width="279" height="34" backcolor="#FFFFFF" uuid="c0dc8570-ea2c-4c8e-8eee-f45755a4b873"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.75"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA[( $F{COMPLETEDT} != null
+ ? "Completed Date\n"
+ + new SimpleDateFormat("dd-MM-yyyy HH:mm").format(sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($F{COMPLETEDT}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE}))
+ : "Completed Date\n" )]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="276" y="0" width="139" height="40" backcolor="#FFFFFF" uuid="ed8c6089-35e0-403c-b753-a1603061eb21"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Assigned To\n"
+    + ($F{ASSIGNEDTO_NAME} == null ? "" : $F{ASSIGNEDTO_NAME})]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="0" y="100" width="276" height="34" backcolor="#FFFFFF" uuid="c6878859-8720-425d-97a9-4c4c793afadd"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="1.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Completed By "
+    + ($F{SYSUSERDESC} == null ? "" : $F{SYSUSERDESC})]]></textFieldExpression>
+			</textField>
+		</band>
+	</noData>
+</jasperReport>

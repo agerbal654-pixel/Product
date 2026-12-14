@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+
+<!-- Prupose: Delete source code from the delevery package 
+Last Rev Date: 2022/10/07
+-->
+
+<project name="Delete Source" default="Delete Java Code" basedir=".">
+
+	<condition property="deletesourceflag">
+		<equals arg1="${includesource}" arg2="false"/>
+	</condition>
+
+	<target name="Delete Java Code" if="deletesourceflag">
+			<echo message="Deleting Java Source"/>
+			<delete dir="${project.packaging}/java" failonerror="true"/>
+	</target>
+
+</project>

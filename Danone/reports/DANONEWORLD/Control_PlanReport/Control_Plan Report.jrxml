@@ -1,0 +1,512 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.10.0.final using JasperReports Library version 6.10.0-unknown  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Control_Plan Report" pageWidth="1762" pageHeight="595" orientation="Landscape" columnWidth="1762" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" isIgnorePagination="true" uuid="94db8a82-6ebb-4d1a-ac87-dc597271f010">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="danoneW"/>
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<parameter name="Organisation" class="java.lang.String"/>
+	<parameter name="Plan Code" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="Plan Code Condition" class="java.lang.String">
+		<defaultValueExpression><![CDATA[($P{Plan Code}.equals("") ||$P{Plan Code}.equals("''") || $P{Plan Code}==null )?" ":
+" and u_plan.u_planid ='"+$P{Plan Code} +"'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="Description" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="Description Condition" class="java.lang.String">
+		<defaultValueExpression><![CDATA[($P{Description}.equals("") ||$P{Description}.equals("''") || $P{Description}==null )?" ":
+" and lower(u_plan.plandesc) like lower('%"+$P{Description} +"%')"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="Product Type" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="Product Type Condition" class="java.lang.String">
+		<defaultValueExpression><![CDATA[($P{Product Type}.equals("") ||$P{Product Type}.equals("''") || $P{Product Type}==null )?" ":
+" and u_plan.producttype ='"+$P{Product Type}+"' "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="Product ID" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="Product ID Condition" class="java.lang.String">
+		<defaultValueExpression><![CDATA[($P{Product ID}.equals("") ||$P{Product ID}.equals("''") || $P{Product ID}==null )?" ":
+" and u_plan.productid ='"+$P{Product ID}+"' "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="Subfamily Groupes" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="Subfamily Groupes Condition" class="java.lang.String">
+		<defaultValueExpression><![CDATA[($P{Subfamily Groupes}.equals("") ||$P{Subfamily Groupes}.equals("''") || $P{Subfamily Groupes}==null )?" ":
+" and s_product.u_family4 ='"+$P{Subfamily Groupes}+"' "]]></defaultValueExpression>
+	</parameter>
+	<queryString language="SQL">
+		<![CDATA[select 
+distinct
+
+--from u_plan
+u_plan.u_planid as "Control Plan"
+,u_plan.plandesc as "Description"
+,u_plan.productid
+,u_plan.producttype
+
+--from s_product
+,s_product.u_family1 as "Consumer Group"
+,s_product.u_family2 as "Size/Volume"
+,s_product.u_family3 as "Family group"
+,s_product.u_family4 as "Sub-Family Group"
+,s_product.u_family5 as "Material Group"
+,s_product.u_family6 as "Consistency"
+,s_product.u_family7 as "WWBU/Division"
+,s_product.u_family8 as "Local Use"
+
+--from u_planitem
+,u_planitem.paramlistid as "Analysis Group"
+,u_planitem.variantid as "Analysis Method"
+,u_planitem.frequenceid as "Frequency"
+,u_planitem.laboratoryid as "Laboratory"
+,u_planitem.relevant as "Relevant for Status"
+,u_planitem.relevant_conformity as "Relevant for Conformity"
+
+from u_plan
+join u_planitem on u_planitem.planid = u_plan.u_planid
+left join s_product on s_product.s_productid = u_plan.productid
+
+where lower(u_plan.planstatus) = 'approved'
+and u_plan.organization =  $P{Organisation}
+
+$P!{Plan Code Condition}
+$P!{Description Condition}
+$P!{Product Type Condition}
+$P!{Product ID Condition}
+$P!{Subfamily Groupes Condition}
+
+order by u_plan.u_planid]]>
+	</queryString>
+	<field name="Control Plan" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Control Plan"/>
+	</field>
+	<field name="Description" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Description"/>
+	</field>
+	<field name="PRODUCTID" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="PRODUCTID"/>
+	</field>
+	<field name="PRODUCTTYPE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="PRODUCTTYPE"/>
+	</field>
+	<field name="Consumer Group" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Consumer Group"/>
+	</field>
+	<field name="Size/Volume" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Size/Volume"/>
+	</field>
+	<field name="Family group" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Family group"/>
+	</field>
+	<field name="Sub-Family Group" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Sub-Family Group"/>
+	</field>
+	<field name="Material Group" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Material Group"/>
+	</field>
+	<field name="Consistency" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Consistency"/>
+	</field>
+	<field name="WWBU/Division" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="WWBU/Division"/>
+	</field>
+	<field name="Local Use" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Local Use"/>
+	</field>
+	<field name="Analysis Group" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Analysis Group"/>
+	</field>
+	<field name="Analysis Method" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Analysis Method"/>
+	</field>
+	<field name="Frequency" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Frequency"/>
+	</field>
+	<field name="Laboratory" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Laboratory"/>
+	</field>
+	<field name="Relevant for Status" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Relevant for Status"/>
+	</field>
+	<field name="Relevant for Conformity" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Relevant for Conformity"/>
+	</field>
+	<group name="Control Plan">
+		<groupExpression><![CDATA[$F{Control Plan}]]></groupExpression>
+		<groupHeader>
+			<band height="15">
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Opaque" x="0" y="0" width="100" height="15" backcolor="#EBEBEB" uuid="c7caa0f6-6ad3-4031-9fd0-5338ddfd1a0b">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0"/>
+					<textElement>
+						<font fontName="Calibri" size="8"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{Control Plan}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Opaque" x="100" y="0" width="1662" height="15" backcolor="#EBEBEB" uuid="3caa400d-21a2-4663-9700-8ce5f211ff22">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0"/>
+					<textElement>
+						<font fontName="Calibri" size="8"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{Description}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<columnHeader>
+		<band height="15" splitType="Stretch">
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="0" width="100" height="15" backcolor="#CFCFCF" uuid="4d32bd2f-05aa-4dd9-b44d-df2f601240ab">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="ba61424d-8635-4b3d-9f77-de6261d1ff35"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0"/>
+				<textElement>
+					<font fontName="Calibri" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Product Type]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="100" y="0" width="100" height="15" backcolor="#CFCFCF" uuid="8064ead5-46c9-47c2-aa83-22cf615f4fac">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="2512c391-e6d3-43dc-a49a-713b99f70496"/>
+				</reportElement>
+				<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0"/>
+				<textElement>
+					<font fontName="Calibri" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Product ID]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="200" y="0" width="100" height="15" backcolor="#CFCFCF" uuid="5a7f5538-532c-48dd-a034-a140c4aea145">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="717155e3-63fa-4908-9da7-0cdb46b564bd"/>
+				</reportElement>
+				<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0"/>
+				<textElement>
+					<font fontName="Calibri" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Consumer Group]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="300" y="0" width="100" height="15" backcolor="#CFCFCF" uuid="be8987de-effd-4999-b435-8dc16419d0a4">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="1c9e5182-c943-4640-b2ba-2f662fdf88f0"/>
+				</reportElement>
+				<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0"/>
+				<textElement>
+					<font fontName="Calibri" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Size/Volume]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="400" y="0" width="100" height="15" backcolor="#CFCFCF" uuid="26df1270-3c7f-400e-8ed7-c91932e7b566">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="70656f04-e550-44f5-b5af-c80916f70e1d"/>
+				</reportElement>
+				<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0"/>
+				<textElement>
+					<font fontName="Calibri" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Family group]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="500" y="0" width="100" height="15" backcolor="#CFCFCF" uuid="19c6cc96-6e52-4984-ac25-0a555572f551">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="1ce2cd5e-32f4-4684-8ada-8406789bb7fd"/>
+				</reportElement>
+				<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0"/>
+				<textElement>
+					<font fontName="Calibri" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Sub-Family Group]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="600" y="0" width="100" height="15" backcolor="#CFCFCF" uuid="fa351e62-a51e-4599-aaf1-fc0ba0ad7a91">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="4b73bfbb-9950-49d2-8ecc-361cfa9b4e1f"/>
+				</reportElement>
+				<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0"/>
+				<textElement>
+					<font fontName="Calibri" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Material Group]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="700" y="0" width="100" height="15" backcolor="#CFCFCF" uuid="2098bbde-6659-4f17-8fac-186bcbfdb0ad">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="29fda908-04a1-476c-b8bb-a0d4938ad118"/>
+				</reportElement>
+				<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0"/>
+				<textElement>
+					<font fontName="Calibri" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Consistency]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="800" y="0" width="100" height="15" backcolor="#CFCFCF" uuid="fffc16b5-dcda-4e08-9291-6bf1baa29841">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="aeff102e-b312-4a3c-8190-184f86395fa6"/>
+				</reportElement>
+				<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0"/>
+				<textElement>
+					<font fontName="Calibri" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[WWBU/Division]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="900" y="0" width="100" height="15" backcolor="#CFCFCF" uuid="ddcc2b4d-89ac-40be-8951-4f37334a3be9">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="a6ff918e-9316-4c41-8b36-36a6ed9b1af9"/>
+				</reportElement>
+				<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0"/>
+				<textElement>
+					<font fontName="Calibri" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Local Use]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="1000" y="0" width="160" height="15" backcolor="#CFCFCF" uuid="3625bb4a-35fb-4b61-8257-0b65b41cfd3e">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="254b9cb2-6894-448d-bdff-f22a84eb8b19"/>
+				</reportElement>
+				<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0"/>
+				<textElement>
+					<font fontName="Calibri" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Analysis Group]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="1160" y="0" width="140" height="15" backcolor="#CFCFCF" uuid="acc4e99b-c806-4d9b-9580-2a382dedeebc">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="38bc8a18-3d5d-41bd-b032-ae8292888460"/>
+				</reportElement>
+				<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0"/>
+				<textElement>
+					<font fontName="Calibri" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Analysis Method]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="1300" y="0" width="120" height="15" backcolor="#CFCFCF" uuid="d290a2ba-e117-4cf3-ad92-6b22a386989f">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="235ca454-1dbf-452d-84e7-6961efc56fe7"/>
+				</reportElement>
+				<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0"/>
+				<textElement>
+					<font fontName="Calibri" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Frequency]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="1420" y="0" width="132" height="15" backcolor="#CFCFCF" uuid="2b2c981e-a59b-46d2-a4c7-079bc7a23294">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="897478e7-4fd7-454b-afb0-2be1328dbbf3"/>
+				</reportElement>
+				<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0"/>
+				<textElement>
+					<font fontName="Calibri" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Laboratory]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="1552" y="0" width="100" height="15" backcolor="#CFCFCF" uuid="4ab9fdcb-c3fc-4eb8-a694-286a4d9a9b60">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="d13a6018-7ecb-4d9a-adc8-12d083ce31c2"/>
+				</reportElement>
+				<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0"/>
+				<textElement>
+					<font fontName="Calibri" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Relevant for Status]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="1652" y="0" width="110" height="15" backcolor="#CFCFCF" uuid="564662f9-e15e-415b-a3f8-2aa1f4bd9428">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="7a9ea0fc-76ce-457b-8ee8-547f2e041637"/>
+				</reportElement>
+				<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0"/>
+				<textElement>
+					<font fontName="Calibri" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Relevant for Conformity]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="15" splitType="Stretch">
+			<textField isBlankWhenNull="true">
+				<reportElement x="0" y="0" width="100" height="15" uuid="e2b0a0e6-bf9e-4d9d-85c2-c5c4f20e505b">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="ba61424d-8635-4b3d-9f77-de6261d1ff35"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0"/>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PRODUCTTYPE}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="100" y="0" width="100" height="15" uuid="e23cd088-c6f0-453f-afe8-943f96fc7627">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="2512c391-e6d3-43dc-a49a-713b99f70496"/>
+				</reportElement>
+				<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0"/>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PRODUCTID}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="200" y="0" width="100" height="15" uuid="21e253fb-bb60-4146-be8c-d631e996b312">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="717155e3-63fa-4908-9da7-0cdb46b564bd"/>
+				</reportElement>
+				<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0"/>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Consumer Group}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="300" y="0" width="100" height="15" uuid="b5074a72-e487-48ae-a958-ca47d2b72b8f">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="1c9e5182-c943-4640-b2ba-2f662fdf88f0"/>
+				</reportElement>
+				<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0"/>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Size/Volume}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="400" y="0" width="100" height="15" uuid="957e2259-7103-48f9-a388-0adafc87728b">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="70656f04-e550-44f5-b5af-c80916f70e1d"/>
+				</reportElement>
+				<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0"/>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Family group}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="500" y="0" width="100" height="15" uuid="aae16afe-5eef-44d0-b3a7-35d7cf58443c">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="1ce2cd5e-32f4-4684-8ada-8406789bb7fd"/>
+				</reportElement>
+				<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0"/>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Sub-Family Group}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="600" y="0" width="100" height="15" uuid="035e5298-171e-43a2-8311-922ea01c21b5">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="4b73bfbb-9950-49d2-8ecc-361cfa9b4e1f"/>
+				</reportElement>
+				<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0"/>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Material Group}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="700" y="0" width="100" height="15" uuid="d6af9c04-7406-4c21-b482-bc1c03fb65fb">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="29fda908-04a1-476c-b8bb-a0d4938ad118"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0"/>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Consistency}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="800" y="0" width="100" height="15" uuid="b9259c9e-355b-401f-ad84-4f0bdf11190a">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="aeff102e-b312-4a3c-8190-184f86395fa6"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0"/>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{WWBU/Division}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="900" y="0" width="100" height="15" uuid="440a4994-4617-4e79-a36e-31a790d8badb">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="a6ff918e-9316-4c41-8b36-36a6ed9b1af9"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0"/>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Local Use}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="1000" y="0" width="160" height="15" uuid="549fc417-4cde-4550-8b98-ab8dd2c7c77d">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="254b9cb2-6894-448d-bdff-f22a84eb8b19"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0"/>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Analysis Group}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="1160" y="0" width="140" height="15" uuid="5e3a9011-5c92-4e5d-85f2-b3a21d249ef1">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="38bc8a18-3d5d-41bd-b032-ae8292888460"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0"/>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Analysis Method}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="1300" y="0" width="120" height="15" uuid="18ad46a2-504c-4845-9fa0-e80ec77f37e0">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="235ca454-1dbf-452d-84e7-6961efc56fe7"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0"/>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Frequency}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="1420" y="0" width="132" height="15" uuid="538e863b-b345-436d-af0e-fc1c0bc0ce83">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="897478e7-4fd7-454b-afb0-2be1328dbbf3"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0"/>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Laboratory}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="1552" y="0" width="100" height="15" uuid="73c8e40a-040b-402e-8bed-2777a5f1e49a">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="d13a6018-7ecb-4d9a-adc8-12d083ce31c2"/>
+				</reportElement>
+				<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0"/>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Relevant for Status}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="1652" y="0" width="110" height="15" uuid="30589535-dfc5-4561-9648-fd7159c7faa5">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="7a9ea0fc-76ce-457b-8ee8-547f2e041637"/>
+				</reportElement>
+				<box topPadding="2" leftPadding="2" bottomPadding="0" rightPadding="0"/>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Relevant for Conformity}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

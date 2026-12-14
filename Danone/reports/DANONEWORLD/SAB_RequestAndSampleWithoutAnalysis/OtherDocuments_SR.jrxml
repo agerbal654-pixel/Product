@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-09-22T17:07:48 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="OtherDocuments_SR" pageWidth="535" pageHeight="842" whenNoDataType="NoPages" columnWidth="535" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="9280f6b6-033d-46e7-b89b-048d8a7c817d">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<parameter name="request" class="java.lang.String">
+		<parameterDescription><![CDATA[request]]></parameterDescription>
+		<defaultValueExpression><![CDATA["RQ-1009-000002"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select sdiatt.ATTACHMENTDESC,
+sdiatt.filename as "FILENAME", 
+smp.s_sampleid AS "S_SAMPLEID"
+from sdiattachment sdiatt
+JOIN s_sample smp 
+  ON sdiatt.keyid1 = smp.s_sampleid 
+  AND sdiatt.sdcid = 'Sample' 
+AND smp.requestid = $P{request}]]>
+	</queryString>
+	<field name="ATTACHMENTDESC" class="java.lang.String"/>
+	<field name="FILENAME" class="java.lang.String"/>
+	<field name="S_SAMPLEID" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="25" splitType="Stretch">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" x="9" y="2" width="519" height="20" uuid="c9ebb080-759f-4ff1-96b2-7dd6ea135e25"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{S_SAMPLEID} + "  -  " + $F{ATTACHMENTDESC}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement key="line-1" x="0" y="0" width="1" height="25" uuid="43142810-3340-45e4-8165-df4de61db6bd"/>
+			</line>
+			<line>
+				<reportElement key="line-2" x="535" y="0" width="1" height="25" uuid="a78a5c0d-fe0c-40da-98d8-ad85f315b890"/>
+			</line>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

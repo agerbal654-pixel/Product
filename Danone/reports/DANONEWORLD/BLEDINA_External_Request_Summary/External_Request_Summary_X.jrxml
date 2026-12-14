@@ -1,0 +1,740 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-08-24T14:53:01 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="External_Request_Summary_X" pageWidth="842" pageHeight="595" orientation="Landscape" whenNoDataType="NoPages" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" scriptletClass="sapphire.report.JasperReportScriptlet" isIgnorePagination="true" uuid="e0d9b2cc-51fb-4706-b58e-3ff0a05a64a8">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<subDataset name="dataset1" uuid="5ded3dbb-dd65-4cf9-a207-c73683495dad">
+		<parameter name="request" class="java.lang.String" isForPrompting="false">
+			<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+		</parameter>
+		<parameter name="workorder" class="java.lang.String" isForPrompting="false">
+			<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+		</parameter>
+		<parameter name="processor" class="sapphire.accessor.TranslationProcessor" isForPrompting="false"/>
+		<parameter name="langue" class="java.lang.String" isForPrompting="false"/>
+		<queryString>
+			<![CDATA[select 
+u_workorder.u_workorderid
+,ss.requestid
+,ecp.u_erpnumber as prod_erp_code
+,ecp.erpcodedesc as prod_erp_desc
+,sb.u_erp_code
+,case 
+when sp.u_producttype in ('Raw Material','Packs') then sb.u_supplierlotnumber
+when sp.u_producttype in ('Semi Finished','Finished','Intermediate') then  sb.u_vendor_batch  else ' ' end as supplier_vendor 
+,ss.s_sampleid
+,case 
+when sp.u_producttype in ('Semi Finished','Finished','Intermediate') then convert(varchar(10), ss.u_sampling_dt, 103)+' '+substring(ss.u_samplingtime,1,5)+' '+ss.u_first_carton
+when sp.u_producttype in ('Raw Material','Packs') then sb.u_supplier_ref else ' ' end as carton_supplier 
+,pl.paramlistid
+,pl.paramlistversionid
+,pl.variantid
+,sd.dataset
+,pl.paramlistdesc
+
+from s_sample ss 
+left join u_workorder on u_workorder.requestid = ss.requestid
+left join s_batch sb on  ss.batchid = sb.s_batchid  
+left join s_product sp on sb.productid = sp.s_productid 
+left join sdidata sd on sd.keyid1 = ss.s_sampleid 
+left join paramlist pl on sd.paramlistid = pl.paramlistid and sd.paramlistversionid = pl.paramlistversionid and sd.variantid = pl.variantid
+left join u_erpcode ecp on sb.productid = ecp.u_keyid1
+and  ecp.U_SDCID='Product'
+and ecp.u_departmentid = sb.securitydepartment
+
+where ss.requestid = $P{request} or u_workorder.u_workorderid = $P{workorder}
+  
+
+order by ecp.u_erpnumber, ecp.erpcodedesc, sb.u_erp_code, case 
+when sp.u_producttype in ('Raw Material','Packs') then sb.u_supplierlotnumber
+when sp.u_producttype in ('Semi Finished','Finished','Intermediate') then  sb.u_vendor_batch  else ' ' end, ss.s_sampleid, pl.paramlistid]]>
+		</queryString>
+		<field name="U_WORKORDERID" class="java.lang.String"/>
+		<field name="REQUESTID" class="java.lang.String"/>
+		<field name="PROD_ERP_CODE" class="java.lang.String"/>
+		<field name="PROD_ERP_DESC" class="java.lang.String"/>
+		<field name="U_ERP_CODE" class="java.lang.String"/>
+		<field name="SUPPLIER_VENDOR" class="java.lang.String"/>
+		<field name="S_SAMPLEID" class="java.lang.String"/>
+		<field name="CARTON_SUPPLIER" class="java.lang.String"/>
+		<field name="PARAMLISTID" class="java.lang.String"/>
+		<field name="PARAMLISTVERSIONID" class="java.lang.String"/>
+		<field name="VARIANTID" class="java.lang.String"/>
+		<field name="DATASET" class="java.math.BigDecimal"/>
+		<field name="PARAMLISTDESC" class="java.lang.String"/>
+	</subDataset>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\01 Clients\\Danone\\Rapports\\External_Request_Summary"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="param1" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="request_workorder_list_condsql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'"+$P{param1}.replaceAll(";","','").replaceAll("%3B","','")+"'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="langue" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select 
+
+-- 0  
+s_request.s_requestid requestid
+
+-- 1
+, u_workorder.u_workorderid
+
+-- 2
+, department.departmentdesc
+
+-- 3
+, u_workorder.sentdt
+
+-- 4
+, s_request.u_po_number
+
+from 
+s_request
+left join u_workorder on s_request.s_requestid = u_workorder.requestid
+left join department department   on department.departmentid  = u_workorder.laboratoryid
+
+where  s_request.s_requestid in ($P!{request_workorder_list_condsql}) or u_workorder.u_workorderid in ($P!{request_workorder_list_condsql})]]>
+	</queryString>
+	<field name="REQUESTID" class="java.lang.String"/>
+	<field name="U_WORKORDERID" class="java.lang.String"/>
+	<field name="DEPARTMENTDESC" class="java.lang.String"/>
+	<field name="SENTDT" class="java.sql.Timestamp"/>
+	<field name="U_PO_NUMBER" class="java.lang.String"/>
+	<variable name="processor" class="sapphire.accessor.TranslationProcessor">
+		<variableExpression><![CDATA[$V{processor}]]></variableExpression>
+		<initialValueExpression><![CDATA[($P{REPORT_PARAMETERS_MAP}.get("translationProcessor"))]]></initialValueExpression>
+	</variable>
+	<group name="request_workorder" isStartNewPage="true">
+		<groupExpression><![CDATA[$F{REQUESTID} + $F{U_WORKORDERID}]]></groupExpression>
+		<groupHeader>
+			<band height="149" splitType="Stretch">
+				<staticText>
+					<reportElement key="staticText" x="0" y="4" width="802" height="20" uuid="4fd90856-247d-4e68-8e2e-d3565eb9d673"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Tahoma" size="16" isBold="true" pdfFontName="tahomabd.ttf"/>
+					</textElement>
+					<text><![CDATA[RECAPITULATIF D'ENVOI D'ECHANTILLONS EN LABORATOIRE EXTERIEUR]]></text>
+				</staticText>
+				<textField isBlankWhenNull="false">
+					<reportElement key="textField" x="0" y="119" width="72" height="20" uuid="8e55bf43-309d-4390-9e14-b619b4e56d11"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" size="11" isBold="true" pdfFontName="tahomabd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["N° EDP : "]]></textFieldExpression>
+				</textField>
+				<textField pattern="dd/MM/yyyy HH.mm.ss" isBlankWhenNull="false">
+					<reportElement key="textField" x="0" y="99" width="106" height="20" uuid="5fb799f6-3288-4b7a-93ae-7050ce922247"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" size="11" isBold="true" pdfFontName="tahomabd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Date d'envoi : "]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="false">
+					<reportElement key="textField" x="0" y="79" width="100" height="20" uuid="fef9e34a-bc6e-4c68-846b-6f90af8e27d5"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" size="11" isBold="true" pdfFontName="tahomabd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Laboratoire : "]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="false">
+					<reportElement key="textField" x="0" y="59" width="110" height="20" uuid="e8605c62-6bbf-4f5a-98dc-57e4bfa8a590"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" size="11" isBold="true" pdfFontName="tahomabd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["N° Workorder : "]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="false">
+					<reportElement key="textField" x="0" y="39" width="241" height="20" uuid="8e094e21-127a-4c53-810c-1e009ea567c7"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" size="11" isBold="true" pdfFontName="tahomabd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["N° Demande d'Analyse Externe (DAE) : "]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField-1" x="236" y="39" width="566" height="20" uuid="6f52f881-b5f2-44a6-9080-b9599001edea"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" size="11" isBold="false" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{REQUESTID}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField-2" x="110" y="59" width="692" height="20" uuid="569abe2d-58a0-4bdc-a200-33877b3c46d3"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" size="11" isBold="false" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{U_WORKORDERID}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField-3" x="100" y="79" width="702" height="20" uuid="4470f5d2-649c-4321-9837-233eb0afbd96"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" size="11" isBold="false" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{processor}!=null?
+    $V{processor}.translate($F{DEPARTMENTDESC},$P{langue}):
+    $F{DEPARTMENTDESC}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField-5" x="72" y="119" width="730" height="20" uuid="d50a8860-4139-4f4e-a503-0a11a43fb720"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" size="11" isBold="false" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{U_PO_NUMBER}]]></textFieldExpression>
+				</textField>
+				<textField pattern="dd/MM/yyyy HH:mm:ss" isBlankWhenNull="true">
+					<reportElement key="textField-6" x="106" y="99" width="696" height="20" uuid="740b9132-1a5d-4618-8f6d-a212c4ab3b74">
+						<printWhenExpression><![CDATA[new Boolean($V{processor}!=null && $F{SENTDT} != null)]]></printWhenExpression>
+					</reportElement>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" size="11" isBold="false" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($F{SENTDT}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></textFieldExpression>
+				</textField>
+				<textField pattern="MM/dd/yyyy HH:mm:ss" isBlankWhenNull="true">
+					<reportElement key="textField-7" x="106" y="99" width="696" height="20" uuid="b8fe9d84-dcb5-4805-87ec-72c98b83ca2b">
+						<printWhenExpression><![CDATA[new Boolean($V{processor}==null && $F{SENTDT} != null)]]></printWhenExpression>
+					</reportElement>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" size="11" isBold="false" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($F{SENTDT}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></textFieldExpression>
+				</textField>
+				<textField pattern="MM/dd/yyyy HH:mm:ss" isBlankWhenNull="true">
+					<reportElement key="textField-8" x="106" y="99" width="696" height="20" uuid="c461ec6d-563e-4c25-9855-922c88a6a8ca">
+						<printWhenExpression><![CDATA[new Boolean($F{SENTDT} == null)]]></printWhenExpression>
+					</reportElement>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" size="11" isBold="false" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band splitType="Stretch"/>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="133" splitType="Stretch">
+			<crosstab>
+				<reportElement key="crosstab-1" x="0" y="0" width="802" height="133" uuid="9e4ded0a-87a1-46b9-a943-25c52e93f5b4"/>
+				<crosstabDataset>
+					<dataset>
+						<datasetRun subDataset="dataset1" uuid="b8fe4342-ac7a-4c7b-9349-a192c5b505b5">
+							<datasetParameter name="request">
+								<datasetParameterExpression><![CDATA[$F{REQUESTID}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="workorder">
+								<datasetParameterExpression><![CDATA[$F{U_WORKORDERID}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="processor">
+								<datasetParameterExpression><![CDATA[$V{processor}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="langue">
+								<datasetParameterExpression><![CDATA[$P{langue}]]></datasetParameterExpression>
+							</datasetParameter>
+							<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+						</datasetRun>
+					</dataset>
+				</crosstabDataset>
+				<crosstabHeaderCell>
+					<cellContents mode="Transparent">
+						<staticText>
+							<reportElement key="staticText-1" mode="Opaque" x="0" y="0" width="70" height="34" backcolor="#FFFF99" uuid="9a2038ef-ed20-44c8-ac23-be5226a39ffd"/>
+							<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font fontName="Tahoma" size="8" isBold="true" pdfFontName="tahomabd.ttf"/>
+							</textElement>
+							<text><![CDATA[Code Produit]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-1" mode="Opaque" x="70" y="0" width="125" height="34" backcolor="#FFFF99" uuid="41aabb5b-4cca-417d-a14b-8caf19f55b55"/>
+							<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font fontName="Tahoma" size="8" isBold="true" pdfFontName="tahomabd.ttf"/>
+							</textElement>
+							<text><![CDATA[Désignation Produit]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-1" mode="Opaque" x="195" y="0" width="50" height="34" backcolor="#FFFF99" uuid="1d6393b7-4b6c-463e-87e9-c3bf76a61819"/>
+							<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font fontName="Tahoma" size="8" isBold="true" pdfFontName="tahomabd.ttf"/>
+							</textElement>
+							<text><![CDATA[N° Lot 1]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-1" mode="Opaque" x="245" y="0" width="70" height="34" backcolor="#FFFF99" uuid="3604d30d-a5ca-48ae-aef5-e17642ff711a"/>
+							<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font fontName="Tahoma" size="8" isBold="true" pdfFontName="tahomabd.ttf"/>
+							</textElement>
+							<text><![CDATA[Vendor Batch ou Supplier Lot N°]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-1" mode="Opaque" x="315" y="0" width="85" height="34" backcolor="#FFFF99" uuid="013fab05-6c85-4885-b16e-1d05bdaf619a"/>
+							<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font fontName="Tahoma" size="8" isBold="true" pdfFontName="tahomabd.ttf"/>
+							</textElement>
+							<text><![CDATA[N° Echantillon ]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-1" mode="Opaque" x="400" y="0" width="70" height="34" backcolor="#FFFF99" uuid="83300d61-6ff0-4e4b-a630-c3d52d85955d"/>
+							<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font fontName="Tahoma" size="8" isBold="true" pdfFontName="tahomabd.ttf"/>
+							</textElement>
+							<text><![CDATA[Echantillon N° lot 2]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-1" mode="Opaque" x="470" y="0" width="130" height="34" backcolor="#FFFF99" uuid="134868d1-322a-4997-ad62-6bef853c20bb"/>
+							<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font fontName="Tahoma" size="8" isBold="true" pdfFontName="tahomabd.ttf"/>
+							</textElement>
+							<text><![CDATA[Code Analyse]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-1" mode="Opaque" x="600" y="0" width="200" height="34" backcolor="#FFFF99" uuid="a36b637f-446f-4113-9867-3f51cfa35743"/>
+							<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font fontName="Tahoma" size="8" isBold="true" pdfFontName="tahomabd.ttf"/>
+							</textElement>
+							<text><![CDATA[Désignation Analyse]]></text>
+						</staticText>
+					</cellContents>
+				</crosstabHeaderCell>
+				<rowGroup name="PROD_ERP_CODE" width="70">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{PROD_ERP_CODE}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents mode="Transparent">
+							<box>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" stretchType="RelativeToBandHeight" x="0" y="0" width="70" height="30" uuid="8d6838c2-8a89-4e5c-b324-c6944523e65d"/>
+								<box leftPadding="2">
+									<pen lineWidth="0.0"/>
+									<topPen lineWidth="0.0"/>
+									<leftPen lineWidth="0.0"/>
+									<bottomPen lineWidth="0.0"/>
+									<rightPen lineWidth="0.0"/>
+								</box>
+								<textElement textAlignment="Left" verticalAlignment="Middle">
+									<font fontName="Tahoma" size="8" pdfFontName="tahoma.ttf"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{PROD_ERP_CODE}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="PROD_ERP_DESC" width="125">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$P{processor}!=null?
+    $P{processor}.translate($F{PROD_ERP_DESC},$P{langue}):
+    $F{PROD_ERP_DESC}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents mode="Transparent">
+							<box>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" stretchType="RelativeToBandHeight" x="0" y="0" width="125" height="30" uuid="5563cc52-ef1e-45e5-804c-1102318580a2"/>
+								<box leftPadding="2">
+									<pen lineWidth="0.0"/>
+									<topPen lineWidth="0.0"/>
+									<leftPen lineWidth="0.0"/>
+									<bottomPen lineWidth="0.0"/>
+									<rightPen lineWidth="0.0"/>
+								</box>
+								<textElement textAlignment="Left" verticalAlignment="Middle">
+									<font fontName="Tahoma" size="8" pdfFontName="tahoma.ttf"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{PROD_ERP_DESC}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="U_ERP_CODE" width="50">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{U_ERP_CODE}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents mode="Transparent">
+							<box>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" stretchType="RelativeToBandHeight" x="0" y="0" width="50" height="30" uuid="ba2cedc1-f9a5-4c6b-9ace-5317dfd24b95"/>
+								<box leftPadding="2">
+									<pen lineWidth="0.0"/>
+									<topPen lineWidth="0.0"/>
+									<leftPen lineWidth="0.0"/>
+									<bottomPen lineWidth="0.0"/>
+									<rightPen lineWidth="0.0"/>
+								</box>
+								<textElement textAlignment="Left" verticalAlignment="Middle">
+									<font fontName="Tahoma" size="8" pdfFontName="tahoma.ttf"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{U_ERP_CODE}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="SUPPLIER_VENDOR" width="70">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{SUPPLIER_VENDOR}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents mode="Transparent">
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" stretchType="RelativeToBandHeight" x="0" y="0" width="70" height="30" uuid="b9c47185-ca53-43ad-879d-720a9a051969"/>
+								<box leftPadding="2">
+									<pen lineWidth="0.0"/>
+									<topPen lineWidth="0.0"/>
+									<leftPen lineWidth="0.0"/>
+									<bottomPen lineWidth="0.0"/>
+									<rightPen lineWidth="0.0"/>
+								</box>
+								<textElement textAlignment="Left" verticalAlignment="Middle">
+									<font fontName="Tahoma" size="8" pdfFontName="tahoma.ttf"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{SUPPLIER_VENDOR}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="S_SAMPLEID" width="85">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{S_SAMPLEID}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents mode="Transparent">
+							<box>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" stretchType="RelativeToBandHeight" x="0" y="0" width="85" height="30" uuid="3a1f2ff1-79c5-49e6-8d0f-2651ebf8347e"/>
+								<box leftPadding="2">
+									<pen lineWidth="0.0"/>
+									<topPen lineWidth="0.0"/>
+									<leftPen lineWidth="0.0"/>
+									<bottomPen lineWidth="0.0"/>
+									<rightPen lineWidth="0.0"/>
+								</box>
+								<textElement textAlignment="Left" verticalAlignment="Middle">
+									<font fontName="Tahoma" size="8" pdfFontName="tahoma.ttf"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{S_SAMPLEID}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="CARTON_SUPPLIER" width="70">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{CARTON_SUPPLIER}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents mode="Transparent">
+							<box>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" stretchType="RelativeToBandHeight" x="0" y="0" width="70" height="30" uuid="d126ea0d-cd1a-4e1f-93ab-c7ff2ae13c2e"/>
+								<box leftPadding="2">
+									<pen lineWidth="0.0"/>
+									<topPen lineWidth="0.0"/>
+									<leftPen lineWidth="0.0"/>
+									<bottomPen lineWidth="0.0"/>
+									<rightPen lineWidth="0.0"/>
+								</box>
+								<textElement textAlignment="Left" verticalAlignment="Middle">
+									<font fontName="Tahoma" size="8" pdfFontName="tahoma.ttf"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{CARTON_SUPPLIER}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="id_sample_analyses" width="0">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{PARAMLISTID}+$F{PARAMLISTVERSIONID}+$F{VARIANTID}+$F{DATASET}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents/>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="PARAMLISTID" width="130">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{PARAMLISTID}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents mode="Transparent">
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" stretchType="RelativeToBandHeight" x="0" y="0" width="130" height="30" uuid="7a07fc11-06f0-40c5-8585-47f148f6ec88"/>
+								<box leftPadding="2">
+									<pen lineWidth="0.0"/>
+									<topPen lineWidth="0.0"/>
+									<leftPen lineWidth="0.0"/>
+									<bottomPen lineWidth="0.0"/>
+									<rightPen lineWidth="0.0"/>
+								</box>
+								<textElement textAlignment="Left" verticalAlignment="Middle">
+									<font fontName="Tahoma" size="8" pdfFontName="tahoma.ttf"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{PARAMLISTID}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="PARAMLISTDESC" width="200">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$P{processor}!=null?
+    $P{processor}.translate($F{PARAMLISTDESC},$P{langue}):
+    $F{PARAMLISTDESC}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents mode="Transparent">
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" stretchType="RelativeToBandHeight" x="0" y="0" width="200" height="30" uuid="ac0f3be1-704c-4bac-a2d0-ef9aa24d7e35"/>
+								<box leftPadding="2">
+									<pen lineWidth="0.0"/>
+									<topPen lineWidth="0.0"/>
+									<leftPen lineWidth="0.0"/>
+									<bottomPen lineWidth="0.0"/>
+									<rightPen lineWidth="0.0"/>
+								</box>
+								<textElement textAlignment="Left" verticalAlignment="Middle">
+									<font fontName="Tahoma" size="8" pdfFontName="tahoma.ttf"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{PARAMLISTDESC}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<columnGroup name="U_WORKORDERID" height="34" headerPosition="Center">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[""]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents mode="Transparent"/>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents/>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<measure name="REQUESTID_Count" class="java.lang.String" calculation="Count">
+					<measureExpression><![CDATA[""]]></measureExpression>
+				</measure>
+				<crosstabCell width="1" height="30">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="30" columnTotalGroup="U_WORKORDERID">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="1" height="0" rowTotalGroup="PROD_ERP_CODE">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PROD_ERP_CODE" columnTotalGroup="U_WORKORDERID">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="1" height="0" rowTotalGroup="PROD_ERP_DESC">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PROD_ERP_DESC" columnTotalGroup="U_WORKORDERID">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="1" height="0" rowTotalGroup="U_ERP_CODE">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="U_ERP_CODE" columnTotalGroup="U_WORKORDERID">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="1" height="0" rowTotalGroup="SUPPLIER_VENDOR">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="SUPPLIER_VENDOR" columnTotalGroup="U_WORKORDERID">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="1" height="0" rowTotalGroup="S_SAMPLEID">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="S_SAMPLEID" columnTotalGroup="U_WORKORDERID">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="1" height="0" rowTotalGroup="CARTON_SUPPLIER">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="CARTON_SUPPLIER" columnTotalGroup="U_WORKORDERID">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="1" height="0" rowTotalGroup="PARAMLISTID">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PARAMLISTID" columnTotalGroup="U_WORKORDERID">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="1" height="0" rowTotalGroup="PARAMLISTDESC">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PARAMLISTDESC" columnTotalGroup="U_WORKORDERID">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="1" height="0" rowTotalGroup="id_sample_analyses">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="id_sample_analyses" columnTotalGroup="U_WORKORDERID">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<whenNoDataCell>
+					<cellContents mode="Transparent"/>
+				</whenNoDataCell>
+			</crosstab>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

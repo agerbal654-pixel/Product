@@ -1,0 +1,360 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2022-07-28T15:14:50 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Sample_Label_Roll" pageWidth="195" pageHeight="293" columnWidth="161" leftMargin="17" rightMargin="17" topMargin="17" bottomMargin="17" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="89b08791-1040-43e9-8575-98cb1ba36dc1">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="ireport.zoom" value="3.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="359"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="449"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="546"/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<style name="style1"/>
+	<parameter name="param1" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sample_list_condsql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'"+$P{param1}.replaceAll(";","','").replaceAll("%3B","','")+"'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="langue" class="java.lang.String" isForPrompting="false"/>
+	<queryString>
+		<![CDATA[select distinct
+ AA.s_sampleid as S_SAMPLEID
+,AA.u_purchase_order as U_PURCHASE_ORDER
+,AA.u_suppliercoanumber as U_SUPPLIERCOANUMBER
+,AA.u_workorderid as U_WORKORDERID
+,AA.u_erp_code as U_ERP_CODE
+,AA.u_producttype as U_PRODUCTTYPE
+,AA.productstage as PRODUCTSTAGE
+,AA.prod_erp_code as PROD_ERP_CODE
+,AA.prod_erp_desc as PROD_ERP_DESC
+,AA.supp_erp_code as SUPP_ERP_CODE
+,AA.supp_erp_desc as SUPP_ERP_DESC
+,AA.departmentdesc as DEPARTMENTDESC
+,AA.PURCHASE_SUPCOANUM_WORKORDER
+,AA.carton_supplier as CARTON_SUPPLIER
+,AA.u_supplier_ref as U_SUPPLIER_REF
+--,AA.u_first_carton as FIRSTCARTON
+--,AA.SD as SAMPLINGDT
+--,AA.ST as SAMPLINGTIME
+,CONCAT( AA.u_first_carton, ' ', AA.SD ,' ', AA.ST) as SAMPLING_C_D_T   
+,AA.supplier_vendor as SUPPLIER_VENDOR
+,AA.list_analyses as LIST_ANALYSES
+,AA.categorie as CATEGORIE
+,AA.u_ingredient as U_INGREDIENT
+
+from (
+select
+ ss.s_sampleid
+,sb.u_purchase_order
+,sb.u_suppliercoanumber
+,sb.u_workorderid
+,sb.u_erp_code
+,sp.u_producttype
+,sp.productstage
+,ecp.u_erpnumber as prod_erp_code
+,ecp.erpcodedesc as prod_erp_desc
+,ecs.u_erpnumber as supp_erp_code
+,ecs.erpcodedesc as supp_erp_desc
+,sp.u_ingredient
+,list_analyses.departmentdesc
+
+,case when sp.u_producttype = 'Raw Material' and sp.productstage = 'Pre-Approval' then sb.U_SUPPLIERCOANUMBER
+      when sp.u_producttype in ('Raw Material','Packs') then sb.U_PURCHASE_ORDER
+      when sp.u_producttype in ('Semi Finished','Finished','Intermediate') then sb. U_WORKORDERID end as PURCHASE_SUPCOANUM_WORKORDER
+--,case when sp.u_producttype in ('Raw Material','Packs') then 'Supplier' else 'Carton' end as carton_supplier
+,case when sp.u_producttype = 'Raw Material' and sp.productstage = 'Pre-Approval' then 'Supplier' else 'Carton' end as carton_supplier
+,sb.u_supplier_ref
+--,case when ss.u_sampling_dt  = '(null)' or u_sampling_dt = ''     then ss.u_sampling_dt else ss.u_sampling_dt end as SD
+,case when CONVERT(VARCHAR(10),ss.u_sampling_dt , 103) is null or u_sampling_dt = ''     then CONVERT(VARCHAR(10),ss.u_sampling_dt , 103) else CONVERT(VARCHAR(10),ss.u_sampling_dt , 103) end as SD
+--,case when to_char(ss.u_sampling_dt, 'DD/MM/YYYY')  = '(null)' or u_sampling_dt = ''     then ' ' else to_char(ss.u_sampling_dt, 'DD/MM/YYYY') end as SD
+,case when ss.u_samplingtime is null or ss.u_samplingtime = '' then '' else ss.u_samplingtime end as ST
+--,case when ss.u_samplingtime = '(null)' or ss.u_samplingtime = '' then ' ' else substr(ss.u_samplingtime,1,5) end as ST
+,ss.u_first_carton
+, u_first_carton+u_sampling_dt+u_samplingtime as final
+,case when sp.u_producttype in ('Raw Material','Packs') then sb.u_supplierlotnumber
+      when sp.u_producttype in ('Semi Finished','Finished','Intermediate') then  sb.u_vendor_batch  else ' ' end as supplier_vendor
+,list_analyses.list_analyses list_analyses  --changed
+,categorie.categorie categorie  --changed
+
+from s_sample ss
+left join s_batch sb on  ss.batchid = sb.s_batchid
+left join s_request on ss.requestid = s_request.s_requestid
+left join s_product sp on (sb.productid = sp.s_productid  and ss.batchid is not null)
+or (ss.productid = sp.s_productid and ss.batchid is null)
+--left join sdidata sd on sd.keyid1 = ss.s_sampleid
+--left join paramlist pl on sd.paramlistid = pl.paramlistid and sd.paramlistversionid = pl.paramlistversionid and sd.variantid = pl.variantid
+--left join refvalue on refvalue.refvalueid = pl.u_category
+left join u_erpcode ecp on sp.s_productid = ecp.u_keyid1
+and ecp.U_SDCID='Product'
+and ((ecp.u_departmentid = sb.securitydepartment and ss.batchid is not null)
+or (ecp.u_departmentid = s_request.u_requester_site and ss.batchid is null))
+left join u_erpcode ecs on ((sb.u_supplierid = ecs.u_keyid1  and ss.batchid is not null)
+or (ss.u_supplier = ecs.u_keyid1 and ss.batchid is null))
+and ecs.U_SDCID='Supplier'
+and ((ecs.u_departmentid = sb.securitydepartment and ss.batchid is not null)
+or (ecs.u_departmentid = s_request.u_requester_site and ss.batchid is null))
+
+--left join department dep on dep.departmentid = sd.u_departmentid
+
+left Join (
+select
+s_sampleid,  
+departmentdesc
+--,RTRIM(XMLAGG(XMLELEMENT(E,paramlistid,',').EXTRACT('//text()') ORDER BY paramlistid).GetClobVal(),',') as list_analyses
+--,paramlistid as list_analyses
+,STUFF((SELECT ',' + test.paramlistid 
+        FROM (select distinct
+s1.s_sampleid,
+dep.departmentdesc
+,sd.paramlistid
+from s_sample s1
+ left join sdidata sd on sd.keyid1 = s1.s_sampleid
+ left join department dep on dep.departmentid = sd.u_departmentid
+
+where s1.s_sampleid = yy.s_sampleid) as test
+		FOR XML PATH ('')), 1, LEN(','), '') as list_analyses
+ 
+
+FROM (
+select distinct
+ss.s_sampleid,
+dep.departmentdesc
+,sd.paramlistid
+from s_sample ss
+ left join sdidata sd on sd.keyid1 = ss.s_sampleid
+ left join department dep on dep.departmentid = sd.u_departmentid
+
+where ss.s_sampleid in ( $P!{sample_list_condsql} )
+) yy
+group by s_sampleid, departmentdesc, paramlistid
+) list_analyses On ss.s_sampleid=list_analyses.s_sampleid
+
+left join (
+select
+xx.s_sampleid,
+xx.departmentdesc
+--,RTRIM(XMLAGG(XMLELEMENT(E,refvaluedesc,',').EXTRACT('//text()') ORDER BY refvaluedesc).GetClobVal(),',') as categorie
+--,refvaluedesc as categorie
+,STUFF((SELECT ',' + test1.refvaluedesc
+FROM (select distinct
+s1.s_sampleid,
+dep.departmentdesc
+,refvalue.refvaluedesc
+from s_sample s1
+left join sdidata sd on sd.keyid1 = s1.s_sampleid
+left join paramlist pl on sd.paramlistid = pl.paramlistid and sd.paramlistversionid = pl.paramlistversionid and sd.variantid = pl.variantid
+left join refvalue on refvalue.refvalueid = pl.u_category
+left join department dep on dep.departmentid = sd.u_departmentid
+
+where s1.s_sampleid = xx.s_sampleid) as test1
+		FOR XML PATH ('')), 1, LEN(','), '') as categorie
+
+From (
+select distinct
+ss.s_sampleid,
+dep.departmentdesc
+,refvalue.refvaluedesc
+from s_sample ss
+left join sdidata sd on sd.keyid1 = ss.s_sampleid
+left join paramlist pl on sd.paramlistid = pl.paramlistid and sd.paramlistversionid = pl.paramlistversionid and sd.variantid = pl.variantid
+left join refvalue on refvalue.refvalueid = pl.u_category
+left join department dep on dep.departmentid = sd.u_departmentid
+
+where ss.s_sampleid in ( $P!{sample_list_condsql} )
+)xx
+group by s_sampleid, departmentdesc, refvaluedesc
+) categorie on ss.s_sampleid=categorie.s_sampleid
+
+where ss.s_sampleid in ( $P!{sample_list_condsql} ) 
+
+) AA]]>
+	</queryString>
+	<field name="S_SAMPLEID" class="java.lang.String"/>
+	<field name="U_PURCHASE_ORDER" class="java.lang.String"/>
+	<field name="U_SUPPLIERCOANUMBER" class="java.lang.String"/>
+	<field name="U_WORKORDERID" class="java.lang.String"/>
+	<field name="U_ERP_CODE" class="java.lang.String"/>
+	<field name="U_PRODUCTTYPE" class="java.lang.String"/>
+	<field name="PRODUCTSTAGE" class="java.lang.String"/>
+	<field name="PROD_ERP_CODE" class="java.lang.String"/>
+	<field name="PROD_ERP_DESC" class="java.lang.String"/>
+	<field name="SUPP_ERP_CODE" class="java.lang.String"/>
+	<field name="SUPP_ERP_DESC" class="java.lang.String"/>
+	<field name="DEPARTMENTDESC" class="java.lang.String"/>
+	<field name="PURCHASE_SUPCOANUM_WORKORDER" class="java.lang.String"/>
+	<field name="CARTON_SUPPLIER" class="java.lang.String"/>
+	<field name="U_SUPPLIER_REF" class="java.lang.String"/>
+	<field name="SAMPLING_C_D_T" class="java.lang.String"/>
+	<field name="SUPPLIER_VENDOR" class="java.lang.String"/>
+	<field name="LIST_ANALYSES" class="java.lang.String"/>
+	<field name="CATEGORIE" class="java.lang.String"/>
+	<field name="U_INGREDIENT" class="java.lang.String"/>
+	<variable name="processor" class="sapphire.accessor.TranslationProcessor">
+		<variableExpression><![CDATA[$V{processor}]]></variableExpression>
+		<initialValueExpression><![CDATA[($P{REPORT_PARAMETERS_MAP}.get("translationProcessor"))]]></initialValueExpression>
+	</variable>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="259" splitType="Stretch">
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField-1" x="143" y="36" width="17" height="223" uuid="a1f2a3f2-254f-4cc8-8a1f-f8c91e230453"/>
+				<box topPadding="4"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" rotation="Right">
+					<font fontName="Arial" size="12" isBold="true" pdfFontName="arialbd.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{S_SAMPLEID}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField-2" x="122" y="129" width="17" height="130" uuid="6e5180d7-0707-43f6-a6f6-934af45b83e7"/>
+				<box topPadding="2"/>
+				<textElement textAlignment="Left" verticalAlignment="Bottom" rotation="Right">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_INGREDIENT}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement key="staticText-2" x="122" y="116" width="17" height="13" uuid="9a1a0173-a51c-49b7-b234-ec3e10b23dfb"/>
+				<box topPadding="2"/>
+				<textElement textAlignment="Center" verticalAlignment="Bottom" rotation="Right">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<text><![CDATA[/]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField-3" stretchType="RelativeToTallestObject" x="79" y="36" width="18" height="93" uuid="ea29588b-cc48-46c7-b9ab-855df0dd8631"/>
+				<textElement verticalAlignment="Bottom" rotation="Right">
+					<font fontName="Arial" size="10" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Lot1:"+($F{U_ERP_CODE}==null?"":$F{U_ERP_CODE})]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField-4" x="38" y="36" width="17" height="80" uuid="6ad929ae-de71-40e4-bba6-14417a1fa446"/>
+				<box topPadding="4"/>
+				<textElement verticalAlignment="Bottom" rotation="Right">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{processor}!=null?
+    $V{processor}.translate($F{DEPARTMENTDESC},$P{langue}):
+    $F{DEPARTMENTDESC}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement key="staticText-5" x="38" y="116" width="17" height="9" uuid="0cf9ff6d-182a-49a5-8f3f-68304a9f2092"/>
+				<box topPadding="2"/>
+				<textElement textAlignment="Center" verticalAlignment="Bottom" rotation="Right">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<text><![CDATA[/]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField-5" x="38" y="125" width="17" height="134" uuid="cfbb3c56-1438-412e-9ac7-d5ebbd1497b0"/>
+				<box topPadding="2"/>
+				<textElement verticalAlignment="Bottom" rotation="Right">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($V{processor}!=null?
+    $V{processor}.translate($F{CATEGORIE},$P{langue}):
+    $F{CATEGORIE}).replaceAll(","," ; ")]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField-6" x="0" y="36" width="35" height="223" uuid="5d126bfa-6949-4fde-a130-f44fa09298a7"/>
+				<box topPadding="4"/>
+				<textElement verticalAlignment="Middle" rotation="Right">
+					<font fontName="Arial" size="8" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{LIST_ANALYSES}.replaceAll(","," ; ")]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField-7" x="122" y="36" width="17" height="80" uuid="81a5ffce-35a5-472b-9076-a345da40e67d"/>
+				<box topPadding="4"/>
+				<textElement textAlignment="Right" verticalAlignment="Bottom" rotation="Right">
+					<font fontName="Arial" isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PURCHASE_SUPCOANUM_WORKORDER}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField-8" x="101" y="36" width="17" height="85" uuid="00137b39-15bb-48ae-978d-0ae768a24ae6"/>
+				<box topPadding="4"/>
+				<textElement verticalAlignment="Bottom" rotation="Right">
+					<font fontName="Arial" size="10" isBold="true" pdfFontName="arialbd.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PROD_ERP_CODE}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField-9" x="101" y="121" width="17" height="138" uuid="c67b6c1d-bfa7-4ab0-8ead-73b0921ef259"/>
+				<box topPadding="2"/>
+				<textElement verticalAlignment="Bottom" rotation="Right">
+					<font fontName="Arial" size="10" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{processor}!=null?
+    $V{processor}.translate($F{PROD_ERP_DESC},$P{langue}):
+    $F{PROD_ERP_DESC}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField-10" x="79" y="156" width="18" height="103" uuid="e2d0bf60-ea4e-40f0-8d30-0cd5d637723a"/>
+				<textElement textAlignment="Left" verticalAlignment="Bottom" rotation="Right">
+					<font fontName="Arial" size="10" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{CARTON_SUPPLIER}.equals("Supplier")
+?
+($F{U_SUPPLIER_REF}==null?"":$F{U_SUPPLIER_REF})
+:
+($F{SAMPLING_C_D_T}))]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement key="staticText-6" x="59" y="36" width="17" height="59" uuid="c5dbebac-15f9-4c70-8311-5b89f8844938"/>
+				<box topPadding="4"/>
+				<textElement verticalAlignment="Bottom" rotation="Right">
+					<font fontName="Arial" size="8" pdfFontName="arial.ttf"/>
+				</textElement>
+				<text><![CDATA[Vendor batch :]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField-11" x="59" y="95" width="17" height="164" uuid="66b33112-a694-41e3-bc9c-203b42630d11"/>
+				<box topPadding="2"/>
+				<textElement verticalAlignment="Bottom" rotation="Right">
+					<font fontName="Arial" size="12" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SUPPLIER_VENDOR}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement key="staticText-8" x="79" y="129" width="18" height="27" uuid="e2d6b892-82b0-463d-8590-57bbfefb5381"/>
+				<box topPadding="2"/>
+				<textElement verticalAlignment="Bottom" rotation="Right">
+					<font fontName="Arial" size="10" pdfFontName="arial.ttf"/>
+				</textElement>
+				<text><![CDATA[Lot2:]]></text>
+			</staticText>
+			<image scaleImage="FillFrame" hAlign="Center" vAlign="Middle">
+				<reportElement key="barcode-2" mode="Opaque" x="0" y="0" width="161" height="36" forecolor="#000000" backcolor="#FFFFFF" uuid="7fe3e832-3544-4988-9b6d-953ef96b3e5a"/>
+				<graphicElement fill="Solid"/>
+				<imageExpression><![CDATA[it.businesslogic.ireport.barcode.BcImage.getBarcodeImage(5,$F{S_SAMPLEID},false,false,null,0,0)]]></imageExpression>
+			</image>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

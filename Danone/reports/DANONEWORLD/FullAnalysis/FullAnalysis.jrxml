@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-07-02T16:26:07 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="FullAnalysis" pageWidth="107" pageHeight="70" orientation="Landscape" whenNoDataType="NoPages" columnWidth="107" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="14a31781-9571-4203-b44e-ce10641c452f">
+	<property name="ireport.scriptlethandling" value="0"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="com.jaspersoft.studio.unit." value="mm"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="DanoneWorld"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="mm"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="mm"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="mm"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="mm"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="mm"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="mm"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="mm"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="mm"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="357"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="637"/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<parameter name="ParamList" class="java.lang.String">
+		<parameterDescription><![CDATA[keyid1]]></parameterDescription>
+	</parameter>
+	<parameter name="KeyIdListMod" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["./"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="ParamId" class="java.lang.String">
+		<parameterDescription><![CDATA[connexionid]]></parameterDescription>
+	</parameter>
+	<parameter name="SAPPHIRE_KEYID1List" class="java.lang.String">
+		<parameterDescription><![CDATA[list of KeyIDs in format 'asdf','asdf',etc or a subselect]]></parameterDescription>
+		<defaultValueExpression><![CDATA["'EnterTestIDHere'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="paramlist2nd" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{ParamList}.replaceAll("%3B", "','").replaceAll(";","','")]]></defaultValueExpression>
+	</parameter>
+	<parameter name="paramId2nd" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{ParamId}.replaceAll("%3B", "','").replaceAll(";","','")]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[Select sdi.sdcid
+, sm.s_sampleid "S_SAMPLEID" 
+, sdi.PARAMLISTID
+, sdi.PARAMID
+, to_char(sm.collectiondt, 'MM-dd-yy') as col_dt
+, to_char(sm.receiveddt, 'MM-dd-yy') as rec_dt
+, sp.U_LABEL
+from s_sample sm
+join sdidataitem sdi
+  on sdi.keyid1 = sm.s_sampleid 
+  and sdi.sdcid = 'Sample'
+left join s_samplepoint sp
+  on sp.S_SAMPLEPOINTID = sm.SAMPLEPOINTID
+where ((sdi.PARAMLISTID in ('$P!{paramlist2nd}') and '$P!{ParamList}' != 'null') 
+	or (sdi.PARAMID in ('$P!{paramId2nd}') and '$P!{ParamId}' != 'null'))
+and sm.S_SAMPLEID in ( $P!{SAPPHIRE_KEYID1List} )]]>
+	</queryString>
+	<field name="SDCID" class="java.lang.String"/>
+	<field name="S_SAMPLEID" class="java.lang.String"/>
+	<field name="PARAMLISTID" class="java.lang.String"/>
+	<field name="PARAMID" class="java.lang.String"/>
+	<field name="COL_DT" class="java.lang.String"/>
+	<field name="REC_DT" class="java.lang.String"/>
+	<field name="U_LABEL" class="java.lang.String"/>
+	<group name="GroupForParamlist">
+		<groupExpression><![CDATA[$F{S_SAMPLEID}+$F{PARAMLISTID}]]></groupExpression>
+		<groupHeader>
+			<band height="50">
+				<componentElement>
+					<reportElement x="1" y="17" width="104" height="15" uuid="b9d2de30-511e-4530-a12a-f2fc413191d7">
+						<property name="com.jaspersoft.studio.unit.moduleWidth" value="mm"/>
+					</reportElement>
+					<jr:Code128 xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" textPosition="none" quietZone="30.0" verticalQuietZone="1.0">
+						<jr:codeExpression><![CDATA[$F{S_SAMPLEID}]]></jr:codeExpression>
+					</jr:Code128>
+				</componentElement>
+				<textField isBlankWhenNull="true">
+					<reportElement x="1" y="40" width="104" height="8" uuid="e63a4f3c-12bf-4277-9e65-0b586b39bf80">
+						<printWhenExpression><![CDATA[$P{ParamId}!=null]]></printWhenExpression>
+					</reportElement>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="6"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{PARAMID}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement x="1" y="1" width="104" height="8" uuid="0b1ecb1c-18d4-4875-b409-008ab1f16f7f">
+						<property name="com.jaspersoft.studio.unit.height" value="mm"/>
+					</reportElement>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="6"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{SDCID}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="1" y="9" width="104" height="8" uuid="b332a825-eca0-483d-bf65-8e414e85851b"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="6"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{S_SAMPLEID}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement x="1" y="32" width="104" height="8" uuid="d6f2efa1-1e4e-4e57-82af-361d396d046e">
+						<property name="com.jaspersoft.studio.unit.height" value="mm"/>
+					</reportElement>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="6"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{PARAMLISTID}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="19">
+				<line>
+					<reportElement x="1" y="-1" width="104" height="1" uuid="57a78d4a-aabf-4384-ab3e-2ef45b35b69e"/>
+					<graphicElement>
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<textField>
+					<reportElement x="1" y="1" width="49" height="8" uuid="b887e311-c481-4678-a651-1ccf095deeb4">
+						<property name="com.jaspersoft.studio.unit.width" value="mm"/>
+					</reportElement>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font size="6"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{COL_DT}!=null?"COL: " + $F{COL_DT}:"COL: -"]]></textFieldExpression>
+				</textField>
+				<line>
+					<reportElement x="50" y="0" width="1" height="19" uuid="362fa6bc-4243-4a9d-83d4-aaa0b60560fa"/>
+					<graphicElement>
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<textField>
+					<reportElement x="1" y="9" width="49" height="8" uuid="5f41148d-68ca-45ec-bec9-a33e0302a995">
+						<property name="com.jaspersoft.studio.unit.width" value="mm"/>
+					</reportElement>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font size="6"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{REC_DT}!=null?"REC: "+ $F{REC_DT}:"-"]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="53" y="1" width="52" height="8" uuid="0ad4881b-50f3-46d2-81e8-1dda22c9decc">
+						<property name="com.jaspersoft.studio.unit.height" value="mm"/>
+						<property name="net.sf.jasperreports.print.keep.full.text" value="TRUE"/>
+					</reportElement>
+					<textElement verticalAlignment="Middle">
+						<font size="5"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{U_LABEL}!=null?$F{U_LABEL}:"-"]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

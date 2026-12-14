@@ -1,0 +1,681 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-09-23T17:59:11 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="GroupOfAnalysis_SR2" pageWidth="531" pageHeight="842" whenNoDataType="NoPages" columnWidth="531" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="f8b65f56-04e7-4985-81e3-4278775ba926">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<subDataset name="SubDataset1" uuid="919867dc-c79e-4578-bf6d-0976e54fd722">
+		<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+		<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+		<parameter name="param1" class="java.lang.String">
+			<parameterDescription><![CDATA[keyid1]]></parameterDescription>
+			<defaultValueExpression><![CDATA["RQ-1009-000001"]]></defaultValueExpression>
+		</parameter>
+		<parameter name="workitemid" class="java.lang.String" isForPrompting="false">
+			<defaultValueExpression><![CDATA["MICROBIOLOGY-04"]]></defaultValueExpression>
+		</parameter>
+		<queryString>
+			<![CDATA[SELECT DISTINCT
+  'Results' AS RESULTS,
+  ech.s_sampleid AS "SAMPLE_ID", 
+  pli.PARAMLISTID,
+  ech.sampledesc AS "SAMPLE_DESCRIPTION",    
+  prm.paramdesc AS "PARAMETRE_DESCRIPTION", 
+  pli.paramid AS "PARAMID",
+  pli.usersequence  AS "SEQUENCE_PARAMETRE", 
+  sdidi.displayvalue AS "RESULTAT",
+  sdidi.displayunits AS "UNITE", 
+  sdidis.condition AS "CONDITION_SPEC",  
+  sdidil.operator + ' ' + sdidil.value1 AS "DETECTION_LIMIT",
+  ech.u_conformity AS "SAMPLE_CONFORMITY",
+  sdiwrk.workitemitemid AS "SEQUENCE_ANALYSE"
+  
+FROM
+  s_request req
+
+JOIN s_sample ech
+    ON ech.requestid = req.s_requestid
+   
+JOIN SDIDATA sdid
+    ON ech.S_SAMPLEID = sdid.KEYID1
+    and sdid.sdcid = 'Sample'
+
+JOIN paramlistitem pli    
+    ON sdid.paramlistid = pli.PARAMLISTID
+    AND sdid.PARAMLISTVERSIONID = pli.PARAMLISTVERSIONID
+    AND sdid.VARIANTID = pli.VARIANTID
+    
+JOIN param prm
+    ON prm.paramid = pli.paramid   
+    
+JOIN sdiworkitemitem sdiwrk
+    ON sdiwrk.sdcid = 'Sample'
+    AND sdiwrk.keyid1 = ech.s_sampleid
+    AND sdiwrk.itemsdcid = 'ParamList'
+    AND sdiwrk.itemkeyid1 = pli.paramlistid
+    AND sdiwrk.itemkeyid2 = pli.paramlistversionid
+    AND sdiwrk.itemkeyid3 = pli.variantid 
+
+JOIN SDIDATAITEM sdidi
+    ON sdidi.sdcid = 'Sample'
+    AND sdidi.sdcid = sdiwrk.sdcid 
+    AND sdidi.PARAMLISTID = sdid.PARAMLISTID
+    AND sdidi.PARAMLISTVERSIONID = sdid.PARAMLISTVERSIONID
+    AND sdidi.VARIANTID = sdid.VARIANTID
+    AND sdidi.SDCID = sdid.SDCID
+    AND sdidi.KEYID1 = sdid.KEYID1
+    AND sdidi.KEYID2 = sdid.keyid2
+    AND sdidi.keyid3 = sdid.keyid3
+    AND sdidi.DATASET = sdid.DATASET    
+    AND sdidi.KEYID1 = sdiwrk.keyid1
+    AND sdidi.keyid2 = sdiwrk.keyid2
+    AND sdidi.keyid3 = sdiwrk.keyid3
+    AND sdidi.PARAMLISTID = sdiwrk.itemkeyid1
+    AND sdidi.PARAMLISTVERSIONID = sdiwrk.itemkeyid2
+    AND sdidi.VARIANTID = sdiwrk.itemkeyid3
+    AND sdidi.paramlistid = pli.PARAMLISTID
+    AND sdidi.PARAMLISTVERSIONID = pli.PARAMLISTVERSIONID
+    AND sdidi.VARIANTID = pli.VARIANTID
+    AND sdidi.paramtype = pli.paramtype
+    AND sdidi.dataset = sdiwrk.workiteminstance
+    AND sdidi.usersequence = pli.usersequence
+    
+LEFT JOIN SDIDATAITEMSPEC sdidis
+          ON sdidis.PARAMLISTID = sdidi.PARAMLISTID
+          AND sdidis.PARAMLISTVERSIONID = sdidi.PARAMLISTVERSIONID
+          AND sdidis.VARIANTID = sdidi.VARIANTID
+          AND sdidis.SDCID = sdidi.SDCID
+          AND sdidis.KEYID1 = sdidi.KEYID1
+          AND sdidis.DATASET = sdidi.DATASET
+          AND sdidis.PARAMID = sdidi.PARAMID
+          AND sdidis.PARAMTYPE = sdidi.PARAMTYPE
+          AND sdidis.REPLICATEID = SDIDI.REPLICATEID  
+            
+LEFT JOIN sdidataitemlimits sdidil
+        ON sdidil.sdcid = 'Sample'
+        AND sdidil.keyid1 = sdidis.keyid1
+        AND sdidil.paramlistid = sdidis.PARAMLISTID
+        AND sdidil.PARAMLISTVERSIONID = sdidis.PARAMLISTVERSIONID
+        AND sdidil.VARIANTID = sdidis.VARIANTID     
+        AND sdidil.dataset = sdidis.dataset    
+        AND sdidil.limittypeid = 'LD'      
+
+WHERE 
+    req.s_requestid = $P{param1}  
+    AND sdidi.u_printed = 'Y'
+    AND sdiwrk.workitemid = $P{workitemid}
+ 
+ORDER BY
+  sdiwrk.workitemitemid, pli.usersequence]]>
+		</queryString>
+		<field name="RESULTS" class="java.lang.String"/>
+		<field name="SAMPLE_ID" class="java.lang.String"/>
+		<field name="PARAMLISTID" class="java.lang.String"/>
+		<field name="SAMPLE_DESCRIPTION" class="java.lang.String"/>
+		<field name="PARAMETRE_DESCRIPTION" class="java.lang.String"/>
+		<field name="PARAMID" class="java.lang.String"/>
+		<field name="SEQUENCE_PARAMETRE" class="java.math.BigDecimal"/>
+		<field name="RESULTAT" class="java.lang.String"/>
+		<field name="UNITE" class="java.lang.String"/>
+		<field name="CONDITION_SPEC" class="java.lang.String"/>
+		<field name="DETECTION_LIMIT" class="java.lang.String"/>
+		<field name="SAMPLE_CONFORMITY" class="java.lang.String"/>
+		<field name="SEQUENCE_ANALYSE" class="java.lang.String"/>
+	</subDataset>
+	<parameter name="param1" class="java.lang.String">
+		<parameterDescription><![CDATA[keyid1]]></parameterDescription>
+		<defaultValueExpression><![CDATA["RQ-1009-000001"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="workitemid" class="java.lang.String">
+		<defaultValueExpression><![CDATA["CHEM-GENERAL-08"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT 1 AS "1"]]>
+	</queryString>
+	<field name="1" class="java.lang.Integer"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="84" splitType="Stretch">
+			<crosstab>
+				<reportElement key="crosstab-1" x="0" y="0" width="531" height="84" uuid="e62d03d6-05bb-4a32-90e2-223cc0a121b8"/>
+				<crosstabDataset>
+					<dataset>
+						<datasetRun subDataset="SubDataset1" uuid="7e960f1d-af61-4a81-b42a-91e402b79237">
+							<datasetParameter name="param1">
+								<datasetParameterExpression><![CDATA[$P{param1}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="workitemid">
+								<datasetParameterExpression><![CDATA[$P{workitemid}]]></datasetParameterExpression>
+							</datasetParameter>
+							<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+						</datasetRun>
+					</dataset>
+				</crosstabDataset>
+				<crosstabHeaderCell>
+					<cellContents mode="Transparent">
+						<box>
+							<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="0.0" lineColor="#000000"/>
+							<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<staticText>
+							<reportElement key="staticText-4" stretchType="RelativeToBandHeight" x="0" y="0" width="253" height="25" uuid="f7c63f89-1655-4d8d-b39b-48e42f7f002a"/>
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="0.5" lineColor="#000000"/>
+								<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Times New Roman" isBold="true" pdfFontName="Times-Bold"/>
+							</textElement>
+							<text><![CDATA[Requester Sample Names]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-4" positionType="FixRelativeToBottom" x="0" y="25" width="253" height="25" uuid="478722f7-35ed-4d4c-9c71-07f345eca4ab"/>
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="0.5" lineColor="#000000"/>
+								<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Times New Roman" isBold="true" pdfFontName="Times-Bold"/>
+							</textElement>
+							<text><![CDATA[Bamboo Sample ID]]></text>
+						</staticText>
+					</cellContents>
+				</crosstabHeaderCell>
+				<rowGroup name="RESULTS" width="100" totalPosition="End" headerPosition="Stretch">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{RESULTS}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents mode="Transparent">
+							<box>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isBlankWhenNull="false">
+								<reportElement key="textField" x="0" y="0" width="100" height="50" uuid="e7618001-8519-4b27-a1e8-c0704660332e"/>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Times New Roman" isBold="true" pdfFontName="Times-Bold"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{RESULTS}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents mode="Transparent">
+							<staticText>
+								<reportElement key="staticText-1" positionType="Float" x="0" y="0" width="253" height="21" uuid="f4782f48-77e1-4dc5-82e2-7b6b9c45861a"/>
+								<box>
+									<pen lineWidth="0.5"/>
+									<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									<bottomPen lineWidth="0.5" lineColor="#000000"/>
+									<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Times New Roman" isBold="true" pdfFontName="Times-Bold"/>
+								</textElement>
+								<text><![CDATA[Sample conformity]]></text>
+							</staticText>
+						</cellContents>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="USERSEQUENCE" width="0">
+					<bucket class="java.math.BigDecimal">
+						<bucketExpression><![CDATA[$F{SEQUENCE_ANALYSE}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents/>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="seq_param" width="0">
+					<bucket class="java.math.BigDecimal">
+						<bucketExpression><![CDATA[$F{SEQUENCE_PARAMETRE}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents/>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="PARAMETRE_DESCRIPTION" width="153" totalPosition="End">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{PARAMETRE_DESCRIPTION}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents mode="Transparent">
+							<box>
+								<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="0.0" lineColor="#000000"/>
+								<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textField isBlankWhenNull="true">
+								<reportElement key="textField" positionType="Float" stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="0" width="153" height="18" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true" uuid="f28889a7-5587-4054-89b1-76efbcab709a"/>
+								<box>
+									<pen lineWidth="0.5"/>
+									<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									<bottomPen lineWidth="0.5" lineColor="#000000"/>
+									<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Times New Roman" isBold="true" pdfFontName="Times-Bold"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{PARAMETRE_DESCRIPTION}]]></textFieldExpression>
+							</textField>
+							<staticText>
+								<reportElement key="staticText-5" positionType="Float" x="0" y="34" width="153" height="16" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true" uuid="4b1081b9-5e4d-4cd7-92b7-e6d37e7a0ad8"/>
+								<box>
+									<pen lineWidth="0.5"/>
+									<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									<bottomPen lineWidth="0.5" lineColor="#000000"/>
+									<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Times New Roman" isBold="false" pdfFontName="Times-Roman"/>
+								</textElement>
+								<text><![CDATA[Detection limit LOD]]></text>
+							</staticText>
+							<staticText>
+								<reportElement key="staticText-5" positionType="Float" x="0" y="18" width="153" height="16" isPrintInFirstWholeBand="true" isPrintWhenDetailOverflows="true" uuid="39f3e790-66ec-4ca1-93a8-c210e2763cd5"/>
+								<box>
+									<pen lineWidth="0.5"/>
+									<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									<bottomPen lineWidth="0.5" lineColor="#000000"/>
+									<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Times New Roman" isBold="false" pdfFontName="Times-Roman"/>
+								</textElement>
+								<text><![CDATA[units]]></text>
+							</staticText>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<columnGroup name="SAMPLE_DESCRIPTION" height="25" totalPosition="End" headerPosition="Center">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{SAMPLE_DESCRIPTION}]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents mode="Transparent">
+							<box>
+								<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="0.5" lineColor="#000000"/>
+								<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" positionType="Float" stretchType="RelativeToBandHeight" x="0" y="0" width="115" height="25" uuid="df02ee0c-6ec0-4a16-9481-7633f89b5a6b"/>
+								<box>
+									<pen lineWidth="0.5"/>
+									<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+									<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+									<bottomPen lineWidth="0.0" lineColor="#000000"/>
+									<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Times New Roman" isBold="true" pdfFontName="Times-Bold"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{SAMPLE_DESCRIPTION}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents/>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<columnGroup name="SAMPLE_ID" height="25" totalPosition="End" headerPosition="Center">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{SAMPLE_ID}]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents mode="Transparent">
+							<box>
+								<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="0.0" lineColor="#000000"/>
+								<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textField isBlankWhenNull="true">
+								<reportElement key="textField" stretchType="RelativeToBandHeight" x="0" y="0" width="115" height="25" uuid="0b9d892b-f0eb-4d4e-9a80-1d7e9ac37acd"/>
+								<box>
+									<pen lineWidth="0.5"/>
+									<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									<bottomPen lineWidth="0.5" lineColor="#000000"/>
+									<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Times New Roman" isBold="true" pdfFontName="Times-Bold"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{SAMPLE_ID}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents/>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<measure name="RESULTAT_Nothing" class="java.lang.String">
+					<measureExpression><![CDATA[$F{RESULTAT}]]></measureExpression>
+				</measure>
+				<measure name="conformity" class="java.lang.String">
+					<measureExpression><![CDATA[$F{SAMPLE_CONFORMITY}]]></measureExpression>
+				</measure>
+				<measure name="unité" class="java.lang.String">
+					<measureExpression><![CDATA[$F{UNITE}]]></measureExpression>
+				</measure>
+				<measure name="limiteDetection" class="java.lang.String">
+					<measureExpression><![CDATA[$F{DETECTION_LIMIT}]]></measureExpression>
+				</measure>
+				<measure name="spec" class="java.lang.String">
+					<measureExpression><![CDATA[$F{CONDITION_SPEC}]]></measureExpression>
+				</measure>
+				<crosstabCell width="115" height="50">
+					<cellContents mode="Transparent">
+						<box>
+							<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="0.5" lineColor="#000000"/>
+							<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+							<reportElement key="textField-1" positionType="Float" x="0" y="34" width="115" height="16" uuid="f66b6b99-05f5-4222-8471-302b014a00e2"/>
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="0.5" lineColor="#000000"/>
+								<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textElement textAlignment="Center">
+								<font fontName="Times New Roman" pdfFontName="Times-Roman"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{limiteDetection}]]></textFieldExpression>
+						</textField>
+						<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+							<reportElement key="textField-1" positionType="Float" x="0" y="18" width="115" height="16" uuid="0a1e732d-a2b7-42c6-b432-1463ed11b1f1"/>
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="0.5" lineColor="#000000"/>
+								<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textElement textAlignment="Center">
+								<font fontName="Times New Roman" pdfFontName="Times-Roman"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{unité}]]></textFieldExpression>
+						</textField>
+						<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+							<reportElement key="textField-1" positionType="Float" stretchType="RelativeToBandHeight" x="0" y="0" width="115" height="18" forecolor="#FF0000" uuid="1d5e44ce-bc00-4c63-8021-55929ebd6a87">
+								<printWhenExpression><![CDATA[new Boolean($V{spec}.equals("Fail"))]]></printWhenExpression>
+							</reportElement>
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="0.0" lineColor="#000000"/>
+								<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Times New Roman" pdfFontName="Times-Roman"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{RESULTAT_Nothing}]]></textFieldExpression>
+						</textField>
+						<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+							<reportElement key="textField-1" positionType="Float" stretchType="RelativeToBandHeight" x="0" y="0" width="115" height="18" forecolor="#FF9900" uuid="d2118408-83af-4c88-9458-63eaf99de967">
+								<printWhenExpression><![CDATA[new Boolean($V{spec}.equals("Warning"))]]></printWhenExpression>
+							</reportElement>
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="0.0" lineColor="#000000"/>
+								<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Times New Roman" pdfFontName="Times-Roman"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{RESULTAT_Nothing}]]></textFieldExpression>
+						</textField>
+						<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+							<reportElement key="textField-1" positionType="Float" stretchType="RelativeToBandHeight" x="0" y="0" width="115" height="18" forecolor="#000000" uuid="c5ce9c97-f5c9-4096-8f25-45d2777d9cb8">
+								<printWhenExpression><![CDATA[new Boolean($V{spec} == null || $V{spec}.equals("") )]]></printWhenExpression>
+							</reportElement>
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="0.0" lineColor="#000000"/>
+								<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Times New Roman" pdfFontName="Times-Roman"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{RESULTAT_Nothing}]]></textFieldExpression>
+						</textField>
+						<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+							<reportElement key="textField-1" positionType="Float" stretchType="RelativeToBandHeight" x="0" y="0" width="115" height="18" forecolor="#00B050" uuid="3f88d583-9620-490d-98ca-be97dc399642">
+								<printWhenExpression><![CDATA[new Boolean($V{spec}.equals("Pass"))]]></printWhenExpression>
+							</reportElement>
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="0.0" lineColor="#000000"/>
+								<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Times New Roman" pdfFontName="Times-Roman"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{RESULTAT_Nothing}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="0" height="50" columnTotalGroup="SAMPLE_ID">
+					<cellContents mode="Transparent">
+						<box>
+							<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="0.0" lineColor="#000000"/>
+							<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="0" height="50" columnTotalGroup="SAMPLE_DESCRIPTION">
+					<cellContents mode="Transparent">
+						<box>
+							<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="0.0" lineColor="#000000"/>
+							<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="115" height="0" rowTotalGroup="PARAMETRE_DESCRIPTION">
+					<cellContents mode="Transparent">
+						<box>
+							<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="0.0" lineColor="#000000"/>
+							<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PARAMETRE_DESCRIPTION" columnTotalGroup="SAMPLE_ID">
+					<cellContents mode="Transparent">
+						<box>
+							<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="0.0" lineColor="#000000"/>
+							<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PARAMETRE_DESCRIPTION" columnTotalGroup="SAMPLE_DESCRIPTION">
+					<cellContents mode="Transparent">
+						<box>
+							<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="0.0" lineColor="#000000"/>
+							<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="115" height="21" rowTotalGroup="RESULTS">
+					<cellContents mode="Transparent">
+						<textField isBlankWhenNull="true">
+							<reportElement key="textField-1" positionType="Float" mode="Opaque" x="0" y="0" width="115" height="21" forecolor="#000000" backcolor="#FFFFFF" uuid="fc17b87c-4b00-4d83-94f5-365831ca105e"/>
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="0.5" lineColor="#000000"/>
+								<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Times New Roman" pdfFontName="Times-Roman"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{conformity}]]></textFieldExpression>
+						</textField>
+						<textField isBlankWhenNull="true">
+							<reportElement key="textField-1" mode="Opaque" x="0" y="0" width="115" height="21" forecolor="#000000" backcolor="#009900" uuid="e2b0ef4b-c93f-40d8-9249-8eb3126f522a">
+								<printWhenExpression><![CDATA[new Boolean(($V{conformity}.equals("Conform"))||($V{conformity}.equals("conform")))]]></printWhenExpression>
+							</reportElement>
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="0.5" lineColor="#000000"/>
+								<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Times New Roman" pdfFontName="Times-Roman"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{conformity}]]></textFieldExpression>
+						</textField>
+						<textField isBlankWhenNull="true">
+							<reportElement key="textField-1" mode="Opaque" x="0" y="0" width="115" height="21" forecolor="#000000" backcolor="#FF9900" uuid="36796a47-e758-462c-a846-e598daf212d1">
+								<printWhenExpression><![CDATA[new Boolean(($V{conformity}.equals("Warning"))||($V{conformity}.equals("warning")))]]></printWhenExpression>
+							</reportElement>
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="0.5" lineColor="#000000"/>
+								<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Times New Roman" pdfFontName="Times-Roman"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{conformity}]]></textFieldExpression>
+						</textField>
+						<textField isBlankWhenNull="true">
+							<reportElement key="textField-1" mode="Opaque" x="0" y="0" width="115" height="21" forecolor="#000000" backcolor="#FF0000" uuid="c7761684-dd46-4fbc-aa30-ba7bfafd4792">
+								<printWhenExpression><![CDATA[new Boolean(($V{conformity}.equals("Non-Conform"))||
+($V{conformity}.equals("non-Conform"))||
+($V{conformity}.equals("Non-conform"))||
+($V{conformity}.equals("non-conform"))||
+($V{conformity}.equals("Not-Conform"))||
+($V{conformity}.equals("not-Conform"))||
+($V{conformity}.equals("Not-conform"))||
+($V{conformity}.equals("not-conform"))
+)]]></printWhenExpression>
+							</reportElement>
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="0.5" lineColor="#000000"/>
+								<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Times New Roman" pdfFontName="Times-Roman"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{conformity}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="0" height="21" rowTotalGroup="RESULTS" columnTotalGroup="SAMPLE_ID">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="21" rowTotalGroup="RESULTS" columnTotalGroup="SAMPLE_DESCRIPTION">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="115" height="0" rowTotalGroup="USERSEQUENCE">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="USERSEQUENCE" columnTotalGroup="SAMPLE_ID">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="USERSEQUENCE" columnTotalGroup="SAMPLE_DESCRIPTION">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="115" height="0" rowTotalGroup="seq_param">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="seq_param" columnTotalGroup="SAMPLE_ID">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="seq_param" columnTotalGroup="SAMPLE_DESCRIPTION">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<whenNoDataCell>
+					<cellContents mode="Transparent">
+						<box>
+							<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="0.0" lineColor="#000000"/>
+							<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+					</cellContents>
+				</whenNoDataCell>
+			</crosstab>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

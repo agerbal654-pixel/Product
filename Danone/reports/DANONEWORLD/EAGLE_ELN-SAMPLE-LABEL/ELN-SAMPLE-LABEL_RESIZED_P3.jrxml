@@ -1,0 +1,367 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2024-01-22T14:14:07 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ELN-SAMPLE-LABEL" pageWidth="80" pageHeight="60" orientation="Landscape" columnWidth="80" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="f0ec7614-5bc3-4f2b-8e59-7d9fa3f13d92">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="ireport.zoom" value="3.0052592036063106"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="ProdBamboo"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\Users\\Ahmed\\Desktop\\Danone\\ELN-SAMPLE-LABEL"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="param1" class="java.lang.String">
+		<parameterDescription><![CDATA[s_sampleid]]></parameterDescription>
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="KeyIdListMod" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'"+$P{param1}.replaceAll( ";", "','" ).replaceAll( "%3B", "','" ).replaceAll("\\|", "','")+"'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT
+	DISTINCT
+	s.S_SAMPLEID
+	--2
+	,CASE WHEN s.sampletypeid = 'Environmental Sample' THEN sample_s_samplepoint.u_label ELSE U_ERPCODE.ERPCODEDESC END ERPCODEDESC
+	--3
+	,CASE WHEN s.sampletypeid = 'Environmental Sample' THEN sample_s_samplepoint.u_label1 ELSE U_ERPCODE.U_ERPNUMBER END U_ERPNUMBER
+	--4
+	,CASE WHEN U_ERPCODE.U_ERPNUMBER IS NOT NULL THEN 'DisplayFamily' ELSE 'NotDisplayFamily' END DisplayFamily
+	,p.U_FAMILY1
+	,p.U_FAMILY2
+	,p.U_FAMILY3
+	,p.U_FAMILY4
+	,p.U_FAMILY5
+	,p.U_FAMILY6
+	,p.U_FAMILY7
+	,p.U_FAMILY8
+	,s.sampletypeid
+
+	--6
+	,CASE WHEN s.sampletypeid IN ('Environmental Sample','Monitoring Sample') 
+		THEN s_request.u_recipient_site ELSE pal.SSCCNUMBER END SSCCNUMBER
+
+	--7
+	,CASE WHEN b.s_batchid IS NOT NULL THEN b.U_ERP_CODE ELSE address.lastname + ' ' + address.firstname END U_ERP_CODE
+
+	--8
+	,CASE WHEN b.s_BATCHID IS NOT NULL THEN b.s_BATCHID ELSE s_request.u_requester_site END s_BATCHID
+
+	--9
+	,CASE WHEN batch_s_samplepoint.u_label IS NOT NULL THEN batch_s_samplepoint.u_label ELSE batch_s_samplepoint.s_samplepointid END U_PRODUCTION_LINE
+
+	--10
+	,sd.u_departmentid
+
+	--11
+	,pl.u_category
+
+	--12
+	,CASE WHEN pb.u_producttype IN ('Finished','Semi Finished','Intermediate') THEN b.U_VENDOR_BATCH WHEN pb.u_producttype IN ('Raw Material','Packs') 
+		THEN b.U_SUPPLIERLOTNUMBER END AS info_12
+
+	
+	,CASE WHEN s.COLLECTIONDT IS NOT NULL AND (pb.u_producttype IN ('Finished','Semi Finished','Intermediate') OR s.sampletypeid IN ('Environmental Sample','Monitoring Sample')) 
+		THEN 'Aff_Date' ELSE 'No_Aff_Date' END Aff_Date
+
+	,s.COLLECTIONDT
+
+	--13
+	,CASE WHEN pb.u_producttype IN ('Raw Material','Packs','Semi Finished') THEN b.U_SUPPLIERLOTNUMBER END AS info_13
+
+	--14
+	,CASE WHEN s.u_productionstage IS NOT NULL THEN (CASE WHEN s_request.s_requestid IS NOT NULL 
+	THEN s.u_productionstage + s_request.s_requestid ELSE s.u_productionstage END)
+	 ELSE (CASE WHEN s.sampletypeid LIKE 'Monitoring%' AND u_workorder.u_workorderid IS NOT NULL 
+		THEN u_workorder.u_workorderid  
+		ELSE s_request.s_requestid END) END REQUESTID, s.u_productionstage
+
+FROM s_sample s
+
+LEFT JOIN u_PALLET pal 
+	ON pal.u_palletid = s.u_palletid
+LEFT JOIN s_BATCH b 
+	ON b.S_BATCHID = s.BATCHID
+LEFT JOIN DEPARTMENT d 
+	ON d.DEPARTMENTID = s.SECURITYDEPARTMENT
+LEFT JOIN s_product p 
+	ON p.S_PRODUCTID=s.PRODUCTID
+    AND p.S_PRODUCTVERSIONID=s.PRODUCTVERSIONID
+LEFT JOIN U_ERPCODE 
+	ON U_ERPCODE.U_SDCID = 'Product'
+    AND U_ERPCODE.U_KEYID1 = p.S_PRODUCTID
+    AND U_ERPCODE.u_departmentid = s.securitydepartment
+LEFT JOIN U_ERPCODE supplier 
+	ON supplier.U_SDCID = 'Supplier'
+    AND supplier.U_KEYID1 = b.U_SUPPLIERID
+    AND supplier.u_departmentid = b.securitydepartment
+LEFT JOIN s_product pb 
+	ON pb.S_PRODUCTID = b.PRODUCTID
+LEFT JOIN SDIDATA sd 
+	ON sd.KEYID1 = s.S_SAMPLEID
+    AND sd.SDCID = 'Sample'
+LEFT JOIN Paramlist pl 
+	ON sd.paramlistid = pl.paramlistid
+    AND sd.paramlistversionid = pl.paramlistversionid
+	AND sd.variantid = pl.variantid
+LEFT JOIN s_samplepoint sample_s_samplepoint 
+	ON sample_s_samplepoint.s_samplepointid = s.samplepointid
+LEFT JOIN s_samplepoint batch_s_samplepoint 
+	ON batch_s_samplepoint.s_samplepointid = b.u_production_line
+LEFT JOIN s_request 
+	ON s_request.s_requestid = s.requestid
+LEFT JOIN u_workorder 
+	ON u_workorder.requestid = s.requestid
+LEFT JOIN address 
+	ON address.addressid = s_request.u_requester_contact 
+	AND address.addresstype = 'Contact'
+	
+WHERE s.s_sampleid IN ($P!{KeyIdListMod})
+
+ORDER BY s.s_sampleid]]>
+	</queryString>
+	<field name="S_SAMPLEID" class="java.lang.String"/>
+	<field name="ERPCODEDESC" class="java.lang.String"/>
+	<field name="U_ERPNUMBER" class="java.lang.String"/>
+	<field name="DISPLAYFAMILY" class="java.lang.String"/>
+	<field name="U_FAMILY1" class="java.lang.String"/>
+	<field name="U_FAMILY2" class="java.lang.String"/>
+	<field name="U_FAMILY3" class="java.lang.String"/>
+	<field name="U_FAMILY4" class="java.lang.String"/>
+	<field name="U_FAMILY5" class="java.lang.String"/>
+	<field name="U_FAMILY6" class="java.lang.String"/>
+	<field name="U_FAMILY7" class="java.lang.String"/>
+	<field name="U_FAMILY8" class="java.lang.String"/>
+	<field name="SAMPLETYPEID" class="java.lang.String"/>
+	<field name="SSCCNUMBER" class="java.lang.String"/>
+	<field name="U_ERP_CODE" class="java.lang.String"/>
+	<field name="S_BATCHID" class="java.lang.String"/>
+	<field name="U_PRODUCTION_LINE" class="java.lang.String"/>
+	<field name="U_DEPARTMENTID" class="java.lang.String"/>
+	<field name="U_CATEGORY" class="java.lang.String"/>
+	<field name="INFO_12" class="java.lang.String"/>
+	<field name="AFF_DATE" class="java.lang.String"/>
+	<field name="COLLECTIONDT" class="java.sql.Timestamp"/>
+	<field name="INFO_13" class="java.lang.String"/>
+	<field name="REQUESTID" class="java.lang.String"/>
+	<group name="Sample" isStartNewPage="true">
+		<groupExpression><![CDATA[$F{S_SAMPLEID}]]></groupExpression>
+		<groupHeader>
+			<band splitType="Stretch"/>
+		</groupHeader>
+		<groupFooter>
+			<band splitType="Stretch"/>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="60" splitType="Stretch">
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" mode="Opaque" x="1" y="0" width="45" height="6" backcolor="#FFFFFF" uuid="74ae4de6-8467-465a-a824-ba392b4a02c5"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="OpenSans" size="3" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{S_SAMPLEID}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" mode="Opaque" x="1" y="5" width="45" height="15" backcolor="#FFFFFF" uuid="da24fa4a-c74a-4f0a-b383-9c334efbfcd6"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="OpenSans" size="3" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ERPCODEDESC}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" mode="Opaque" x="45" y="16" width="35" height="6" backcolor="#FFFFFF" uuid="6e9e19aa-f5c8-46e8-99f4-286b02de87e4"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="OpenSans" size="3" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{S_BATCHID}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" mode="Opaque" x="41" y="24" width="39" height="8" backcolor="#FFFFFF" uuid="2b3f0563-9f7d-476b-b402-623a23c17e55"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="OpenSans" size="3" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_PRODUCTION_LINE}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" mode="Opaque" x="0" y="18" width="45" height="6" backcolor="#FFFFFF" uuid="9dccfade-0729-4c31-81a4-89c42b353491"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="OpenSans" size="3" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_ERPNUMBER}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" mode="Opaque" x="45" y="32" width="35" height="6" backcolor="#FFFFFF" uuid="4a864f2d-a339-47b6-82dc-c14fa711d99b"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="OpenSans" size="3" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_DEPARTMENTID}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField-10" mode="Opaque" x="45" y="8" width="35" height="6" backcolor="#FFFFFF" uuid="e2b90b05-2cdd-410d-bdf7-e3cbe59fdbdf"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="OpenSans" size="3" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_ERP_CODE}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" mode="Opaque" x="45" y="38" width="34" height="9" backcolor="#FFFFFF" uuid="0805494a-138b-43f8-8752-118eb02846e6"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="DengXian" size="3" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{REQUESTID}]]></textFieldExpression>
+			</textField>
+			<textField pattern="" isBlankWhenNull="true">
+				<reportElement key="textField-36" mode="Opaque" x="21" y="34" width="24" height="6" backcolor="#FFFFFF" uuid="6f1af040-ceb2-419a-bc99-128a03369c8b"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="OpenSans" size="3" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{INFO_13}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField-37" mode="Opaque" x="38" y="0" width="42" height="6" backcolor="#FFFFFF" uuid="9d04078a-9734-49a5-a57f-e41aa4dabceb"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="OpenSans" size="3" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SSCCNUMBER}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" mode="Opaque" x="1" y="34" width="20" height="6" backcolor="#FFFFFF" uuid="6f810ca2-b6b9-49ce-82c2-c8328f7873c2"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="OpenSans" size="3" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_FAMILY3}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy HH:mm" isBlankWhenNull="true">
+				<reportElement key="textField-36" mode="Opaque" x="45" y="47" width="34" height="10" backcolor="#FFFFFF" uuid="c3120c42-49a8-44de-b04c-5ec715487055">
+					<printWhenExpression><![CDATA[$F{AFF_DATE}.equals("Aff_Date")]]></printWhenExpression>
+				</reportElement>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Bottom">
+					<font fontName="OpenSans" size="3" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($F{COLLECTIONDT}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></textFieldExpression>
+			</textField>
+			<image scaleImage="FillFrame" hAlign="Left" vAlign="Top">
+				<reportElement key="barcode-1" mode="Opaque" x="1" y="40" width="45" height="19" forecolor="#000000" backcolor="#FFFFFF" uuid="563f550f-9f36-4850-9784-113f6c918d09"/>
+				<graphicElement fill="Solid"/>
+				<imageExpression><![CDATA[it.businesslogic.ireport.barcode.BcImage.getBarcodeImage(7,$F{S_SAMPLEID},false,false,null,0,0)]]></imageExpression>
+			</image>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" mode="Opaque" x="1" y="24" width="40" height="10" backcolor="#FFFFFF" uuid="40aee98d-e5fe-424f-ae38-f58a3b24403c"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="OpenSans" size="3" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{DISPLAYFAMILY}.equals("DisplayFamily")
+ ? ( $F{U_FAMILY4} == null ? "" : $F{U_FAMILY4} )
+ : $F{SAMPLETYPEID}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

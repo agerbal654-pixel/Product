@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-09-22T17:14:43 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="SampleDetails_SR" pageWidth="535" pageHeight="55" orientation="Landscape" whenNoDataType="NoPages" columnWidth="535" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="1c21b1cd-c922-4c5b-9660-16aa0f5aa063">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<parameter name="request" class="java.lang.String">
+		<parameterDescription><![CDATA[request]]></parameterDescription>
+		<defaultValueExpression><![CDATA["RQ-1006-000001"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT 
+  srq.s_requestid AS "S_REQUESTID",
+  smp.s_sampleid AS "S_SAMPLEID", 
+  smp.sampledesc AS "SAMPLEDESC"
+
+FROM s_request srq
+
+JOIN s_sample smp ON smp.requestid = srq.s_requestid
+
+WHERE s_requestid =$P{request}
+
+ORDER BY smp.usersequence]]>
+	</queryString>
+	<field name="S_REQUESTID" class="java.lang.String"/>
+	<field name="S_SAMPLEID" class="java.lang.String"/>
+	<field name="SAMPLEDESC" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="26" splitType="Stretch">
+			<line>
+				<reportElement key="line-2" stretchType="RelativeToBandHeight" x="0" y="0" width="1" height="26" uuid="19525bd6-fceb-4f76-93ab-ec34aa6d26cb"/>
+			</line>
+			<line>
+				<reportElement key="line-7" stretchType="RelativeToBandHeight" x="535" y="0" width="1" height="26" uuid="0a12f727-9a68-446d-bc8b-b4a3f5727f17"/>
+			</line>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" x="7" y="3" width="524" height="20" uuid="6ee938e6-5c27-4da9-b6bc-dade77d39182"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" pdfFontName="Times-Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[( $F{SAMPLEDESC} != null ? $F{S_SAMPLEID} + "  -  " + $F{SAMPLEDESC} : $F{S_SAMPLEID} )]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

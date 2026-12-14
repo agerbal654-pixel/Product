@@ -1,0 +1,473 @@
+<?xml version="1.0" encoding="UTF-8"  ?>
+<!-- Created with iReport - A designer for JasperReports -->
+<!DOCTYPE jasperReport PUBLIC "//JasperReports//DTD Report Design//EN" "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
+<jasperReport
+		 name="Lab_invoice_EN"
+		 columnCount="1"
+		 printOrder="Vertical"
+		 orientation="Portrait"
+		 pageWidth="10000"
+		 pageHeight="10000"
+		 columnWidth="10000"
+		 columnSpacing="0"
+		 leftMargin="0"
+		 rightMargin="0"
+		 topMargin="0"
+		 bottomMargin="0"
+		 whenNoDataType="NoPages"
+		 scriptletClass="sapphire.report.JasperReportScriptlet"
+		 isTitleNewPage="false"
+		 isSummaryNewPage="false"
+		 isIgnorePagination="true">
+	<property name="ireport.scriptlethandling" value="2" />
+	<property name="ireport.encoding" value="UTF-8" />
+	<import value="java.util.*" />
+	<import value="net.sf.jasperreports.engine.*" />
+	<import value="net.sf.jasperreports.engine.data.*" />
+
+	<parameter name="langue" isForPrompting="true" class="java.lang.String"/>
+	<parameter name="SAPPHIRE_USERTIMEZONE" isForPrompting="false" class="java.lang.Object">
+		<defaultValueExpression ><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<parameter name="param1" isForPrompting="true" class="java.lang.String">
+		<defaultValueExpression ><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="batch_list_condsql" isForPrompting="false" class="java.lang.String">
+		<defaultValueExpression ><![CDATA["'"+$P{param1}.replaceAll(";","','").replaceAll("%3B","','")+"'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="laboratory" isForPrompting="true" class="java.lang.String">
+		<defaultValueExpression ><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="laboratory_cond_sql" isForPrompting="false" class="java.lang.String">
+		<defaultValueExpression ><![CDATA[$P{laboratory}==null || $P{laboratory}.equals("''") || $P{laboratory}.equals("") ?
+"" : "and department.departmentid = '"+$P{laboratory}+"'"
+]]></defaultValueExpression>
+	</parameter>
+	<parameter name="site" isForPrompting="true" class="java.lang.String">
+		<defaultValueExpression ><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="start_date" isForPrompting="true" class="java.util.Date">
+		<defaultValueExpression ><![CDATA[sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2(new java.util.Date(), (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></defaultValueExpression>
+	</parameter>
+	<parameter name="end_date" isForPrompting="true" class="java.util.Date">
+		<defaultValueExpression ><![CDATA[sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2(new java.util.Date(), (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></defaultValueExpression>
+	</parameter>
+	<parameter name="batch_list_flag" isForPrompting="false" class="java.lang.String">
+		<defaultValueExpression ><![CDATA[$P{param1}==null || $P{param1}.equals("''") || $P{param1}.equals("") ?
+"'A'" : "'B'"]]></defaultValueExpression>
+	</parameter>
+	<queryString><![CDATA[Select
+
+ u_erpcode_product.u_erpnumber         as prod_erp_code
+,u_erpcode_product.erpcodedesc         as prod_erp_desc
+,S_Project.U_Invoice_To                As Invoice_To
+,s_sample.projectid                    as projectid
+,Sdidata.Paramlistid                   As Analysis_Code
+,Paramlist.Paramlistdesc               as Analysis_Desc
+,U_Analyticdept.Price                  As Analysis_Price
+,U_Analyticdept.Currency               As Currency
+,S_Batch.Securitydepartment            As Site
+,Sdidataitem.Replicateid               As Replicate
+
+
+from s_batch s_batch 
+
+left join s_sample   
+                    on  s_batch.s_batchid = s_sample.batchid 				
+Left Join S_Project S_Project 
+                    on S_Sample.Projectid = s_project.s_projectid					
+left join s_product s_product    
+                    on s_batch.productid = s_product.s_productid 
+Left Join Sdidata   
+                    On Sdidata.Keyid1 = S_Sample.S_Sampleid And Sdidata.Sdcid = 'Sample'
+Left Join Sdidataitem 
+                    On  Sdidata.Keyid1 = Sdidataitem.Keyid1 
+                   And  Sdidata.Paramlistid = Sdidataitem.Paramlistid
+                   And  Sdidata.Paramlistversionid = Sdidataitem.Paramlistversionid
+                   And  Sdidata.Variantid = Sdidataitem.Variantid
+                   and  sdidata.dataset = sdidataitem.dataset
+left join department department
+                    On Department.Departmentid = Sdidata.U_Departmentid					
+                    
+left join paramlist  
+                    on sdidata.paramlistid = paramlist.paramlistid 
+                   and sdidata.paramlistversionid = paramlist.paramlistversionid 
+                   And Sdidata.Variantid = Paramlist.Variantid
+                   
+          
+                   
+Left Join U_Analyticdept 
+                    on sdidata.paramlistid = U_ANALYTICDEPT.u_keyid1
+                   and sdidata.paramlistversionid = U_ANALYTICDEPT.u_keyid2
+                   and sdidata.variantid = U_ANALYTICDEPT.u_keyid3
+                   And Sdidata.U_Departmentid = U_Analyticdept.Departmentid				   
+left join u_erpcode u_erpcode_product 
+                    on s_batch.productid = u_erpcode_product.u_keyid1 
+                   And U_Erpcode_Product.U_Sdcid = 'Product'
+                   and u_erpcode_product.u_departmentid = s_batch.securitydepartment
+left join u_erpcode u_erpcode_suppliersite 
+                    On S_Batch.U_Suppliersiteid = U_Erpcode_Suppliersite.U_Keyid1 
+                   And u_erpcode_suppliersite.U_Sdcid = 'SupplierSite'  
+                   and u_erpcode_suppliersite.u_departmentid = s_batch.securitydepartment                 
+
+   
+where ('A'= $P!{batch_list_flag}  
+$P!{laboratory_cond_sql}
+and S_Batch.Securitydepartment  = $P{site}
+and trunc(s_batch.createdt) >= $P{start_date}
+and trunc(s_batch.createdt) <= $P{end_date}
+)
+or s_batch.s_batchid in ($P!{batch_list_condsql})    
+
+
+order by
+ U_Erpcode_Product.U_Erpnumber        
+,u_erpcode_product.erpcodedesc         
+,S_Project.U_Invoice_To              
+,s_sample.projectid                  
+,Sdidata.Paramlistid                  
+,Paramlist.Paramlistdesc               
+,U_Analyticdept.Price                  
+,U_Analyticdept.Currency              
+,S_Batch.Securitydepartment            
+,Sdidataitem.Replicateid]]></queryString>
+
+	<field name="PROD_ERP_CODE" class="java.lang.String"/>
+	<field name="PROD_ERP_DESC" class="java.lang.String"/>
+	<field name="INVOICE_TO" class="java.lang.String"/>
+	<field name="PROJECTID" class="java.lang.String"/>
+	<field name="ANALYSIS_CODE" class="java.lang.String"/>
+	<field name="ANALYSIS_DESC" class="java.lang.String"/>
+	<field name="ANALYSIS_PRICE" class="java.lang.String"/>
+	<field name="CURRENCY" class="java.lang.String"/>
+	<field name="SITE" class="java.lang.String"/>
+	<field name="REPLICATE" class="java.math.BigDecimal"/>
+
+	<variable name="processor" class="sapphire.accessor.TranslationProcessor" resetType="Report" calculation="Nothing">
+		<variableExpression><![CDATA[$V{processor}]]></variableExpression>
+		<initialValueExpression><![CDATA[($P{REPORT_PARAMETERS_MAP}.get("translationProcessor"))]]></initialValueExpression>
+	</variable>
+		<background>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</background>
+		<title>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</title>
+		<pageHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageHeader>
+		<columnHeader>
+			<band height="40"  isSplitAllowed="true" >
+				<staticText>
+					<reportElement
+						x="0"
+						y="0"
+						width="257"
+						height="25"
+						key="staticText-1"/>
+					<box leftPadding="3">					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Calibri" pdfFontName="Helvetica-Bold" size="14" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Lab invoice]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="0"
+						y="25"
+						width="116"
+						height="15"
+						backcolor="#FF8080"
+						key="staticText-2"/>
+					<box leftPadding="3">					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Calibri" pdfFontName="Helvetica-Bold" size="11" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Product ERP Code]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="116"
+						y="25"
+						width="141"
+						height="15"
+						backcolor="#FF8080"
+						key="staticText-3"/>
+					<box leftPadding="3">					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Calibri" pdfFontName="Helvetica-Bold" size="11" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Product Description]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="257"
+						y="25"
+						width="93"
+						height="15"
+						backcolor="#FF8080"
+						key="staticText-4"/>
+					<box leftPadding="3">					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Calibri" pdfFontName="Helvetica-Bold" size="11" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Invoice to]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="350"
+						y="25"
+						width="66"
+						height="15"
+						backcolor="#FF8080"
+						key="staticText-5"/>
+					<box leftPadding="3">					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Calibri" pdfFontName="Helvetica-Bold" size="11" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Project ID]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="416"
+						y="25"
+						width="133"
+						height="15"
+						backcolor="#FF8080"
+						key="staticText-6"/>
+					<box leftPadding="3">					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Calibri" pdfFontName="Helvetica-Bold" size="11" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Analyse Code]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="549"
+						y="25"
+						width="291"
+						height="15"
+						backcolor="#FF8080"
+						key="staticText-7"/>
+					<box leftPadding="3">					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Calibri" pdfFontName="Helvetica-Bold" size="11" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Analysis Description]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Opaque"
+						x="840"
+						y="25"
+						width="90"
+						height="15"
+						backcolor="#FF8080"
+						key="staticText-9"/>
+					<box leftPadding="3">					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Calibri" pdfFontName="Helvetica-Bold" size="11" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Analysis Price]]></text>
+				</staticText>
+			</band>
+		</columnHeader>
+		<detail>
+			<band height="15"  isSplitAllowed="true" >
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="0"
+						y="0"
+						width="116"
+						height="15"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box leftPadding="3">					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Calibri" pdfFontName="Helvetica"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{PROD_ERP_CODE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="116"
+						y="0"
+						width="141"
+						height="15"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box leftPadding="3">					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Calibri" pdfFontName="Helvetica"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$V{processor}!=null ? $V{processor}.translate($F{PROD_ERP_DESC},$P{langue}) : $F{PROD_ERP_DESC}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="257"
+						y="0"
+						width="93"
+						height="15"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box leftPadding="3">					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Calibri" pdfFontName="Helvetica"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{INVOICE_TO}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="350"
+						y="0"
+						width="66"
+						height="15"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box leftPadding="3">					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Calibri" pdfFontName="Helvetica"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{PROJECTID}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="416"
+						y="0"
+						width="133"
+						height="15"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box leftPadding="3">					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Calibri" pdfFontName="Helvetica"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{ANALYSIS_CODE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="549"
+						y="0"
+						width="291"
+						height="15"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box leftPadding="3">					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Calibri" pdfFontName="Helvetica"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$V{processor}!=null ? $V{processor}.translate($F{ANALYSIS_DESC},$P{langue}) : $F{ANALYSIS_DESC}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="840"
+						y="0"
+						width="90"
+						height="15"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box leftPadding="3">					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Calibri" pdfFontName="Helvetica"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[($F{ANALYSIS_PRICE}==null?"": $F{ANALYSIS_PRICE})+ " " + ($F{CURRENCY}==null?"":$F{CURRENCY} )]]></textFieldExpression>
+				</textField>
+			</band>
+		</detail>
+		<columnFooter>
+			<band height="9945"  isSplitAllowed="true" >
+			</band>
+		</columnFooter>
+		<pageFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageFooter>
+		<summary>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</summary>
+</jasperReport>

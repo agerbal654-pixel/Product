@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-11-09T19:16:08 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Pre_Approval_Notification_EN" pageWidth="595" pageHeight="842" whenNoDataType="NoPages" columnWidth="535" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="45166fd6-b7c4-4703-ada2-9245374a77c8">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["./"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="param1" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="batch_list_condsql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'"+$P{param1}.replaceAll(";","','").replaceAll("%3B","','")+"'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="langue" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select 
+ distinct
+  DEPARTMENT.DEPARTMENTDESC
+, s_batch.productid
+, s_batch.u_suppliersiteid
+, u_erpcode_product.erpcodedesc product_erpcodedesc
+, u_erpcode_product.u_erpnumber as product_erpcodeid
+, s_batch.u_supplier_ref
+, s_batch.u_market_number
+, u_erpcode_supplier.erpcodedesc supplier_erpcodedesc
+, organisation.firstname + ' ' + organisation.lastname contact
+
+from 
+
+s_batch s_batch
+
+inner join   s_product s_product on s_batch.productid = s_product.s_productid
+left join    u_erpcode u_erpcode_product   on    s_batch.productid = u_erpcode_product.u_keyid1 
+and u_erpcode_product.u_sdcid = 'Product'
+and u_erpcode_product.u_departmentid = s_batch.securitydepartment
+left join    department department         on    department.departmentid = s_batch.securitydepartment
+left join    u_erpcode u_erpcode_supplier  on    s_batch.u_supplierid = u_erpcode_supplier.u_keyid1 
+and u_erpcode_supplier.u_sdcid = 'Supplier'
+and u_erpcode_supplier.u_departmentid = s_batch.securitydepartment
+left join    incident                      on    incident.u_linkkeyid1 = s_batch.s_batchid and incident.u_linksdcid = 'Batch'
+left join    address organisation          on    department.u_contact = organisation.addressid
+
+where s_batch.s_batchid in ($P!{batch_list_condsql})
+
+order by product_erpcodedesc]]>
+	</queryString>
+	<field name="DEPARTMENTDESC" class="java.lang.String"/>
+	<field name="PRODUCTID" class="java.lang.String"/>
+	<field name="U_SUPPLIERSITEID" class="java.lang.String"/>
+	<field name="PRODUCT_ERPCODEDESC" class="java.lang.String"/>
+	<field name="PRODUCT_ERPCODEID" class="java.lang.String"/>
+	<field name="U_SUPPLIER_REF" class="java.lang.String"/>
+	<field name="U_MARKET_NUMBER" class="java.lang.String"/>
+	<field name="SUPPLIER_ERPCODEDESC" class="java.lang.String"/>
+	<field name="CONTACT" class="java.lang.String"/>
+	<variable name="processor" class="sapphire.accessor.TranslationProcessor">
+		<variableExpression><![CDATA[$V{processor}]]></variableExpression>
+		<initialValueExpression><![CDATA[($P{REPORT_PARAMETERS_MAP}.get("translationProcessor"))]]></initialValueExpression>
+	</variable>
+	<group name="Virtual_group" isStartNewPage="true" isResetPageNumber="true">
+		<groupExpression><![CDATA[$F{PRODUCTID}+$F{U_SUPPLIER_REF}+$F{U_MARKET_NUMBER}+$F{SUPPLIER_ERPCODEDESC}]]></groupExpression>
+		<groupHeader>
+			<band height="215" splitType="Stretch">
+				<textField isBlankWhenNull="false">
+					<reportElement key="textField" x="0" y="106" width="555" height="20" uuid="08363b29-e515-425d-b015-82c93c8a0332"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Product Description : "+($F{PRODUCT_ERPCODEDESC}==null?"":
+($V{processor}!=null?
+    $V{processor}.translate($F{PRODUCT_ERPCODEDESC},$P{langue}):
+    $F{PRODUCT_ERPCODEDESC}))]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="false">
+					<reportElement key="textField" x="0" y="126" width="555" height="20" uuid="b4c23b9a-7676-4fc4-a6cf-2450ceed3427"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Pre-Approval Product ID : "+($F{PRODUCT_ERPCODEID}==null?"":$F{PRODUCT_ERPCODEID})]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="false">
+					<reportElement key="textField" x="0" y="146" width="555" height="20" uuid="33af3f22-a639-4812-aaa9-dcad33ad58de"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Danone Sample Grouping Number : "+($F{U_SUPPLIER_REF}==null?"":$F{U_SUPPLIER_REF})]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="false">
+					<reportElement key="textField" x="0" y="166" width="555" height="20" uuid="255e981f-6f84-4fc8-b492-2ea7a95d9eed"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Market Number : "+($F{U_MARKET_NUMBER}==null?"":$F{U_MARKET_NUMBER})]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="false">
+					<reportElement key="textField" x="0" y="186" width="555" height="20" uuid="ec81338e-a714-4ad4-88d0-7404c4ce3075"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Supplier : "+($F{SUPPLIER_ERPCODEDESC}==null?"":$F{SUPPLIER_ERPCODEDESC})]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement key="staticText" x="145" y="12" width="253" height="20" uuid="1f55635e-6b3d-41d3-a82b-6211f16d2141"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Tahoma" size="12" isBold="true" pdfFontName="tahomabd.ttf"/>
+					</textElement>
+					<text><![CDATA[RECORD SHEET]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText" x="145" y="52" width="253" height="20" uuid="5a007026-1248-4d1a-9877-8d35f9760982"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Tahoma" size="12" isBold="true" pdfFontName="tahomabd.ttf"/>
+					</textElement>
+					<text><![CDATA[PRE-APPROVAL NOTIFICATION]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText" x="468" y="2" width="87" height="20" uuid="c3263cac-28f8-4ded-80fb-51e0cb871773"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="true" pdfFontName="tahomabd.ttf"/>
+					</textElement>
+					<text><![CDATA[B FR SQ 063]]></text>
+				</staticText>
+				<textField isBlankWhenNull="false">
+					<reportElement key="textField" x="0" y="52" width="132" height="20" uuid="481c85e2-1274-4248-bcb6-20a8ecb2b9b5"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($F{DEPARTMENTDESC}==null?"":($V{processor}!=null?
+    $V{processor}.translate($F{DEPARTMENTDESC},$P{langue}):
+    $F{DEPARTMENTDESC}))]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement key="staticText-3" x="468" y="52" width="32" height="20" uuid="b9553147-b739-4631-98f9-476662693f82"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="true" pdfFontName="tahomabd.ttf"/>
+					</textElement>
+					<text><![CDATA[REV : ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-4" x="500" y="52" width="55" height="20" uuid="5a6f104c-36db-46e2-9657-279876ddb7a3"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="false" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<text><![CDATA[02]]></text>
+				</staticText>
+				<textField isBlankWhenNull="false">
+					<reportElement key="textField-4" x="500" y="72" width="19" height="20" uuid="63e605b1-7298-427c-b871-1771bda333bf"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="false" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{PAGE_NUMBER}+" /"]]></textFieldExpression>
+				</textField>
+				<textField evaluationTime="Group" evaluationGroup="Virtual_group" isBlankWhenNull="false">
+					<reportElement key="textField-5" x="518" y="72" width="37" height="20" uuid="19180f26-557b-42d9-bbc4-53d289b92624"/>
+					<box leftPadding="2"/>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="false" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{PAGE_NUMBER}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="false">
+					<reportElement key="textField-6" x="468" y="72" width="32" height="20" uuid="a1860a18-f970-4fda-b305-0259f79ee25c"/>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="true" pdfFontName="tahomabd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Page : "+$V{PAGE_NUMBER}+" /"]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="115" splitType="Stretch">
+				<subreport isUsingCache="true">
+					<reportElement key="subreport" x="0" y="0" width="555" height="20" uuid="905d232a-ba2e-4d96-b1ea-caffde086cad"/>
+					<subreportParameter name="batch_list_condsql">
+						<subreportParameterExpression><![CDATA[$P{batch_list_condsql}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="produit">
+						<subreportParameterExpression><![CDATA[$F{PRODUCTID}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="supplier_ref">
+						<subreportParameterExpression><![CDATA[$F{U_SUPPLIER_REF}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="market_num">
+						<subreportParameterExpression><![CDATA[$F{U_MARKET_NUMBER}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="supplier_desc">
+						<subreportParameterExpression><![CDATA[$F{SUPPLIER_ERPCODEDESC}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/Pre_Approval_Notification_SR1_EN.jasper"]]></subreportExpression>
+				</subreport>
+				<subreport isUsingCache="true">
+					<reportElement key="subreport" positionType="Float" x="0" y="32" width="555" height="19" uuid="55811994-ca6f-4d2f-b2ee-c52cac24406e"/>
+					<subreportParameter name="batch_list_condsql">
+						<subreportParameterExpression><![CDATA[$P{batch_list_condsql}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="produit">
+						<subreportParameterExpression><![CDATA[$F{PRODUCTID}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="supplier_ref">
+						<subreportParameterExpression><![CDATA[$F{U_SUPPLIER_REF}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="market_num">
+						<subreportParameterExpression><![CDATA[$F{U_MARKET_NUMBER}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="supplier_desc">
+						<subreportParameterExpression><![CDATA[$F{SUPPLIER_ERPCODEDESC}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="processor">
+						<subreportParameterExpression><![CDATA[$V{processor}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="langue">
+						<subreportParameterExpression><![CDATA[$P{langue}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/Pre_Approval_Notification_SR2_EN.jasper"]]></subreportExpression>
+				</subreport>
+				<staticText>
+					<reportElement key="staticText" positionType="Float" x="427" y="95" width="128" height="20" uuid="7f0a0ff2-95e9-4a1d-8a57-a5df5d9189ce"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="true" pdfFontName="tahomabd.ttf"/>
+					</textElement>
+					<text><![CDATA[Visa :]]></text>
+				</staticText>
+				<textField pattern="dd/MM/yyyy HH:mm:ss" isBlankWhenNull="false">
+					<reportElement key="textField" positionType="Float" x="459" y="75" width="96" height="20" uuid="763f7a79-425c-4919-95c9-a1242e03180e">
+						<printWhenExpression><![CDATA[new Boolean($V{processor}!=null)]]></printWhenExpression>
+					</reportElement>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2(new java.util.Date(), (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement key="staticText" positionType="Float" x="0" y="75" width="111" height="20" uuid="c641c890-328a-4f02-ac05-7f22664513d1"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="true" pdfFontName="tahomabd.ttf"/>
+					</textElement>
+					<text><![CDATA[Quality Department :]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText" positionType="Float" x="0" y="95" width="38" height="20" uuid="ade920fc-1543-49a2-b68f-1abd698d823a"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="true" pdfFontName="tahomabd.ttf"/>
+					</textElement>
+					<text><![CDATA[Name :]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText" positionType="Float" x="111" y="75" width="93" height="20" uuid="1b3eecd7-8744-41d6-8860-5d53c58d0712"/>
+					<textElement verticalAlignment="Middle"/>
+					<text><![CDATA[Filière Matière Première]]></text>
+				</staticText>
+				<textField isBlankWhenNull="false">
+					<reportElement key="textField-2" positionType="Float" x="38" y="95" width="166" height="20" uuid="d756d9fe-d667-4e13-8c77-98f45aaf532d">
+						<printWhenExpression><![CDATA[$F{CONTACT} != null]]></printWhenExpression>
+					</reportElement>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{CONTACT}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement key="staticText-2" positionType="Float" x="427" y="75" width="32" height="20" uuid="3b578b09-0969-48d3-b18d-a6aa1602b3a4"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" isBold="true" pdfFontName="tahomabd.ttf"/>
+					</textElement>
+					<text><![CDATA[Date : ]]></text>
+				</staticText>
+				<textField pattern="MM/dd/yyyy HH:mm:ss" isBlankWhenNull="false">
+					<reportElement key="textField-3" positionType="Float" x="459" y="75" width="96" height="20" uuid="b96ccbe6-fbed-408b-b58f-65fafbe8a592">
+						<printWhenExpression><![CDATA[new Boolean($V{processor}==null)]]></printWhenExpression>
+					</reportElement>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2(new java.util.Date(), (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band splitType="Stretch"/>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

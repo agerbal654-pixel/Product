@@ -1,0 +1,798 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2022-06-09T19:03:50 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ELN-Worklist_SR_X" pageWidth="1600" pageHeight="842" columnWidth="1600" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" isIgnorePagination="true" uuid="d6df9427-4941-49b2-b8f8-6f844b719030">
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="DANONEWORLD_DEV"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="net.sf.jasperreports.export.xls.white.page.background" value="false"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<style name="Crosstab_CH" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+			<topPen lineWidth="0.5" lineColor="#000000"/>
+			<leftPen lineWidth="0.5" lineColor="#000000"/>
+			<bottomPen lineWidth="0.5" lineColor="#000000"/>
+			<rightPen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="Crosstab_CG" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+			<topPen lineWidth="0.5" lineColor="#000000"/>
+			<leftPen lineWidth="0.5" lineColor="#000000"/>
+			<bottomPen lineWidth="0.5" lineColor="#000000"/>
+			<rightPen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="Crosstab_CT" mode="Opaque" backcolor="#005FB3">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+			<topPen lineWidth="0.5" lineColor="#000000"/>
+			<leftPen lineWidth="0.5" lineColor="#000000"/>
+			<bottomPen lineWidth="0.5" lineColor="#000000"/>
+			<rightPen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="Crosstab_CD" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+			<topPen lineWidth="0.5" lineColor="#000000"/>
+			<leftPen lineWidth="0.5" lineColor="#000000"/>
+			<bottomPen lineWidth="0.5" lineColor="#000000"/>
+			<rightPen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<parameter name="param1" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="startdate" class="java.util.Date">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="enddate" class="java.util.Date">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="paramlists" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sampletypes" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="KeyIdListMod" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{param1} == null || $P{param1}.trim().equals("''") || $P{param1}.trim().equals("") ? " " :
+" and s_qcbatch.s_qcbatchid = '"+$P{param1}+"' "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="startdatecond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{startdate} == null || $P{startdate}.toString().trim().equals("") ? " " :
+" And trunc(s_sample.duedt) >= to_date('" +new SimpleDateFormat("dd/MM/yy").format($P{startdate})+"','dd/MM/yy') "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="enddatecond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{enddate} == null || $P{enddate}.toString().trim().equals("") ? " " :
+" And trunc(s_sample.duedt) <= to_date('" +new SimpleDateFormat("dd/MM/yy").format($P{enddate})+"','dd/MM/yy') "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="paramlistscond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{paramlists} == null || $P{paramlists}.trim().equals("''") || $P{paramlists}.trim().equals("") ? " " :
+" And SDIDATA.paramlistid in (" + $P{paramlists}.replaceAll("%3B", "','").replaceAll(";","','") + ") "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sampletypescond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{sampletypes} == null || $P{sampletypes}.trim().equals("''") || $P{sampletypes}.trim().equals("") ? " " :
+" And S_SAMPLE.Sampletypeid in (" + $P{sampletypes}.replaceAll("%3B", "','").replaceAll(";","','") + ") "]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select
+isnull(specparamitems.u_prep_code,' ') AS "U_PREP_CODE",
+s_qcbatch.s_qcbatchid AS S_QCBATCHID
+,case when S_SAMPLE.Sampletypeid = 'Production Sample' then s_samplepoint.u_erp_code else ' ' end PRODUCTIONLINE
+,s_sampleid as S_SAMPLEID
+
+,case 	when S_SAMPLE.Sampletypeid = 'Production Sample' then isnull(s_product.productdesc,' ')
+      		when S_SAMPLE.Sampletypeid like s_samplepoint.u_label then 'Facility point'
+      		else isnull(s_sample.sampledesc,' ') end NAME
+      
+,isnull(s_batch.u_workorderid,' ')      AS       PONUMBER
+,isnull(s_sample.Productid,' ' )  		AS        SKU
+,isnull(s_batch.u_erp_code,' ')           AS        BATCHNUMBER
+,isnull(U_pallet.ssccnumber,' ')         AS        SSCCNUMBER
+,isnull(s_sample.u_first_carton,' ')		AS        NUM
+,isnull(param.paramdesc,' ')              AS        PARAMETER
+,isnull(sdidataitem.displayunits,' ')   AS        UNIT
+,isnull(sdidataitem.displayvalue,' ')   AS        Result
+,isnull(S_SAMPLE.Sampletypeid,' ')   AS        "S_SAMPLE.Sampletypeid"
+
+,case 	when S_SAMPLE.Sampletypeid = 'Production Sample' then 1
+      		when S_SAMPLE.Sampletypeid like 'Environment%' then 2
+      		when S_SAMPLE.Sampletypeid = 'Composite Sample' then 3
+      		when S_SAMPLE.Sampletypeid like 'Monitoring%' then 4
+      		when S_SAMPLE.Sampletypeid like 'Plant water%' then 5
+      		when S_SAMPLE.Sampletypeid = 'Retain Sample' then 6
+      		when S_SAMPLE.Sampletypeid like 'Reception%' then 7
+      		else 8 end Orde
+      		
+,isnull(sdidataitem.displayvalue,' ') + ' ' + isnull(sdidataitem.displayunits,' ')as "value-unit"
+
+From s_qcbatch
+JOIN S_QCBATCHITEM ON S_QCBATCHITEM.S_QCBATCHID=S_QCBATCH.S_QCBATCHID
+JOIN SDIDATA ON SDIDATA.S_QCBATCHITEMID=S_QCBATCHITEM.S_QCBATCHITEMID
+             and SDIDATA.S_QCBATCHID=S_QCBATCHITEM.S_QCBATCHID
+             and SDIDATA.SDCID = 'Sample'
+JOIN S_SAMPLE ON S_SAMPLE.S_SAMPLEID = SDIDATA.KEYID1
+Left Join s_product ON s_product.s_productid = s_sample.productid
+                    AND s_product.s_productversionid = s_sample.productversionid
+Left Join s_batch on s_batch.s_batchid = s_sample.batchid
+LEFT JOIN u_pallet ON u_pallet.u_palletid = s_sample.u_palletid
+Left join s_samplepoint On s_samplepoint.s_samplepointid = s_sample.samplepointid
+Join Sdidataitem     On Sdidataitem.Sdcid = sdidata.sdcid
+                          And Sdidataitem.Keyid1 = Sdidata.Keyid1
+                          And Sdidataitem.Paramlistid = Sdidata.Paramlistid
+                          And Sdidataitem.Paramlistversionid = Sdidata.Paramlistversionid
+                          And Sdidataitem.Variantid = Sdidata.Variantid
+                          And sdidataitem.dataset = sdidata.dataset
+
+join param on param.paramid = Sdidataitem.Paramid
+LEFT JOIN sdidataitemspec sdis ON  Sdidataitem.keyid1 = sdis.keyid1
+                               AND Sdidataitem.paramlistid = sdis.paramlistid
+                               AND Sdidataitem.paramlistversionid = sdis.paramlistversionid
+                               AND Sdidataitem.variantid = sdis.variantid
+                               AND Sdidataitem.dataset = sdis.dataset
+                               AND Sdidataitem .paramid = sdis.paramid
+                               AND Sdidataitem.paramtype = sdis.paramtype
+                               AND Sdidataitem.replicateid = sdis.replicateid
+                               AND sdis.sdcid='Sample'
+
+           --Lien vers SPECPARAMITEMS
+  left Join Specparamitems
+    On sdis.Specid = Specparamitems.Specid
+    And sdis.Specversionid = Specparamitems.Specversionid
+    And sdis.Paramid=Specparamitems.Paramid
+    And sdis.Paramtype=Specparamitems.Paramtype
+    And ( (      sdis.Paramlistid=Specparamitems.Paramlistid
+            And sdis.Paramlistversionid=Specparamitems.Paramlistversionid
+            And sdis.Variantid = Specparamitems.Variantid
+            And (Specparamitems.Allowanyparamlistflag Is Null or Specparamitems.Allowanyparamlistflag = 'N') )
+      Or(     sdis.Paramlistid=Specparamitems.Paramlistid
+            And sdis.Variantid = Specparamitems.Variantid
+            And Specparamitems.Allowanyparamlistflag = 'V' )
+      Or Specparamitems.Allowanyparamlistflag = 'Y' )
+
+Where 1=1
+$P!{KeyIdListMod}
+$P!{startdatecond}
+$P!{enddatecond}
+$P!{paramlistscond}
+$P!{sampletypescond}
+--and s_qcbatch.s_qcbatchid = '1909122520002' 
+--And cast (s_sample.duedt as date) >= cast('2010-10-08 13:43:29.000' as date) 
+--And cast(s_sample.duedt as date) <= cast ('2010-10-11 10:20:13.000' as date) 
+--And SDIDATA.paramlistid in ('Alkaline Phosphatase') 
+--And S_SAMPLE.Sampletypeid in ('BLOOD') 
+
+order by S_QCBATCHITEM.usersequence,Orde,s_sampleid]]>
+	</queryString>
+	<field name="U_PREP_CODE" class="java.lang.String"/>
+	<field name="S_QCBATCHID" class="java.lang.String"/>
+	<field name="PRODUCTIONLINE" class="java.lang.String"/>
+	<field name="S_SAMPLEID" class="java.lang.String"/>
+	<field name="NAME" class="java.lang.String"/>
+	<field name="PONUMBER" class="java.lang.String"/>
+	<field name="SKU" class="java.lang.String"/>
+	<field name="BATCHNUMBER" class="java.lang.String"/>
+	<field name="SSCCNUMBER" class="java.lang.String"/>
+	<field name="NUM" class="java.lang.String"/>
+	<field name="PARAMETER" class="java.lang.String"/>
+	<field name="UNIT" class="java.lang.String"/>
+	<field name="Result" class="java.lang.String"/>
+	<field name="S_SAMPLE.Sampletypeid" class="java.lang.String"/>
+	<field name="Orde" class="java.lang.Integer"/>
+	<field name="value-unit" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<columnHeader>
+		<band height="12"/>
+	</columnHeader>
+	<summary>
+		<band height="100">
+			<crosstab>
+				<reportElement stretchType="RelativeToTallestObject" x="0" y="0" width="1090" height="100" uuid="5554a32f-0023-4b8c-be64-8ca8d9e1a7af">
+					<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.VerticalRowLayout"/>
+					<property name="com.jaspersoft.studio.crosstab.style.header" value="Crosstab_CH"/>
+					<property name="com.jaspersoft.studio.crosstab.style.group" value="Crosstab_CG"/>
+					<property name="com.jaspersoft.studio.crosstab.style.total" value="Crosstab_CT"/>
+					<property name="com.jaspersoft.studio.crosstab.style.detail" value="Crosstab_CD"/>
+				</reportElement>
+				<crosstabHeaderCell>
+					<cellContents>
+						<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.HorizontalRowLayout"/>
+						<staticText>
+							<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="125" height="80" uuid="7fc6dc6e-5c5c-413f-8b51-0965bd169e9d"/>
+							<box>
+								<pen lineWidth="0.5" lineStyle="Solid"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial" size="8" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Production Line]]></text>
+						</staticText>
+						<staticText>
+							<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="125" y="0" width="120" height="80" uuid="7cb3f053-3c23-43e6-8e3b-378a3957b617"/>
+							<box>
+								<pen lineWidth="0.5" lineStyle="Solid"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial" size="8" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Sample ID]]></text>
+						</staticText>
+						<staticText>
+							<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="245" y="0" width="120" height="80" uuid="89ac3300-4edb-4a57-a588-1c9351ee5c51"/>
+							<box>
+								<pen lineWidth="0.5" lineStyle="Solid"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial" size="8" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Name]]></text>
+						</staticText>
+						<staticText>
+							<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="365" y="0" width="120" height="80" uuid="2caa2722-cbd6-4be4-8920-472804b79aae"/>
+							<box>
+								<pen lineWidth="0.5" lineStyle="Solid"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial" size="8" isBold="true"/>
+							</textElement>
+							<text><![CDATA[PO Number]]></text>
+						</staticText>
+						<staticText>
+							<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="485" y="0" width="120" height="80" uuid="c80491d6-55cc-4b83-a46e-0adcf85e5eb9"/>
+							<box>
+								<pen lineWidth="0.5" lineStyle="Solid"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial" size="8" isBold="true"/>
+							</textElement>
+							<text><![CDATA[SKU]]></text>
+						</staticText>
+						<staticText>
+							<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="605" y="0" width="120" height="80" uuid="553a16e0-085a-4841-9a70-0b042e4f8dee"/>
+							<box>
+								<pen lineWidth="0.5" lineStyle="Solid"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial" size="8" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Batch Number]]></text>
+						</staticText>
+						<staticText>
+							<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="725" y="0" width="120" height="80" uuid="44d46895-8e86-4131-9bff-e97101d29dc4"/>
+							<box>
+								<pen lineWidth="0.5" lineStyle="Solid"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial" size="8" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Sscc Number]]></text>
+						</staticText>
+						<staticText>
+							<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="845" y="0" width="120" height="80" uuid="81bc2941-8dc1-4178-ba2f-7b94c57ceae9"/>
+							<box>
+								<pen lineWidth="0.5" lineStyle="Solid"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial" size="8" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Num]]></text>
+						</staticText>
+					</cellContents>
+				</crosstabHeaderCell>
+				<rowGroup name="PRODUCTIONLINE" width="125">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{PRODUCTIONLINE}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents mode="Opaque" style="Crosstab_CH">
+							<textField>
+								<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="125" height="20" uuid="8aa933e2-f4e9-4cad-865e-36b9b0687baa"/>
+								<box>
+									<pen lineWidth="0.5"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Arial" size="8"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{PRODUCTIONLINE}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents>
+							<staticText>
+								<reportElement x="0" y="0" width="-2147483648" height="-2147483648" uuid="e7571302-1553-4ccc-a3cb-a4505a7a6682"/>
+								<text><![CDATA[Total PRODUCTIONLINE]]></text>
+							</staticText>
+						</cellContents>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="S_SAMPLEID" width="120">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{S_SAMPLEID}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents mode="Opaque" style="Crosstab_CH">
+							<textField>
+								<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="120" height="20" uuid="06f81907-ef8e-4434-8808-92b1f46b9111"/>
+								<box>
+									<pen lineWidth="0.5"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Arial" size="8"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{S_SAMPLEID}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents>
+							<staticText>
+								<reportElement x="0" y="0" width="-2147483648" height="-2147483648" uuid="ec6b852b-134b-4442-b8bd-44f53752fecc"/>
+								<text><![CDATA[Total S_SAMPLEID]]></text>
+							</staticText>
+						</cellContents>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="NAME" width="120">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{NAME}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents mode="Opaque" style="Crosstab_CH">
+							<textField>
+								<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="120" height="20" uuid="73a0e876-e0f6-45ae-936b-ce089a76faba"/>
+								<box>
+									<pen lineWidth="0.5"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Arial" size="8"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{NAME}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents>
+							<staticText>
+								<reportElement x="0" y="0" width="-2147483648" height="-2147483648" uuid="f5916023-f877-41d7-8d04-b8f971439e85"/>
+								<text><![CDATA[Total NAME]]></text>
+							</staticText>
+						</cellContents>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="PONUMBER" width="120">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{PONUMBER}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents mode="Opaque" style="Crosstab_CH">
+							<textField>
+								<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="120" height="20" uuid="b61801dd-cf0a-44f6-b304-b70d382a050f"/>
+								<box>
+									<pen lineWidth="0.5"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Arial" size="8"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{PONUMBER}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents>
+							<staticText>
+								<reportElement x="0" y="0" width="-2147483648" height="-2147483648" uuid="784a2a8f-eff4-43a2-a030-ae5ed961a7da"/>
+								<text><![CDATA[Total PONUMBER]]></text>
+							</staticText>
+						</cellContents>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="SKU" width="120">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{SKU}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents mode="Opaque" style="Crosstab_CH">
+							<textField>
+								<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="120" height="20" uuid="6d4afb2e-fb97-4aef-a82d-e196ff2ca274"/>
+								<box>
+									<pen lineWidth="0.5"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Arial" size="8"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{SKU}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents>
+							<staticText>
+								<reportElement x="0" y="0" width="-2147483648" height="-2147483648" uuid="43b33d21-1aaa-4384-85e2-45b4d4191f43"/>
+								<text><![CDATA[Total SKU]]></text>
+							</staticText>
+						</cellContents>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="BATCHNUMBER" width="120">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{BATCHNUMBER}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents mode="Opaque" style="Crosstab_CH">
+							<textField>
+								<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="120" height="20" uuid="13b12f2f-4bc9-4c22-a3ab-c325892b1e9f"/>
+								<box>
+									<pen lineWidth="0.5"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Arial" size="8"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{BATCHNUMBER}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents>
+							<staticText>
+								<reportElement x="0" y="0" width="-2147483648" height="-2147483648" uuid="5f811cbc-f437-4c94-bad0-886f3ddeffd4"/>
+								<text><![CDATA[Total BATCHNUMBER]]></text>
+							</staticText>
+						</cellContents>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="SSCCNUMBER" width="120">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{SSCCNUMBER}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents mode="Opaque" style="Crosstab_CH">
+							<textField>
+								<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="120" height="20" uuid="764d7c08-8688-4b5e-b0a5-5956fe8250a3"/>
+								<box>
+									<pen lineWidth="0.5"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Arial" size="8"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{SSCCNUMBER}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents>
+							<staticText>
+								<reportElement x="0" y="0" width="-2147483648" height="-2147483648" uuid="42b109f9-365b-4d65-806e-ced8f78f4c01"/>
+								<text><![CDATA[Total SSCCNUMBER]]></text>
+							</staticText>
+						</cellContents>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="NUM" width="120">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{NUM}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents mode="Opaque" style="Crosstab_CH">
+							<textField>
+								<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="120" height="20" uuid="f5dd55fe-80e6-4760-afb2-afce0120ba66"/>
+								<box>
+									<pen lineWidth="0.5"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Arial" size="8"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{NUM}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents>
+							<staticText>
+								<reportElement x="0" y="0" width="-2147483648" height="-2147483648" uuid="b7a58cef-deac-49ce-983f-8705849e6890"/>
+								<text><![CDATA[Total NUM]]></text>
+							</staticText>
+						</cellContents>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<columnGroup name="PARAMETER" height="60">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{PARAMETER}]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents mode="Opaque" style="Crosstab_CH">
+							<textField>
+								<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="120" height="60" uuid="93ffffba-6381-4980-a4a2-4e8d1a05e9ed"/>
+								<box>
+									<pen lineWidth="0.5"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Arial" size="8"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{PARAMETER}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents>
+							<staticText>
+								<reportElement x="0" y="0" width="-2147483648" height="-2147483648" uuid="aec23723-7bec-49e7-be73-1475df847a7a"/>
+								<text><![CDATA[Total PARAMETER]]></text>
+							</staticText>
+						</cellContents>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<columnGroup name="U_PREP_CODE" height="20">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{U_PREP_CODE}]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents mode="Opaque" style="Crosstab_CH">
+							<textField>
+								<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="120" height="20" uuid="aaad1469-e199-4741-aba1-24edcdc1f54c"/>
+								<box>
+									<pen lineWidth="0.5"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Arial" size="8"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{U_PREP_CODE}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents>
+							<staticText>
+								<reportElement x="0" y="0" width="-2147483648" height="-2147483648" uuid="2fc98eec-3b8c-424f-acad-2913709d2075"/>
+								<text><![CDATA[Total U_PREP_CODE]]></text>
+							</staticText>
+						</cellContents>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<measure name="value-unit_MEASURE" class="java.lang.String">
+					<measureExpression><![CDATA[$F{value-unit}]]></measureExpression>
+				</measure>
+				<crosstabCell width="120" height="20">
+					<cellContents mode="Opaque" style="Crosstab_CD">
+						<textField>
+							<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="120" height="20" uuid="024dcc03-97de-4206-a304-89089898134d"/>
+							<box>
+								<pen lineWidth="0.5"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Arial" size="8"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{value-unit_MEASURE} == null ? ' ' : $V{value-unit_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" columnTotalGroup="PARAMETER">
+					<cellContents mode="Opaque" style="Crosstab_CT">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" forecolor="#FFFFFF" uuid="de714491-3540-49e5-9ee5-93d18104c66e"/>
+							<textFieldExpression><![CDATA[$V{value-unit_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" columnTotalGroup="U_PREP_CODE">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="54ad80ef-401c-44bc-a5eb-a995340f784e"/>
+							<textFieldExpression><![CDATA[$V{value-unit_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="PRODUCTIONLINE">
+					<cellContents mode="Opaque" style="Crosstab_CT">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" forecolor="#FFFFFF" uuid="6eda07fd-04a0-4947-8249-f345a2fa8dde"/>
+							<textFieldExpression><![CDATA[$V{value-unit_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="PRODUCTIONLINE" columnTotalGroup="PARAMETER">
+					<cellContents mode="Opaque" style="Crosstab_CT">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" forecolor="#FFFFFF" uuid="8cc248d3-3846-4472-a111-41dd4b43dfe9"/>
+							<textFieldExpression><![CDATA[$V{value-unit_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="PRODUCTIONLINE" columnTotalGroup="U_PREP_CODE">
+					<cellContents mode="Opaque" style="Crosstab_CT">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" forecolor="#FFFFFF" uuid="8371e611-b9d8-4317-9a59-e054ccf74252"/>
+							<textFieldExpression><![CDATA[$V{value-unit_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="S_SAMPLEID">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="302d4b82-6eb2-47f1-b7fb-dcccfbaf9065"/>
+							<textFieldExpression><![CDATA[$V{value-unit_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="S_SAMPLEID" columnTotalGroup="PARAMETER">
+					<cellContents mode="Opaque" style="Crosstab_CT">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" forecolor="#FFFFFF" uuid="eddfb1bd-a84c-4500-8411-6c3beca73802"/>
+							<textFieldExpression><![CDATA[$V{value-unit_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="S_SAMPLEID" columnTotalGroup="U_PREP_CODE">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="7663baa1-48b9-4a1c-9ef4-2976294d1c94"/>
+							<textFieldExpression><![CDATA[$V{value-unit_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="NAME">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="af6ce63c-3a0f-4290-81f2-21afb197f252"/>
+							<textFieldExpression><![CDATA[$V{value-unit_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="NAME" columnTotalGroup="PARAMETER">
+					<cellContents mode="Opaque" style="Crosstab_CT">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" forecolor="#FFFFFF" uuid="87c4cb3b-cefa-4cec-b699-aeb14315197a"/>
+							<textFieldExpression><![CDATA[$V{value-unit_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="NAME" columnTotalGroup="U_PREP_CODE">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="d282af7b-525b-4a9e-a305-e0b2431ae014"/>
+							<textFieldExpression><![CDATA[$V{value-unit_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="PONUMBER">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="d61bc73f-6ebe-49f8-af97-c7e7c7734d86"/>
+							<textFieldExpression><![CDATA[$V{value-unit_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="PONUMBER" columnTotalGroup="PARAMETER">
+					<cellContents mode="Opaque" style="Crosstab_CT">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" forecolor="#FFFFFF" uuid="9ceab618-1826-457e-90cb-380e9937f9b8"/>
+							<textFieldExpression><![CDATA[$V{value-unit_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="PONUMBER" columnTotalGroup="U_PREP_CODE">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="60834297-9460-437f-8836-d9ce3dd3c468"/>
+							<textFieldExpression><![CDATA[$V{value-unit_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="SKU">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="80e322ad-985c-4bc5-82d2-182ff69b4d05"/>
+							<textFieldExpression><![CDATA[$V{value-unit_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="SKU" columnTotalGroup="PARAMETER">
+					<cellContents mode="Opaque" style="Crosstab_CT">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" forecolor="#FFFFFF" uuid="c7899812-8278-44e2-8e08-9fe6fac23935"/>
+							<textFieldExpression><![CDATA[$V{value-unit_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="SKU" columnTotalGroup="U_PREP_CODE">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="ff81a54c-fdf5-4d98-97ab-89eddd8c3bca"/>
+							<textFieldExpression><![CDATA[$V{value-unit_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="BATCHNUMBER">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="dd33969d-6efd-4c9e-b5cb-90ab7cdc3360"/>
+							<textFieldExpression><![CDATA[$V{value-unit_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="BATCHNUMBER" columnTotalGroup="PARAMETER">
+					<cellContents mode="Opaque" style="Crosstab_CT">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" forecolor="#FFFFFF" uuid="7f5fa02a-df4e-49a9-a47a-d87f2df7ef97"/>
+							<textFieldExpression><![CDATA[$V{value-unit_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="BATCHNUMBER" columnTotalGroup="U_PREP_CODE">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="7987fa10-f052-46a5-aa9b-b54b417cc129"/>
+							<textFieldExpression><![CDATA[$V{value-unit_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="SSCCNUMBER">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="6dffd536-8d4d-4455-b2bd-ed5e8952f671"/>
+							<textFieldExpression><![CDATA[$V{value-unit_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="SSCCNUMBER" columnTotalGroup="PARAMETER">
+					<cellContents mode="Opaque" style="Crosstab_CT">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" forecolor="#FFFFFF" uuid="91a6e888-4b5f-4010-a6f8-1f22c372173d"/>
+							<textFieldExpression><![CDATA[$V{value-unit_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="SSCCNUMBER" columnTotalGroup="U_PREP_CODE">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="0467756a-2d6b-419a-bc01-0d3b1ea8a9f1"/>
+							<textFieldExpression><![CDATA[$V{value-unit_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="NUM">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="8f18c789-b77d-44cc-b324-efd6437685b0"/>
+							<textFieldExpression><![CDATA[$V{value-unit_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="NUM" columnTotalGroup="PARAMETER">
+					<cellContents mode="Opaque" style="Crosstab_CT">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" forecolor="#FFFFFF" uuid="7b7c46b0-d59c-41a9-950e-99829db2ea60"/>
+							<textFieldExpression><![CDATA[$V{value-unit_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="60" height="20" rowTotalGroup="NUM" columnTotalGroup="U_PREP_CODE">
+					<cellContents mode="Opaque" style="Crosstab_CG">
+						<textField>
+							<reportElement x="0" y="0" width="60" height="20" uuid="25c7a3e4-27cb-4fb0-99bb-07cfdeb36881"/>
+							<textFieldExpression><![CDATA[$V{value-unit_MEASURE}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+			</crosstab>
+		</band>
+	</summary>
+</jasperReport>

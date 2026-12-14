@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2022-02-01T12:45:48 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="BatchRecord" pageWidth="710" pageHeight="842" columnWidth="654" leftMargin="28" rightMargin="28" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="0f499e64-71aa-40e1-b777-359bc9245f77">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="DANONEWORLD"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="0"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="1000"/>
+	<property name="com.jaspersoft.studio.property.dataset.dialog.DatasetDialog.sash.w1" value="847"/>
+	<property name="com.jaspersoft.studio.property.dataset.dialog.DatasetDialog.sash.w2" value="142"/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\Users\\dsoares\\JaspersoftWorkspace\\LabVantage\\DANONEWORLD\\DUMEX_BatchRecord"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_CurrentUser" class="java.lang.String">
+		<parameterDescription><![CDATA[]]></parameterDescription>
+		<defaultValueExpression><![CDATA["ad3"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="param1" class="java.lang.String">
+		<parameterDescription><![CDATA[Batch ID]]></parameterDescription>
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT distinct 
+		pro.u_producttype as "PRODUCT_TYPE",
+        pro.productdesc as "PRODUCT_DESCRIPTION",
+        bat.batchdesc as "BATCH_DESCRIPTION",
+        bat.u_erp_code as "LOCAL_ERP_NUMBER",
+        bat.batchdt as "BATCH_DATE",
+        bat.u_supplierlotnumber as "SUPPLIER_LOT_NUMBER",
+        CASE
+          WHEN (bat.batchstatus = 'A') THEN 'Approved'
+          WHEN (bat.batchstatus = 'AD') THEN 'Awainting Decision'
+          WHEN (bat.batchstatus = 'AWD') THEN 'Approved With Derogation'
+          WHEN (bat.batchstatus = 'AWC') THEN 'Approved With Constraint'
+          WHEN (bat.batchstatus = 'C') THEN 'Cancelled'
+          WHEN (bat.batchstatus = 'IP') THEN 'InProgress'
+          WHEN (bat.batchstatus = 'O') THEN 'Open'
+          WHEN (bat.batchstatus = 'P') THEN 'Planned'
+        END as "BATCH_STATUS",
+        bat.u_decision_date as "DECISION_DATE",
+        bat.SECURITYDEPARTMENT as "SITE",
+        (select case when u_user_cbu like '%B-CN-2300%' then 'Ceci ZHU' when u_user_cbu like '%B-CN-2200%' then 'Jieqing WU' else '' end from sysuser where sysuserid = $P{SAPPHIRE_CurrentUser}) as "SITE_USER"
+
+FROM S_BATCH bat
+
+left join S_product pro on pro.s_productid = bat.productid
+
+WHERE bat.s_batchid = $P{param1}]]>
+	</queryString>
+	<field name="PRODUCT_TYPE" class="java.lang.String"/>
+	<field name="PRODUCT_DESCRIPTION" class="java.lang.String"/>
+	<field name="BATCH_DESCRIPTION" class="java.lang.String"/>
+	<field name="LOCAL_ERP_NUMBER" class="java.lang.String"/>
+	<field name="BATCH_DATE" class="java.sql.Timestamp"/>
+	<field name="SUPPLIER_LOT_NUMBER" class="java.lang.String"/>
+	<field name="BATCH_STATUS" class="java.lang.String"/>
+	<field name="DECISION_DATE" class="java.sql.Timestamp"/>
+	<field name="SITE" class="java.lang.String"/>
+	<field name="SITE_USER" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band height="150" splitType="Stretch">
+			<textField isBlankWhenNull="false">
+				<reportElement key="textField-8" x="0" y="0" width="534" height="50" uuid="1bc401f1-228c-4c24-a95b-627575948013"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="16" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PRODUCT_TYPE} + " Analysis Report"]]></textFieldExpression>
+			</textField>
+			<image hAlign="Right" vAlign="Middle" onErrorType="Blank">
+				<reportElement key="image-1" x="534" y="0" width="120" height="50" uuid="1288cf2d-b39e-46e5-a0e5-21dde51f02c8">
+					<printWhenExpression><![CDATA[new Boolean($F{SITE}.equals("B-CN-SHAN-2200"))]]></printWhenExpression>
+				</reportElement>
+				<imageExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/../images/B-CN-SHAN-2200.png"]]></imageExpression>
+			</image>
+			<image hAlign="Right" vAlign="Middle">
+				<reportElement key="image-2" x="534" y="0" width="120" height="50" uuid="1a57aad3-749a-4ef8-8f92-07f794bb9a94">
+					<printWhenExpression><![CDATA[new Boolean($F{SITE}.equals("S-WW-5002"))]]></printWhenExpression>
+				</reportElement>
+				<imageExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/../images/S-WW-5002.png"]]></imageExpression>
+			</image>
+			<image hAlign="Right" vAlign="Middle">
+				<reportElement key="image-3" x="534" y="0" width="120" height="50" uuid="fdb7d021-25f5-4443-b478-92864de6d73e">
+					<printWhenExpression><![CDATA[new Boolean($F{SITE}.equals("B-RU-4002"))]]></printWhenExpression>
+				</reportElement>
+				<imageExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/../images/B-RU-4002.png"]]></imageExpression>
+			</image>
+			<image hAlign="Right" vAlign="Middle">
+				<reportElement key="image-4" x="534" y="0" width="120" height="50" uuid="874a00c6-79bc-43ca-8c0b-5d8bc39533d1">
+					<printWhenExpression><![CDATA[new Boolean($F{SITE}.equals("M-CN-2101"))]]></printWhenExpression>
+				</reportElement>
+				<imageExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/../images/M-CN-2101.png"]]></imageExpression>
+			</image>
+			<textField isBlankWhenNull="false">
+				<reportElement key="textField-1" x="0" y="51" width="654" height="38" forecolor="#000000" uuid="23f25512-804c-4a5e-a7d9-508488c521c1"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="16" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{BATCH_DESCRIPTION}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-2" positionType="Float" stretchType="RelativeToBandHeight" x="90" y="89" width="162" height="20" forecolor="#3399FF" uuid="1e953d64-226f-48e9-9f67-c48ba0b4faa8"/>
+				<textElement verticalAlignment="Top">
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{LOCAL_ERP_NUMBER}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement key="staticText-3" positionType="Float" stretchType="RelativeToBandHeight" x="0" y="89" width="90" height="20" uuid="7ec9c09a-20f5-4217-950b-782181f805e7"/>
+				<textElement verticalAlignment="Top">
+					<font fontName="Arial" size="11" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Batch No.]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" pattern="dd.MM.yy" isBlankWhenNull="true">
+				<reportElement key="textField-3" positionType="Float" stretchType="RelativeToBandHeight" x="90" y="109" width="162" height="20" forecolor="#3399FF" uuid="298eeb5a-142c-4b82-8e86-db655f1bf878"/>
+				<textElement verticalAlignment="Top">
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($F{BATCH_DATE}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement key="staticText-4" positionType="Float" stretchType="RelativeToBandHeight" x="0" y="109" width="90" height="20" uuid="3084fbfd-c0ca-40c3-82bc-6bad485a1090"/>
+				<textElement verticalAlignment="Top">
+					<font fontName="Arial" size="11" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Product Date:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-6" positionType="Float" stretchType="RelativeToBandHeight" x="301" y="109" width="101" height="20" uuid="cf9bd90a-93a6-478a-91d3-5aff1584625f"/>
+				<textElement verticalAlignment="Top">
+					<font fontName="Arial" size="11" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Supplier No.:]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-5" positionType="Float" stretchType="RelativeToBandHeight" x="402" y="109" width="251" height="20" forecolor="#3399FF" uuid="c2a8334a-0814-4b41-bc5e-a2890e8a5efc"/>
+				<textElement verticalAlignment="Top">
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SUPPLIER_LOT_NUMBER}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement key="staticText-9" positionType="Float" stretchType="RelativeToBandHeight" x="301" y="89" width="101" height="20" uuid="d0493c5d-9f7b-4e75-97e9-a0e8f77ce34a"/>
+				<textElement verticalAlignment="Top">
+					<font fontName="Arial" size="11" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Product Code:]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-9" positionType="Float" stretchType="RelativeToBandHeight" x="402" y="89" width="251" height="20" forecolor="#3399FF" uuid="83069052-fa5b-49eb-bb19-b2d1793e4873"/>
+				<textElement verticalAlignment="Top">
+					<font fontName="Arial" size="11"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PRODUCT_DESCRIPTION}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="100" splitType="Stretch">
+			<subreport isUsingCache="true">
+				<reportElement key="subreport-1" x="0" y="0" width="650" height="100" uuid="be1fca2e-f5d1-48fe-9a68-65ba07930bf3"/>
+				<subreportParameter name="batch">
+					<subreportParameterExpression><![CDATA[$P{param1}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/BatchRecord_SR.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band height="20" splitType="Prevent">
+			<textField isBlankWhenNull="false">
+				<reportElement key="textField-11" x="608" y="5" width="20" height="12" forecolor="#3399FF" uuid="7c0abeb0-ac68-4531-87ec-40c16fc83420"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="10" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report" isBlankWhenNull="false">
+				<reportElement key="textField-12" x="634" y="5" width="20" height="12" forecolor="#3399FF" uuid="b04acf2b-c6d8-454f-beb7-27e0aea55f45"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="10" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement key="staticText-13" x="625" y="5" width="12" height="12" forecolor="#3399FF" uuid="da52326e-10f5-454d-992c-e040d0889a76"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="10" pdfFontName="Helvetica"/>
+				</textElement>
+				<text><![CDATA[/]]></text>
+			</staticText>
+		</band>
+	</pageFooter>
+	<lastPageFooter>
+		<band height="136" splitType="Stretch">
+			<staticText>
+				<reportElement key="staticText-7" positionType="Float" stretchType="RelativeToBandHeight" x="0" y="79" width="153" height="30" uuid="49f75786-857d-4113-9396-4a1b0e89559c"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="12" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Approved By:]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-6" positionType="Float" stretchType="RelativeToBandHeight" x="153" y="79" width="239" height="30" forecolor="#3399FF" uuid="2c409ab1-6182-453b-a904-82406c6fd27f"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" size="12"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SITE_USER}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd.MM.yy" isBlankWhenNull="true">
+				<reportElement key="textField-7" positionType="Float" stretchType="RelativeToBandHeight" x="523" y="79" width="127" height="30" forecolor="#3399FF" uuid="56d72afc-3a01-4c18-b4a9-63973381fa29"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" size="12"/>
+				</textElement>
+				<textFieldExpression><![CDATA[sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($F{DECISION_DATE}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement key="staticText-8" positionType="Float" stretchType="RelativeToBandHeight" x="436" y="79" width="87" height="30" uuid="5462e7a5-bce9-45fd-b587-53d13eb5433e"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="12" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Approved Date:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-10" stretchType="RelativeToBandHeight" x="0" y="1" width="650" height="47" uuid="55b45e73-024f-40ef-95c4-f7a6cbb21a3c"/>
+				<textElement verticalAlignment="Top">
+					<font fontName="Arial" size="12" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Remarks:]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-10" positionType="Float" stretchType="RelativeToBandHeight" x="153" y="49" width="239" height="30" forecolor="#3399FF" uuid="7dc070a7-326e-48a6-a06b-685ed8830664"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" size="12"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{BATCH_STATUS}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement key="staticText-12" x="0" y="49" width="153" height="30" uuid="dd7f01eb-3205-42fd-ae33-d440d490ad3b"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" size="12" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Approval Status:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="false">
+				<reportElement key="textField-13" x="608" y="112" width="20" height="12" forecolor="#3399FF" uuid="edbd8112-3f4c-4054-a486-d476d8bff3a0"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="10" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report" isBlankWhenNull="false">
+				<reportElement key="textField-14" x="634" y="112" width="20" height="12" forecolor="#3399FF" uuid="090a15dc-a724-434e-8a05-fc74bc2cc70e"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="10" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement key="staticText-14" x="625" y="112" width="12" height="12" forecolor="#3399FF" uuid="218363de-c0a6-4c06-aed6-dd25df61cc36"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="10" pdfFontName="Helvetica"/>
+				</textElement>
+				<text><![CDATA[/]]></text>
+			</staticText>
+		</band>
+	</lastPageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

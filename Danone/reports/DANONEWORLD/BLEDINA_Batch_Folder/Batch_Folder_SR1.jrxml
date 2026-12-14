@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Batch_Folder_SR1" language="groovy" pageWidth="802" pageHeight="555" columnWidth="802" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="98284382-b3e4-4baf-a08e-3b8b49945d2f">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<style name="Bledina stat_text" forecolor="#000000" hAlign="Left" vAlign="Middle" isBlankWhenNull="true" fontName="Arial" fontSize="10" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="arialbd.ttf" isPdfEmbedded="false">
+		<box leftPadding="2"/>
+	</style>
+	<parameter name="batch" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="processor" class="sapphire.accessor.TranslationProcessor"/>
+	<parameter name="langue" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[select
+
+SDIDATAITEM.PARAMLISTID
+,PARAM. PARAMDESC
+,SDIDATAITEMSPEC.CONDITION
+,SDIDATAITEM.DATASET
+,SDIDATAITEM.ENTEREDTEXT
+
+from s_sample s_sample
+
+  join s_batch on s_batch.s_batchid = s_sample.batchid
+
+  JOIN SDIDATA SDIDATA
+    ON SDIDATA.KEYID1=S_SAMPLE.S_SAMPLEID and sdidata.sdcid = 'Sample'
+
+  join workitemitem
+    on workitemitem.keyid1=SDIDATA.PARAMLISTID
+    and workitemitem.keyid2=SDIDATA.PARAMLISTVERSIONID
+    and workitemitem.keyid3=SDIDATA.VARIANTID
+    and ((workitemitem.workitemid = '3001-CCP-VIL' and s_batch.securitydepartment = 'B-FR-3001')
+    or (workitemitem.workitemid = '3002-CCP-STV' and s_batch.securitydepartment = 'B-FR-3002')
+    or (workitemitem.workitemid = '3003-CCP-BRV' and s_batch.securitydepartment = 'B-FR-3003')
+    )
+
+  JOIN SDIDATAITEM SDIDATAITEM
+    on SDIDATAITEM.PARAMLISTID=SDIDATA.PARAMLISTID
+    and SDIDATAITEM.PARAMLISTVERSIONID=SDIDATA.PARAMLISTVERSIONID
+    and SDIDATAITEM.VARIANTID=SDIDATA.VARIANTID
+    and SDIDATAITEM.SDCID='Sample'
+    and SDIDATAITEM.KEYID1=SDIDATA.KEYID1
+    and SDIDATAITEM.DATASET=SDIDATA.DATASET
+
+  JOIN PARAM ON SDIDATAITEM.PARAMID = PARAM.PARAMID
+
+    --pour recuperer la famille
+  JOIN PARAMLIST PARAMLIST
+    ON PARAMLIST.PARAMLISTID=SDIDATA.PARAMLISTID
+    and PARAMLIST.PARAMLISTVERSIONID=SDIDATA.PARAMLISTVERSIONID
+    and PARAMLIST.VARIANTID=SDIDATA.VARIANTID
+
+  left JOIN SDIDATAITEMSPEC SDIDATAITEMSPEC
+    ON SDIDATAITEMSPEC.PARAMLISTID=SDIDATAITEM.PARAMLISTID
+    and SDIDATAITEMSPEC.PARAMLISTVERSIONID=SDIDATAITEM.PARAMLISTVERSIONID
+    and SDIDATAITEMSPEC.VARIANTID=SDIDATAITEM.VARIANTID
+    and SDIDATAITEMSPEC.SDCID='Sample'
+    and SDIDATAITEMSPEC.KEYID1=SDIDATAITEM.KEYID1
+    and SDIDATAITEMSPEC.DATASET=SDIDATAITEM.DATASET
+    and SDIDATAITEMSPEC.PARAMID=SDIDATAITEM.PARAMID
+    and SDIDATAITEMSPEC.PARAMTYPE=SDIDATAITEM.PARAMTYPE
+    and SDIDATAITEMSPEC.REPLICATEID=SDIDATAITEM.REPLICATEID
+
+    where s_sample.batchid = $P{batch}
+
+order by SDIDATAITEM.PARAMLISTID, PARAM.PARAMDESC, SDIDATAITEM.CONDITION, SDIDATAITEM.DATASET]]>
+	</queryString>
+	<field name="PARAMLISTID" class="java.lang.String"/>
+	<field name="PARAMDESC" class="java.lang.String"/>
+	<field name="CONDITION" class="java.lang.String"/>
+	<field name="DATASET" class="java.math.BigDecimal"/>
+	<field name="ENTEREDTEXT" class="java.lang.String"/>
+	<group name="bacth_titre">
+		<groupExpression><![CDATA[$P{batch}]]></groupExpression>
+		<groupHeader>
+			<band height="15" splitType="Stretch">
+				<staticText>
+					<reportElement key="staticText" style="Bledina stat_text" positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="104" height="15" uuid="d2b2f945-e96c-4e15-a38b-4cab4ba396e3"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<text><![CDATA[Résumé]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band splitType="Stretch"/>
+		</groupFooter>
+	</group>
+	<group name="batch">
+		<groupExpression><![CDATA[$P{batch}]]></groupExpression>
+		<groupHeader>
+			<band height="30" splitType="Stretch">
+				<staticText>
+					<reportElement key="staticText" style="Bledina stat_text" positionType="Float" stretchType="RelativeToTallestObject" x="0" y="15" width="104" height="15" uuid="f0bdd3f3-ab75-4f75-a19b-0832d16ff264"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<text><![CDATA[Code Analyse]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText" style="Bledina stat_text" positionType="Float" stretchType="RelativeToTallestObject" x="289" y="15" width="142" height="15" uuid="bc69b8f6-d660-4b49-8783-1dddaad9e515"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<text><![CDATA[Condition de conformité]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText" style="Bledina stat_text" positionType="Float" stretchType="RelativeToTallestObject" x="104" y="15" width="185" height="15" uuid="74ce2b97-deb1-4b17-b21f-2f49933933ba"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<text><![CDATA[Paramètre CCP (si présent)]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText" style="Bledina stat_text" positionType="Float" stretchType="RelativeToTallestObject" x="431" y="15" width="71" height="15" uuid="25713acb-fc1a-4722-a4b8-5f680cf89fb4"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<text><![CDATA[Instance]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText" style="Bledina stat_text" positionType="Float" stretchType="RelativeToTallestObject" x="502" y="15" width="58" height="15" uuid="d3a4869f-cc04-4c41-96c2-87ef812f172b"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<text><![CDATA[Résultat]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="15" splitType="Stretch">
+				<break>
+					<reportElement key="element-1" x="0" y="7" width="802" height="1" uuid="65c81d04-5d71-4a59-88a6-212b7ffd9332"/>
+				</break>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="15" splitType="Stretch">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" style="Bledina stat_text" positionType="Float" stretchType="RelativeToBandHeight" x="0" y="0" width="104" height="15" isPrintInFirstWholeBand="true" uuid="60dd504a-693a-4e5c-b169-8726b4fcdcd5"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement markup="none">
+					<font isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PARAMLISTID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" style="Bledina stat_text" positionType="Float" stretchType="RelativeToBandHeight" x="104" y="0" width="185" height="15" isPrintInFirstWholeBand="true" uuid="c638e3f3-6e41-4dbf-a174-884955b9a0fb"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement markup="none">
+					<font isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{processor}!=null?
+    $P{processor}.translate($F{PARAMDESC},$P{langue}):
+    $F{PARAMDESC}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" style="Bledina stat_text" positionType="Float" stretchType="RelativeToBandHeight" x="431" y="0" width="71" height="15" isPrintInFirstWholeBand="true" uuid="ff74011a-7b47-4fe0-9f4b-03205780df0e"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement markup="none">
+					<font isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{DATASET}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" style="Bledina stat_text" positionType="Float" stretchType="RelativeToBandHeight" x="289" y="0" width="142" height="15" isPrintInFirstWholeBand="true" uuid="bd110486-69d4-487f-b0ed-90534c37bd67"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement markup="none">
+					<font isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{CONDITION}.equals("Fail") ? "Non Conforme" :
+($F{CONDITION}.equals("Pass") ? "Conforme" :
+($F{CONDITION}.equals("Tolerance") ? "Conforme Hors Cible" :
+"")))]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" style="Bledina stat_text" positionType="Float" stretchType="RelativeToBandHeight" x="502" y="0" width="58" height="15" isPrintInFirstWholeBand="true" forecolor="#FF3333" uuid="29373606-b150-4b56-add0-c7bce76ca5e4">
+					<printWhenExpression><![CDATA[new Boolean( $F{CONDITION}.equals("Fail") )]]></printWhenExpression>
+				</reportElement>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement markup="none">
+					<font isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{processor}!=null?
+    $P{processor}.translate($F{ENTEREDTEXT},$P{langue}):
+    $F{ENTEREDTEXT}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" style="Bledina stat_text" positionType="Float" stretchType="RelativeToBandHeight" x="502" y="0" width="58" height="15" isPrintInFirstWholeBand="true" forecolor="#33CC00" uuid="684a89ff-e8e9-4f31-9888-016e964b934d">
+					<printWhenExpression><![CDATA[new Boolean( $F{CONDITION}.equals("Pass") )]]></printWhenExpression>
+				</reportElement>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement markup="none">
+					<font isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{processor}!=null?
+    $P{processor}.translate($F{ENTEREDTEXT},$P{langue}):
+    $F{ENTEREDTEXT}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" style="Bledina stat_text" positionType="Float" stretchType="RelativeToBandHeight" x="502" y="0" width="58" height="15" isPrintInFirstWholeBand="true" forecolor="#FFCC33" uuid="e847ed91-186e-46a7-8bf4-d7cbbf7d78c9">
+					<printWhenExpression><![CDATA[new Boolean( $F{CONDITION}.equals("Tolerance") )]]></printWhenExpression>
+				</reportElement>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement markup="none">
+					<font isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{processor}!=null?
+    $P{processor}.translate($F{ENTEREDTEXT},$P{langue}):
+    $F{ENTEREDTEXT}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" style="Bledina stat_text" positionType="Float" stretchType="RelativeToBandHeight" x="502" y="0" width="58" height="15" isPrintInFirstWholeBand="true" forecolor="#000000" uuid="0c562d0c-c1dc-4fef-8692-8796ad9562af">
+					<printWhenExpression><![CDATA[new Boolean( $F{CONDITION}==null || (!$F{CONDITION}.equals("Fail") && !$F{CONDITION}.equals("Pass") && !$F{CONDITION}.equals("Tolerance")))]]></printWhenExpression>
+				</reportElement>
+				<box leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement markup="none">
+					<font isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{processor}!=null?
+    $P{processor}.translate($F{ENTEREDTEXT},$P{langue}):
+    $F{ENTEREDTEXT}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

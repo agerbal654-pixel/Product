@@ -1,0 +1,643 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-08-20T15:07:11 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ExpeditionTrial" pageWidth="555" pageHeight="842" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="bc9ee910-9fae-452e-874c-e686ba1ecb59">
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="13"/>
+	<property name="ireport.zoom" value="1.3310000000000008"/>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="expetrial" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select
+u_pilotrequest.u_pilotrequestid
+,u_pilotrequest.pilotrequestdesc
+,u_pilotrequest.UDRIVECODE as project_name
+,u_pilotrequest.CREATEBY
+,sysuser.sysuserdesc as requester
+,u_pilotrequest.brand
+,u_pilotrequest.weight
+,u_pilotrequest.material
+,u_pilotrequest.volume
+,u_pilotrequest.country
+,refvalue.refvaluedesc
+,u_pilotrequest.createdt
+,u_pilotrequest.status pilotrequest_status
+,u_pilotrequest.neck
+,u_pilotrequest.neckcomment
+,u_pilotrequest.testobjective
+,u_injctiontrial.u_injctiontrialid
+,u_injctiontrial.status injctiontrial_status
+,u_blowingtrial.u_blowingtrialid
+,u_blowingtrial.status blowingtrial_status
+,u_captrial.u_captrialid
+,u_captrial.status captrial_status
+,u_bottletrial.u_bottletrialid
+,u_bottletrial.status bottletrial_status
+,u_expetrial.u_expetrialid
+,u_expetrial.status expetrial_status
+,u_pilotrequest.notes pilotrequest_notes
+,u_pallettrial.u_pallettrialid
+,u_pallettrial.status pallettrial_status
+,u_expetrial.expetrialdesc
+,u_expetrial.createdt expetrial_createdt
+,u_expetrial.DELIVERYTIMELIMIT
+,u_expetrial.AVAILABILITYTIMELIMIT
+,u_expetrial.CONTACTID
+,address.U_COMPANY
+,address.FIRSTNAME
+,address.U_BILLINGFIRSTNAME
+,address.LASTNAME
+,address.U_BILLINGLASTNAME
+,address.ADDRESS1
+,address.ADDRESS2
+,address.ADDRESS3
+,address.CITY
+,address.STATE
+,address.POSTALCODE
+,address.COUNTRY COUNTRY_A
+,refvalueaddress.refvaluedesc as refvalueaddress
+,address.PHONE
+,address.FAX
+,address.EMAIL
+,address.U_BILLINGADDRESS1 ADDRESS1_B
+,address.U_BILLINGADDRESS2 ADDRESS2_B
+,address.U_BILLINGADDRESS3 ADDRESS3_B
+,address.U_BILLINGCITY CITY_B
+,address.U_BILLINGSTATE STATE_B
+,address.U_BILLINGPOSTALCODE POSTALCODE_B
+,address.U_BILLINGCOUNTRY COUNTRY_B
+,refvaluebilling.refvaluedesc as refvaluebilling
+,address.U_BILLINGPHONE PHONE_B
+,address.U_BILLINGFAX FAX_B
+,address.U_BILLINGEMAIL EMAIL_B
+
+,case when (u_expetrial.EMPTYBOTTLEQUANTITY is null or u_expetrial.EMPTYBOTTLEQUANTITY = 0) then '' else 'Empty Bottle Quantity' end EMPTYBOTTLEQUANTITY
+,u_expetrial.EMPTYBOTTLEQUANTITY as EMPTYBOTTLEQUANTITYVALUE
+,case when (u_expetrial.EMPTYBOTTLEQUANTITY is null or u_expetrial.EMPTYBOTTLEQUANTITY = 0) then '' else 'Empty Bottle Description' end EMPTYBOTTLEDESC
+,u_expetrial.EMPTYBOTTLEDESC as EMPTYBOTTLEDESCVALUE
+,case when (u_expetrial.FULLJUGQUANTITY is null or u_expetrial.FULLJUGQUANTITY = 0) then '' else 'Full Jug Quantity' end FULLJUGQUANTITY
+,u_expetrial.FULLJUGQUANTITY as FULLJUGQUANTITYVALUE
+,case when (u_expetrial.FULLJUGQUANTITY is null or u_expetrial.FULLJUGQUANTITY = 0) then '' else 'Full Jug Description' end FULLJUGDESC
+,u_expetrial.FULLJUGDESC as FULLJUGDESCVALUE
+,case when (u_expetrial.FULLBOTTLEQUANTITY is null or u_expetrial.FULLBOTTLEQUANTITY = 0) then '' else 'Full Bottle Quantity' end FULLBOTTLEQUANTITY
+,u_expetrial.FULLBOTTLEQUANTITY as FULLBOTTLEQUANTITYYVALUE
+,case when (u_expetrial.FULLBOTTLEQUANTITY is null or u_expetrial.FULLBOTTLEQUANTITY = 0) then '' else 'Full Bottle Description' end FULLBOTTLEDESC
+,u_expetrial.FULLBOTTLEDESC as FULLBOTTLEDESCVALUE
+,case when (u_expetrial.CUPQUANTITY is null or u_expetrial.CUPQUANTITY = 0) then '' else 'Cup Quantity' end CUPQUANTITY
+,u_expetrial.CUPQUANTITY as CUPQUANTITYYVALUE
+,case when (u_expetrial.CUPQUANTITY is null or u_expetrial.CUPQUANTITY = 0) then '' else 'Cup Description' end CUPDESC
+,u_expetrial.CUPDESC as CUPDESCVALUE
+,case when (u_expetrial.MATERIALQUANTITY is null or u_expetrial.MATERIALQUANTITY = 0) then '' else 'Material Quantity' end MATERIALQUANTITY
+,u_expetrial.MATERIALQUANTITY as MATERIALQUANTITYYVALUE
+,case when (u_expetrial.MATERIALQUANTITY is null or u_expetrial.MATERIALQUANTITY = 0) then '' else 'Material Description' end MATERIALDESC
+,u_expetrial.MATERIALDESC as MATERIALDESCVALUE
+,case when (u_expetrial.EQUIPMENTQUANTITY is null or u_expetrial.EQUIPMENTQUANTITY = 0) then '' else 'Equipment Quantity' end EQUIPMENTQUANTITY
+,u_expetrial.EQUIPMENTQUANTITY as EQUIPMENTQUANTITYYVALUE
+,case when (u_expetrial.EQUIPMENTQUANTITY is null or u_expetrial.EQUIPMENTQUANTITY = 0) then '' else 'Equipment Description' end EQUIPMENTDESC
+,u_expetrial.EQUIPMENTDESC as EQUIPMENTDESCVALUE
+,case when (u_expetrial.PREFORMQUANTITY is null or u_expetrial.PREFORMQUANTITY = 0) then '' else 'Preform Quantity' end PREFORMQUANTITY
+,u_expetrial.PREFORMQUANTITY as PREFORMQUANTITYYVALUE
+,case when (u_expetrial.PREFORMQUANTITY is null or u_expetrial.PREFORMQUANTITY = 0) then '' else 'Preform Description' end PREFORMDESC
+,u_expetrial.PREFORMDESC as PREFORMDESCVALUE
+,case when (u_expetrial.MODELQUANTITY is null or u_expetrial.MODELQUANTITY = 0) then '' else 'Model Quantity' end MODELQUANTITY
+,u_expetrial.MODELQUANTITY as MODELQUANTITYYVALUE
+,case when (u_expetrial.MODELQUANTITY is null or u_expetrial.MODELQUANTITY = 0) then '' else 'Model Description' end MODELDESC
+,u_expetrial.MODELDESC as MODELDESCVALUE
+,case when (u_expetrial.CAPQUANTITY is null or u_expetrial.CAPQUANTITY = 0) then '' else 'Cap Quantity' end CAPQUANTITY
+,u_expetrial.CAPQUANTITY as CAPQUANTITYYVALUE
+,case when (u_expetrial.CAPQUANTITY is null or u_expetrial.CAPQUANTITY = 0) then '' else 'Cap Description' end CAPDESC
+,u_expetrial.CAPDESC as CAPDESCVALUE
+,case when (u_expetrial.PALLETQUANTITY is null or u_expetrial.PALLETQUANTITY = 0) then '' else 'Pallet Quantity' end PALLETQUANTITY
+,u_expetrial.PALLETQUANTITY as PALLETQUANTITYYVALUE
+,case when (u_expetrial.PALLETQUANTITY is null or u_expetrial.PALLETQUANTITY = 0) then '' else 'Pallet Description' end PALLETDESC
+,u_expetrial.PALLETDESC as PALLETDESCVALUE
+,case when (u_expetrial.EMPTYJUGQUANTITY is null or u_expetrial.EMPTYJUGQUANTITY = 0) then '' else 'Empty Jug Quantity' end EMPTYJUGQUANTITY
+,u_expetrial.EMPTYJUGQUANTITY as EMPTYJUGQUANTITYYVALUE
+,case when (u_expetrial.EMPTYJUGQUANTITY is null or u_expetrial.EMPTYJUGQUANTITY = 0) then '' else 'Empty Jug Description' end EMPTYJUGDESC
+,u_expetrial.EMPTYJUGDESC as EMPTYJUGDESCVALUE
+,case when (u_expetrial.OTHERQUANTITY is null or u_expetrial.OTHERQUANTITY = 0) then '' else 'Other Quantity' end OTHERQUANTITY
+,u_expetrial.OTHERQUANTITY as OTHERQUANTITYYVALUE
+,case when (u_expetrial.OTHERQUANTITY is null or u_expetrial.OTHERQUANTITY = 0) then '' else 'Other Description' end OTHERDESC
+,u_expetrial.OTHERDESC as OTHERDESCVALUE
+
+,u_expetrial.LINKEDPILOTREQUEST1
+,u_expetrial.LINKEDPILOTREQUEST2
+,u_expetrial.LINKEDPILOTREQUEST3
+,u_expetrial.notes
+
+from u_expetrial
+Join u_pilotrequest On u_expetrial.pilotrequestid = u_pilotrequest.u_pilotrequestid
+Left Join sysuser On sysuser.sysuserid = u_pilotrequest.CREATEBY
+Left Join refvalue On refvalue.refvalueid = u_pilotrequest.country  and refvalue.reftypeid = 'Country'
+Left Join u_injctiontrial On u_injctiontrial.pilotrequestid = u_pilotrequest.u_pilotrequestid
+Left Join u_blowingtrial On u_blowingtrial.pilotrequestid = u_pilotrequest.u_pilotrequestid
+Left Join u_captrial On u_captrial.pilotrequestid = u_pilotrequest.u_pilotrequestid
+Left Join u_bottletrial On u_bottletrial.pilotrequestid = u_pilotrequest.u_pilotrequestid
+Left Join u_pallettrial On u_pallettrial.pilotrequestid = u_pilotrequest.u_pilotrequestid
+Left Join address On address.addressid = case when CHARINDEX('|',u_expetrial.CONTACTID) = 0 then u_expetrial.CONTACTID else SUBSTRING(u_expetrial.CONTACTID,1,CHARINDEX('|',u_expetrial.CONTACTID)-1)end
+                  And address.addresstype = case when CHARINDEX('|',u_expetrial.CONTACTID) = 0 then 'Pilot' else SUBSTRING(u_expetrial.CONTACTID,1,CHARINDEX('|',u_expetrial.CONTACTID)+1) end
+
+Left Join refvalue refvalueaddress On refvalueaddress.refvalueid = address.country  and refvalueaddress.reftypeid = 'Country'
+Left Join refvalue refvaluebilling On refvaluebilling.refvalueid = address.U_BILLINGcountry  and refvaluebilling.reftypeid = 'Country'
+
+Where u_expetrial.u_expetrialid = $P{expetrial}]]>
+	</queryString>
+	<field name="U_PILOTREQUESTID" class="java.lang.String"/>
+	<field name="PILOTREQUESTDESC" class="java.lang.String"/>
+	<field name="PROJECT_NAME" class="java.lang.String"/>
+	<field name="CREATEBY" class="java.lang.String"/>
+	<field name="REQUESTER" class="java.lang.String"/>
+	<field name="BRAND" class="java.lang.String"/>
+	<field name="WEIGHT" class="java.math.BigDecimal"/>
+	<field name="MATERIAL" class="java.lang.String"/>
+	<field name="VOLUME" class="java.math.BigDecimal"/>
+	<field name="COUNTRY" class="java.lang.String"/>
+	<field name="REFVALUEDESC" class="java.lang.String"/>
+	<field name="CREATEDT" class="java.sql.Timestamp"/>
+	<field name="PILOTREQUEST_STATUS" class="java.lang.String"/>
+	<field name="NECK" class="java.lang.String"/>
+	<field name="NECKCOMMENT" class="java.lang.String"/>
+	<field name="TESTOBJECTIVE" class="java.lang.String"/>
+	<field name="U_INJCTIONTRIALID" class="java.lang.String"/>
+	<field name="INJCTIONTRIAL_STATUS" class="java.lang.String"/>
+	<field name="U_BLOWINGTRIALID" class="java.lang.String"/>
+	<field name="BLOWINGTRIAL_STATUS" class="java.lang.String"/>
+	<field name="U_CAPTRIALID" class="java.lang.String"/>
+	<field name="CAPTRIAL_STATUS" class="java.lang.String"/>
+	<field name="U_BOTTLETRIALID" class="java.lang.String"/>
+	<field name="BOTTLETRIAL_STATUS" class="java.lang.String"/>
+	<field name="U_EXPETRIALID" class="java.lang.String"/>
+	<field name="EXPETRIAL_STATUS" class="java.lang.String"/>
+	<field name="PILOTREQUEST_NOTES" class="java.lang.String"/>
+	<field name="U_PALLETTRIALID" class="java.lang.String"/>
+	<field name="PALLETTRIAL_STATUS" class="java.lang.String"/>
+	<field name="EXPETRIALDESC" class="java.lang.String"/>
+	<field name="EXPETRIAL_CREATEDT" class="java.sql.Timestamp"/>
+	<field name="DELIVERYTIMELIMIT" class="java.sql.Timestamp"/>
+	<field name="AVAILABILITYTIMELIMIT" class="java.sql.Timestamp"/>
+	<field name="CONTACTID" class="java.lang.String"/>
+	<field name="U_COMPANY" class="java.lang.String"/>
+	<field name="FIRSTNAME" class="java.lang.String"/>
+	<field name="U_BILLINGFIRSTNAME" class="java.lang.String"/>
+	<field name="LASTNAME" class="java.lang.String"/>
+	<field name="U_BILLINGLASTNAME" class="java.lang.String"/>
+	<field name="ADDRESS1" class="java.lang.String"/>
+	<field name="ADDRESS2" class="java.lang.String"/>
+	<field name="ADDRESS3" class="java.lang.String"/>
+	<field name="CITY" class="java.lang.String"/>
+	<field name="STATE" class="java.lang.String"/>
+	<field name="POSTALCODE" class="java.lang.String"/>
+	<field name="COUNTRY_A" class="java.lang.String"/>
+	<field name="REFVALUEADDRESS" class="java.lang.String"/>
+	<field name="PHONE" class="java.lang.String"/>
+	<field name="FAX" class="java.lang.String"/>
+	<field name="EMAIL" class="java.lang.String"/>
+	<field name="ADDRESS1_B" class="java.lang.String"/>
+	<field name="ADDRESS2_B" class="java.lang.String"/>
+	<field name="ADDRESS3_B" class="java.lang.String"/>
+	<field name="CITY_B" class="java.lang.String"/>
+	<field name="STATE_B" class="java.lang.String"/>
+	<field name="POSTALCODE_B" class="java.lang.String"/>
+	<field name="COUNTRY_B" class="java.lang.String"/>
+	<field name="REFVALUEBILLING" class="java.lang.String"/>
+	<field name="PHONE_B" class="java.lang.String"/>
+	<field name="FAX_B" class="java.lang.String"/>
+	<field name="EMAIL_B" class="java.lang.String"/>
+	<field name="EMPTYBOTTLEQUANTITY" class="java.lang.String"/>
+	<field name="EMPTYBOTTLEQUANTITYVALUE" class="java.math.BigDecimal"/>
+	<field name="EMPTYBOTTLEDESC" class="java.lang.String"/>
+	<field name="EMPTYBOTTLEDESCVALUE" class="java.lang.String"/>
+	<field name="FULLJUGQUANTITY" class="java.lang.String"/>
+	<field name="FULLJUGQUANTITYVALUE" class="java.math.BigDecimal"/>
+	<field name="FULLJUGDESC" class="java.lang.String"/>
+	<field name="FULLJUGDESCVALUE" class="java.lang.String"/>
+	<field name="FULLBOTTLEQUANTITY" class="java.lang.String"/>
+	<field name="FULLBOTTLEQUANTITYYVALUE" class="java.math.BigDecimal"/>
+	<field name="FULLBOTTLEDESC" class="java.lang.String"/>
+	<field name="FULLBOTTLEDESCVALUE" class="java.lang.String"/>
+	<field name="CUPQUANTITY" class="java.lang.String"/>
+	<field name="CUPQUANTITYYVALUE" class="java.math.BigDecimal"/>
+	<field name="CUPDESC" class="java.lang.String"/>
+	<field name="CUPDESCVALUE" class="java.lang.String"/>
+	<field name="MATERIALQUANTITY" class="java.lang.String"/>
+	<field name="MATERIALQUANTITYYVALUE" class="java.math.BigDecimal"/>
+	<field name="MATERIALDESC" class="java.lang.String"/>
+	<field name="MATERIALDESCVALUE" class="java.lang.String"/>
+	<field name="EQUIPMENTQUANTITY" class="java.lang.String"/>
+	<field name="EQUIPMENTQUANTITYYVALUE" class="java.math.BigDecimal"/>
+	<field name="EQUIPMENTDESC" class="java.lang.String"/>
+	<field name="EQUIPMENTDESCVALUE" class="java.lang.String"/>
+	<field name="PREFORMQUANTITY" class="java.lang.String"/>
+	<field name="PREFORMQUANTITYYVALUE" class="java.math.BigDecimal"/>
+	<field name="PREFORMDESC" class="java.lang.String"/>
+	<field name="PREFORMDESCVALUE" class="java.lang.String"/>
+	<field name="MODELQUANTITY" class="java.lang.String"/>
+	<field name="MODELQUANTITYYVALUE" class="java.math.BigDecimal"/>
+	<field name="MODELDESC" class="java.lang.String"/>
+	<field name="MODELDESCVALUE" class="java.lang.String"/>
+	<field name="CAPQUANTITY" class="java.lang.String"/>
+	<field name="CAPQUANTITYYVALUE" class="java.math.BigDecimal"/>
+	<field name="CAPDESC" class="java.lang.String"/>
+	<field name="CAPDESCVALUE" class="java.lang.String"/>
+	<field name="PALLETQUANTITY" class="java.lang.String"/>
+	<field name="PALLETQUANTITYYVALUE" class="java.math.BigDecimal"/>
+	<field name="PALLETDESC" class="java.lang.String"/>
+	<field name="PALLETDESCVALUE" class="java.lang.String"/>
+	<field name="EMPTYJUGQUANTITY" class="java.lang.String"/>
+	<field name="EMPTYJUGQUANTITYYVALUE" class="java.math.BigDecimal"/>
+	<field name="EMPTYJUGDESC" class="java.lang.String"/>
+	<field name="EMPTYJUGDESCVALUE" class="java.lang.String"/>
+	<field name="OTHERQUANTITY" class="java.lang.String"/>
+	<field name="OTHERQUANTITYYVALUE" class="java.math.BigDecimal"/>
+	<field name="OTHERDESC" class="java.lang.String"/>
+	<field name="OTHERDESCVALUE" class="java.lang.String"/>
+	<field name="LINKEDPILOTREQUEST1" class="java.lang.String"/>
+	<field name="LINKEDPILOTREQUEST2" class="java.lang.String"/>
+	<field name="LINKEDPILOTREQUEST3" class="java.lang.String"/>
+	<field name="NOTES" class="java.lang.String"/>
+	<detail>
+		<band height="370" splitType="Stretch">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="60" y="20" width="225" height="50" backcolor="#FFFFFF" uuid="fbfe0ff2-09c1-4f8b-b6f7-8426c14cb14d"/>
+				<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Calibri" size="10" isBold="false" pdfFontName="calibri.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{CONTACTID}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Transparent" x="0" y="20" width="60" height="50" backcolor="#FFFFFF" uuid="488cec38-3e06-4d5b-9349-5dd26dc9f9be"/>
+				<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="10" isBold="true" pdfFontName="calibrib.ttf"/>
+				</textElement>
+				<text><![CDATA[Contact ID]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Transparent" x="285" y="20" width="60" height="50" backcolor="#FFFFFF" uuid="7a08b0d4-7c13-4ef8-aadc-69bced041801"/>
+				<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="10" isBold="true" pdfFontName="calibrib.ttf"/>
+				</textElement>
+				<text><![CDATA[Company]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="345" y="20" width="210" height="50" backcolor="#FFFFFF" uuid="d857ff90-8f45-4f3e-a0f6-4f5f5d5f88dd"/>
+				<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Calibri" size="10" isBold="false" pdfFontName="calibri.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_COMPANY}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="0" width="555" height="20" backcolor="#CEDDF0" uuid="496e4c1d-42dc-4f37-b8be-3b63c940f3c9"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Calibri" size="14" isBold="true" pdfFontName="calibrib.ttf"/>
+				</textElement>
+				<text><![CDATA[Billing Address]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Transparent" x="0" y="70" width="60" height="50" backcolor="#FFFFFF" uuid="56737382-83a5-4dc4-b171-74c9831969af"/>
+				<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="10" isBold="true" pdfFontName="calibrib.ttf"/>
+				</textElement>
+				<text><![CDATA[First Name]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="60" y="70" width="225" height="50" backcolor="#FFFFFF" uuid="3f608aa2-3f92-4dd8-8e2f-2b9ef6cfc604"/>
+				<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Calibri" size="10" isBold="false" pdfFontName="calibri.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_BILLINGFIRSTNAME}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Transparent" x="285" y="70" width="60" height="50" backcolor="#FFFFFF" uuid="d74b0009-8b07-4946-95e8-4380b1349802"/>
+				<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="10" isBold="true" pdfFontName="calibrib.ttf"/>
+				</textElement>
+				<text><![CDATA[Address 1]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="345" y="70" width="210" height="50" backcolor="#FFFFFF" uuid="b01da804-1d3b-4e02-ab00-d7f237d29f4c"/>
+				<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Calibri" size="10" isBold="false" pdfFontName="calibri.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ADDRESS1_B}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Transparent" x="285" y="120" width="60" height="50" backcolor="#FFFFFF" uuid="b3ea9a64-53f0-49d7-88da-73a88a639352"/>
+				<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="10" isBold="true" pdfFontName="calibrib.ttf"/>
+				</textElement>
+				<text><![CDATA[Address 2]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="345" y="120" width="210" height="50" backcolor="#FFFFFF" uuid="a5c902f2-788a-4f28-b742-676b831881e9"/>
+				<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Calibri" size="10" isBold="false" pdfFontName="calibri.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ADDRESS2_B}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="60" y="120" width="225" height="50" backcolor="#FFFFFF" uuid="d4fc382a-13d6-4221-90d3-7af5302b1400"/>
+				<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Calibri" size="10" isBold="false" pdfFontName="calibri.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_BILLINGLASTNAME}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Transparent" x="0" y="120" width="60" height="50" backcolor="#FFFFFF" uuid="b87af285-46a8-4881-b48f-5e51279fe867"/>
+				<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="10" isBold="true" pdfFontName="calibrib.ttf"/>
+				</textElement>
+				<text><![CDATA[Last Name]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Transparent" x="285" y="170" width="60" height="50" backcolor="#FFFFFF" uuid="09894e6d-9535-4bd0-8cb2-a1c28cf28684"/>
+				<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="10" isBold="true" pdfFontName="calibrib.ttf"/>
+				</textElement>
+				<text><![CDATA[Address 3]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Transparent" x="0" y="170" width="60" height="50" backcolor="#FFFFFF" uuid="60cc8f37-0b82-4635-ae31-fe0f43472a1f"/>
+				<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="10" isBold="true" pdfFontName="calibrib.ttf"/>
+				</textElement>
+				<text><![CDATA[City]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="60" y="170" width="225" height="50" backcolor="#FFFFFF" uuid="0fe37864-f52b-40cd-b17b-a64eb9b8bd1d"/>
+				<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Calibri" size="10" isBold="false" pdfFontName="calibri.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{CITY_B}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="345" y="170" width="210" height="50" backcolor="#FFFFFF" uuid="fcf9485a-115c-48da-9214-e2e9adfe3bde"/>
+				<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Calibri" size="10" isBold="false" pdfFontName="calibri.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ADDRESS3_B}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="60" y="220" width="225" height="50" backcolor="#FFFFFF" uuid="fb77407a-7d14-4bf9-923f-2ab9f66d37b0"/>
+				<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Calibri" size="10" isBold="false" pdfFontName="calibri.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{STATE_B}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="345" y="220" width="210" height="50" backcolor="#FFFFFF" uuid="39598aaa-eec4-4af4-9fd7-dd590af94707"/>
+				<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Calibri" size="10" isBold="false" pdfFontName="calibri.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PHONE_B}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Transparent" x="0" y="220" width="60" height="50" backcolor="#FFFFFF" uuid="0fcf8f47-71df-4b3a-8d8b-099eb317019e"/>
+				<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="10" isBold="true" pdfFontName="calibrib.ttf"/>
+				</textElement>
+				<text><![CDATA[State ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Transparent" x="285" y="220" width="60" height="50" backcolor="#FFFFFF" uuid="4eb36f42-6b39-4337-ad11-a50e667f61e8"/>
+				<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="10" isBold="true" pdfFontName="calibrib.ttf"/>
+				</textElement>
+				<text><![CDATA[Phone]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="60" y="270" width="225" height="50" backcolor="#FFFFFF" uuid="43f2d01d-28a8-449c-b115-0db3e9603ffe"/>
+				<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Calibri" size="10" isBold="false" pdfFontName="calibri.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{POSTALCODE_B}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Transparent" x="0" y="270" width="60" height="50" backcolor="#FFFFFF" uuid="841a0631-1483-49a8-9210-01d52256f9fd"/>
+				<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="10" isBold="true" pdfFontName="calibrib.ttf"/>
+				</textElement>
+				<text><![CDATA[Postal Code]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="345" y="270" width="210" height="50" backcolor="#FFFFFF" uuid="354922b8-cb83-4a09-8408-bc86a7ec977f"/>
+				<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Calibri" size="10" isBold="false" pdfFontName="calibri.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{FAX_B}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Transparent" x="285" y="270" width="60" height="50" backcolor="#FFFFFF" uuid="514d91da-8d93-478f-a96c-083b09b7a509"/>
+				<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="10" isBold="true" pdfFontName="calibrib.ttf"/>
+				</textElement>
+				<text><![CDATA[Fax]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Transparent" x="285" y="320" width="60" height="50" backcolor="#FFFFFF" uuid="1d89f4e4-130d-49c8-b115-e7aa9a2e0b9e"/>
+				<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="10" isBold="true" pdfFontName="calibrib.ttf"/>
+				</textElement>
+				<text><![CDATA[E-Mail]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Transparent" x="0" y="320" width="60" height="50" backcolor="#FFFFFF" uuid="3ec7eded-9c10-4a8d-bd3e-3f04695bdf3b"/>
+				<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Calibri" size="10" isBold="true" pdfFontName="calibrib.ttf"/>
+				</textElement>
+				<text><![CDATA[Country]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="60" y="320" width="225" height="50" backcolor="#FFFFFF" uuid="d98ebff0-df21-472e-9d4b-e31b6edc2e5f"/>
+				<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Calibri" size="10" isBold="false" pdfFontName="calibri.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{REFVALUEBILLING} == null ? $F{COUNTRY_B} : $F{REFVALUEBILLING}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="345" y="320" width="210" height="50" backcolor="#FFFFFF" uuid="82017ac4-825d-41eb-b0bd-65a614207240"/>
+				<box topPadding="1" leftPadding="3" bottomPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Calibri" size="10" isBold="false" pdfFontName="calibri.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{EMAIL_B}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

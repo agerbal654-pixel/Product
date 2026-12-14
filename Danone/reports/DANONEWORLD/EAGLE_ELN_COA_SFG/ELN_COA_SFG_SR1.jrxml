@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ELN_COA_SFG_SR1" columnCount="2" printOrder="Horizontal" pageWidth="182" pageHeight="802" whenNoDataType="AllSectionsNoDetail" columnWidth="90" columnSpacing="1" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="48581e69-4746-47a2-8305-972c0baefee5">
+	<property name="ireport.zoom" value="2.1435888100000016"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="SAPPHIRE_CurrentUser" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="batchid" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pallet_list" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="ispallet" class="java.lang.String"/>
+	<parameter name="pallets_sql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{ispallet}.equals("N") ? "" :
+" and u_pallet.u_palletid in ('" + $P{pallet_list}.replaceAll(";", "','").replaceAll(";","','") + "')"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select
+--ELN_COA_SFG_SR1 2020/02/21 Param
+	u_pallet.u_palletid,
+	u_pallet.SSCCNUMBER
+from u_pallet
+where u_pallet.batchid = $P{batchid}
+and u_pallet.status = '0'
+ $P!{pallets_sql}
+order by u_pallet.u_palletid]]>
+	</queryString>
+	<field name="U_PALLETID" class="java.lang.String"/>
+	<field name="SSCCNUMBER" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="20" splitType="Stretch">
+			<textField isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="0" y="0" width="90" height="20" uuid="00dadc5e-41fa-4ea3-aa5f-1f540e2e4836"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="8" isBold="false" pdfFontName="arialbd.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SSCCNUMBER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

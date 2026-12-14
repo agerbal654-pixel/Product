@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-11-03T14:46:43 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ISTRA_Request_Sample_Label" pageWidth="240" pageHeight="141" orientation="Landscape" whenNoDataType="NoPages" columnWidth="240" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="29bad251-7d3b-461f-9e80-6ad3df00c45b">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<parameter name="param1" class="java.lang.String">
+		<parameterDescription><![CDATA[s_sampleid]]></parameterDescription>
+		<defaultValueExpression><![CDATA["S-100715-00783;S-100715-00784"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\Documents and Settings\\Administrateur\\Bureau\\Jasper\\Danoneworld\\Danoneworld\\SampleLabels\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="param2" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[connectionid]]></parameterDescription>
+		<defaultValueExpression><![CDATA["connectionid"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="param3" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[utilisateurcourant]]></parameterDescription>
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\Documents and Settings\\qzhou\\Bureau\\jasper\\Danoneworld\\SampleLabels\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="KeyIdListMod" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'"+$P{param1}.replaceAll( ";", "','" ).replaceAll( "%3B", "','" )+"'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object" isForPrompting="false">
+		<parameterDescription><![CDATA[USER TIMEZONE]]></parameterDescription>
+		<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT sp.s_sampleid AS SAMPLE_ID,
+  prd.productdesc AS PRODUCT_DESC,
+  sp.productid AS PRODUCT_ID,
+  sp.requestid AS REQUEST_ID,
+  bch.u_erp_code AS BATCH_ERP_CODE,
+  sp.sampletypeid AS SAMPLE_TYPE,
+  sp.u_first_carton AS SAMPLE_FIRST_CARTON,
+  spp.supplierdesc AS SUPPLIER_DESC,
+  bch.u_bbd_ubd AS BATCH_BBD_UBD,
+  bch.u_supplierlotnumber AS BATCH_SUPPLIER_NUMBER,
+  sp.u_sampling_dt AS SAMPLE_SAMPLING_DT,
+  (select cte.u_departmentid from (SELECT ROW_NUMBER () OVER (order by  sdd.u_departmentid) as rownum, sdd.u_departmentid 
+   FROM sdidata sdd 
+   WHERE sdd.sdcid = 'Sample' 
+   AND sdd.keyid1 = sp.s_sampleid
+   ) as cte where cte.rownum < 2) AS SAMPLE_LABORATORY
+
+FROM s_sample sp
+
+LEFT JOIN s_product prd
+  ON sp.productid = prd.s_productid
+  
+LEFT JOIN s_batch bch
+  ON sp.batchid = bch.s_batchid
+
+LEFT JOIN u_supplier spp
+  ON bch.u_supplierid = spp.u_supplierid
+
+WHERE sp.s_sampleid IN ($P!{KeyIdListMod})
+
+ORDER BY sp.s_sampleid]]>
+	</queryString>
+	<field name="SAMPLE_ID" class="java.lang.String"/>
+	<field name="PRODUCT_DESC" class="java.lang.String"/>
+	<field name="PRODUCT_ID" class="java.lang.String"/>
+	<field name="REQUEST_ID" class="java.lang.String"/>
+	<field name="BATCH_ERP_CODE" class="java.lang.String"/>
+	<field name="SAMPLE_TYPE" class="java.lang.String"/>
+	<field name="SAMPLE_FIRST_CARTON" class="java.lang.String"/>
+	<field name="SUPPLIER_DESC" class="java.lang.String"/>
+	<field name="BATCH_BBD_UBD" class="java.sql.Timestamp"/>
+	<field name="BATCH_SUPPLIER_NUMBER" class="java.lang.String"/>
+	<field name="SAMPLE_SAMPLING_DT" class="java.sql.Timestamp"/>
+	<field name="SAMPLE_LABORATORY" class="java.lang.String"/>
+	<group name="Sample" isStartNewPage="true">
+		<groupExpression><![CDATA[$F{SAMPLE_ID}]]></groupExpression>
+		<groupHeader>
+			<band splitType="Stretch"/>
+		</groupHeader>
+		<groupFooter>
+			<band splitType="Stretch"/>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="141" splitType="Stretch">
+			<image scaleImage="FillFrame" hAlign="Left" vAlign="Top">
+				<reportElement key="barcode-1" mode="Opaque" x="2" y="104" width="118" height="32" forecolor="#000000" backcolor="#FFFFFF" uuid="50e69ec9-9fce-4dc5-ada4-ec367168b8da"/>
+				<graphicElement fill="Solid"/>
+				<imageExpression><![CDATA[it.businesslogic.ireport.barcode.BcImage.getBarcodeImage(7,$F{SAMPLE_ID},false,false,null,0,0)]]></imageExpression>
+			</image>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" mode="Opaque" x="5" y="4" width="111" height="23" backcolor="#CCCCCC" uuid="23d397fc-4f25-4c6f-a7b6-536c02ada924"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SAMPLE_ID}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" mode="Opaque" x="5" y="29" width="111" height="23" backcolor="#CCCCCC" uuid="198f4f7e-1352-4918-a78e-750400d328b5"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PRODUCT_DESC}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" mode="Opaque" x="5" y="53" width="111" height="23" backcolor="#CCCCCC" uuid="aa3b9c93-1186-4520-9028-043e37e6ad14"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PRODUCT_ID}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" mode="Opaque" x="5" y="78" width="111" height="23" backcolor="#CCCCCC" uuid="7f3119a7-a037-444f-a69b-3009b3a39f1d"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{REQUEST_ID}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" mode="Opaque" x="123" y="4" width="111" height="18" backcolor="#CCCCCC" uuid="be6b7fd0-a914-4cbc-848a-ddb139d6b9df"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SAMPLE_LABORATORY}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" mode="Opaque" x="123" y="23" width="111" height="18" backcolor="#CCCCCC" uuid="890e1d16-46b5-4f62-9f61-37b6d42cd120"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{BATCH_ERP_CODE}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" mode="Opaque" x="123" y="42" width="111" height="18" backcolor="#CCCCCC" uuid="2c6cbc71-e445-4f09-9b68-65b5dae8d23e"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SAMPLE_TYPE}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" mode="Opaque" x="123" y="61" width="111" height="18" backcolor="#CCCCCC" uuid="78889a0c-29ee-474b-bfc0-3b0e07c56fdf"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SAMPLE_FIRST_CARTON}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" mode="Opaque" x="123" y="80" width="111" height="18" backcolor="#CCCCCC" uuid="c863b902-489b-4d33-b7d9-b5d65230b989"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SUPPLIER_DESC}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yy" isBlankWhenNull="true">
+				<reportElement key="textField" mode="Opaque" x="123" y="99" width="54" height="18" backcolor="#CCCCCC" uuid="2cfbe8b0-de89-4f91-b3ae-1a1112cc4965"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{BATCH_BBD_UBD}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" mode="Opaque" x="180" y="99" width="54" height="18" backcolor="#CCCCCC" uuid="a22dc797-901e-472c-aa33-4c35fc9eb29d"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{BATCH_SUPPLIER_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement key="textField" mode="Opaque" x="123" y="118" width="54" height="18" backcolor="#CCCCCC" uuid="e36c23eb-ef00-4606-bce5-e1c163217152"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{SAMPLE_SAMPLING_DT} != null 
+ ? $F{SAMPLE_SAMPLING_DT}
+ : null)]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement key="staticText-1" mode="Opaque" x="180" y="118" width="54" height="18" backcolor="#CCCCCC" uuid="91fd409d-4ddb-4457-b6c0-1ac4a9a1a85d"/>
+				<text><![CDATA[]]></text>
+			</staticText>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

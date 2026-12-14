@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-11-09T10:57:15 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Pre_Approval_Notification_SR2" pageWidth="555" pageHeight="802" whenNoDataType="AllSectionsNoDetail" columnWidth="535" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="1d3ac8c4-a49d-45f6-a44b-9afd7e501797">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<parameter name="batch_list_condsql" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="produit" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="supplier_ref" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="market_num" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="supplier_desc" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="supplier_ref_condsql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{supplier_ref}==null || $P{supplier_ref}.equals("") || $P{supplier_ref}.equals("''")?
+" is null " : " = '"+$P{supplier_ref}+"' "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="market_num_condsql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{market_num}==null || $P{market_num}.equals("") || $P{market_num}.equals("''")?
+" is null " : " = '"+$P{market_num}+"' "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="supplier_desc_condsql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{supplier_desc}==null || $P{supplier_desc}.equals("") || $P{supplier_desc}.equals("''")?
+" is null " : " = '"+$P{supplier_desc}+"' "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="processor" class="sapphire.accessor.TranslationProcessor" isForPrompting="false"/>
+	<parameter name="langue" class="java.lang.String" isForPrompting="false"/>
+	<queryString>
+		<![CDATA[select
+
+-- 11
+  s_batch.u_supplierlotnumber
+, s_batch.u_vendor_batch
+
+--12
+, s_batch.u_erp_code
+
+--13
+, s_batch.u_quantity
+
+--14
+, s_batch.u_quantity_units
+
+--15
+, ref_batctstatus.refvaluedesc batchstatus
+
+--16
+,STUFF((SELECT ',' + ref_ParamountAnalyses.refvaluedesc ORDER BY ref_ParamountAnalyses.refvaluedesc FOR XML PATH ('')), 1, 1, '') u_paramountanal
+
+
+,case
+when s_product.u_producttype in ('Raw Material','Packs') then s_batch.u_supplierlotnumber
+when s_product.u_producttype in ('Semi Finished','Finished','Intermediate') then  s_batch.u_vendor_batch  else ' ' end as supplier_vendor
+
+
+from s_batch s_batch
+
+inner join   s_product s_product on s_batch.productid = s_product.s_productid
+left join    u_erpcode u_erpcode_product   on    s_batch.productid = u_erpcode_product.u_keyid1
+and u_erpcode_product.u_sdcid = 'Product'
+and u_erpcode_product.u_departmentid = s_batch.securitydepartment
+left join    department department         on    department.departmentid = s_batch.securitydepartment
+left join    u_erpcode u_erpcode_supplier  on    s_batch.u_supplierid = u_erpcode_supplier.u_keyid1
+and u_erpcode_supplier.u_sdcid = 'Supplier'
+and u_erpcode_supplier.u_departmentid = s_batch.securitydepartment
+left join    incident incident             on    incident.u_linkkeyid1 = s_batch.s_batchid and incident.u_linksdcid = 'Batch'
+left join refvalue ref_batctstatus on ref_batctstatus.reftypeid = 'BatchStatus' and ref_batctstatus.refvalueid = S_BATCH.BATCHSTATUS
+left join refvalue ref_ParamountAnalyses on ref_ParamountAnalyses.reftypeid = 'ParamountAnalyses' and ref_ParamountAnalyses.refvalueid = incident.u_paramountanal
+
+
+where s_batch.s_batchid in ($P!{batch_list_condsql}) and  s_batch.batchstatus in ('R','AWD','AWC')
+and s_product.s_productid = $P{produit}
+and s_batch.u_supplier_ref $P!{supplier_ref_condsql}
+and s_batch.u_market_number $P!{market_num_condsql}
+and u_erpcode_supplier.erpcodedesc $P!{supplier_desc_condsql}
+
+group by
+s_batch.u_supplierlotnumber
+,s_batch.u_vendor_batch
+,s_batch.u_erp_code
+,s_batch.u_quantity
+,s_batch.u_quantity_units
+,ref_batctstatus.refvaluedesc
+,ref_ParamountAnalyses.refvaluedesc
+,case
+when s_product.u_producttype in ('Raw Material','Packs') then s_batch.u_supplierlotnumber
+when s_product.u_producttype in ('Semi Finished','Finished','Intermediate') then  s_batch.u_vendor_batch  else ' ' end
+
+order by supplier_vendor asc ,s_batch.u_erp_code asc]]>
+	</queryString>
+	<field name="U_SUPPLIERLOTNUMBER" class="java.lang.String"/>
+	<field name="U_VENDOR_BATCH" class="java.lang.String"/>
+	<field name="U_ERP_CODE" class="java.lang.String"/>
+	<field name="U_QUANTITY" class="java.math.BigDecimal"/>
+	<field name="U_QUANTITY_UNITS" class="java.lang.String"/>
+	<field name="BATCHSTATUS" class="java.lang.String"/>
+	<field name="U_PARAMOUNTANAL" class="java.lang.String"/>
+	<field name="SUPPLIER_VENDOR" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band height="70" splitType="Stretch">
+			<staticText>
+				<reportElement key="staticText" x="0" y="18" width="180" height="20" uuid="d6fb892a-350b-49ca-88b6-ab7e47cff93e"/>
+				<textElement>
+					<font fontName="Tahoma" size="10" isBold="true" isUnderline="true" pdfFontName="tahomabd.ttf"/>
+				</textElement>
+				<text><![CDATA[Références Non Conformes : ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText" mode="Opaque" x="250" y="50" width="70" height="20" backcolor="#999999" uuid="6c42f8f6-d86e-4a84-979a-e3d6bbdcdf64"/>
+				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Tahoma" size="8" isBold="true" pdfFontName="tahomabd.ttf"/>
+				</textElement>
+				<text><![CDATA[Unité]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText" mode="Opaque" x="180" y="50" width="70" height="20" backcolor="#999999" uuid="b576f911-3f79-4bca-a420-432e063d8dc0"/>
+				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Tahoma" size="8" isBold="true" pdfFontName="tahomabd.ttf"/>
+				</textElement>
+				<text><![CDATA[Quantité]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText" mode="Opaque" x="0" y="50" width="77" height="20" backcolor="#999999" uuid="84f96480-f2f3-49a6-a3e5-f6273b01f519"/>
+				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Tahoma" size="8" isBold="true" pdfFontName="tahomabd.ttf"/>
+				</textElement>
+				<text><![CDATA[Parcelle]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText" mode="Opaque" x="77" y="50" width="103" height="20" backcolor="#999999" uuid="7d9d3507-c68a-4d50-b364-16b5e863e590"/>
+				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Tahoma" size="8" isBold="true" pdfFontName="tahomabd.ttf"/>
+				</textElement>
+				<text><![CDATA[N° lot1 Danone]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText" mode="Opaque" x="320" y="50" width="80" height="20" backcolor="#999999" uuid="9eca53a7-0851-4f7c-badc-e00002222581"/>
+				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Tahoma" size="8" isBold="true" pdfFontName="tahomabd.ttf"/>
+				</textElement>
+				<text><![CDATA[Status Qualité]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText" mode="Opaque" x="400" y="50" width="139" height="20" backcolor="#999999" uuid="1acda8a6-bc5f-40dd-923f-393614949480"/>
+				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Tahoma" size="8" isBold="true" pdfFontName="tahomabd.ttf"/>
+				</textElement>
+				<text><![CDATA[Catégorie d'analyse hors spec]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="20" splitType="Stretch">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" stretchType="RelativeToBandHeight" x="0" y="0" width="77" height="20" uuid="e2102ccf-62b7-40f3-ab63-842152dc220b"/>
+				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" size="8" pdfFontName="tahoma.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SUPPLIER_VENDOR}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" stretchType="RelativeToBandHeight" x="77" y="0" width="103" height="20" uuid="c3c063e9-487a-411f-809b-dda91d66b3bc"/>
+				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" size="8" pdfFontName="tahoma.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_ERP_CODE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" stretchType="RelativeToBandHeight" x="180" y="0" width="70" height="20" uuid="51386672-92ab-4648-8e57-77c99c8bfe0a"/>
+				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" size="8" pdfFontName="tahoma.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_QUANTITY}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" stretchType="RelativeToBandHeight" x="250" y="0" width="70" height="20" uuid="8c67652a-0976-410c-bdff-2aa8f3bbb18b"/>
+				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" size="8" pdfFontName="tahoma.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_QUANTITY_UNITS}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" stretchType="RelativeToBandHeight" x="320" y="0" width="80" height="20" uuid="5d1d5154-5e8e-4f4d-af6c-56e80db14d7c"/>
+				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" size="8" pdfFontName="tahoma.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{BATCHSTATUS}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" stretchType="RelativeToBandHeight" x="400" y="0" width="139" height="20" uuid="2ed9696a-3f21-4d3a-8e39-8f472f385cb9"/>
+				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" size="8" pdfFontName="tahoma.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{U_PARAMOUNTANAL}==null?"":
+($P{processor}!=null?
+    $P{processor}.translate($F{U_PARAMOUNTANAL},$P{langue}):
+    $F{U_PARAMOUNTANAL}).replaceAll(","," ; "))]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

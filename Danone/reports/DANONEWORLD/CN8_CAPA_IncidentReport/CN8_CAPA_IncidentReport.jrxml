@@ -1,0 +1,417 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-11-12T17:04:48 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ELN_CAPA_IncidentReport" pageWidth="595" pageHeight="842" whenNoDataType="AllSectionsNoDetail" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="bd4314d8-4f27-4bfd-8fe5-0066a516da6a">
+	<property name="ireport.zoom" value="1.0245201830476058"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="200"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="DanoneWorld Dev MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:/Users/coustoez/OneDrive - Danone/1- Bamboo/WORK/Creation/ENHC0066390"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="param1" class="java.lang.String">
+		<defaultValueExpression><![CDATA["I-120719-00005"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="incident_list" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'" + $P{param1}.replaceAll("%3B", "','").replaceAll(";","','") + "'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select I.INCIDENTID, I.INCIDENTDESC, I.CREATEDT, I.CREATEBY, I.INCIDENTCATEGORY, I.DEPARTMENTID,
+    I.INCIDENTSTATUS, I.U_LINKSDCID, I.U_LINKKEYID1, I.U_CATEGORYID, I.U_ORIGIN,
+    I.SEVERITY,  I.U_DPTAGSTID, I.U_DECISIONRK, I.U_RECOMMENDATION, I.U_DECISIONDT, I.U_DECISIONBY, I.EXPLANATION AS U_INCIDENTDESCRIPTION,
+    b.U_ERP_CODE, ERP.U_ERPNUMBER AS U_ERPCODEID, ERP.ERPCODEDESC, SU.SYSUSERDESC, B.S_BATCHID,B.U_WORKORDERID
+
+from incident i
+
+left join s_batch b
+    on i.U_LINKSDCID = 'Batch'
+    and i.U_LINKKEYID1 = b.S_BATCHID
+
+left join u_erpcode erp
+    on ERP.U_SDCID = 'Product'
+    and ERP.U_KEYID1 = B.PRODUCTID
+    and ERP.u_status = 'Active'
+    and erp.U_DEPARTMENTID = b.securitydepartment
+
+left join sysuser su
+    on SU.SYSUSERID = I.U_DECISIONBY
+
+where I.INCIDENTID in ($P!{incident_list})
+
+order by
+I.INCIDENTID]]>
+	</queryString>
+	<field name="INCIDENTID" class="java.lang.String"/>
+	<field name="INCIDENTDESC" class="java.lang.String"/>
+	<field name="CREATEDT" class="java.sql.Timestamp"/>
+	<field name="CREATEBY" class="java.lang.String"/>
+	<field name="INCIDENTCATEGORY" class="java.lang.String"/>
+	<field name="DEPARTMENTID" class="java.lang.String"/>
+	<field name="INCIDENTSTATUS" class="java.lang.String"/>
+	<field name="U_LINKSDCID" class="java.lang.String"/>
+	<field name="U_LINKKEYID1" class="java.lang.String"/>
+	<field name="U_CATEGORYID" class="java.lang.String"/>
+	<field name="U_ORIGIN" class="java.lang.String"/>
+	<field name="SEVERITY" class="java.lang.String"/>
+	<field name="U_DPTAGSTID" class="java.lang.String"/>
+	<field name="U_DECISIONRK" class="java.lang.String"/>
+	<field name="U_RECOMMENDATION" class="java.lang.String"/>
+	<field name="U_DECISIONDT" class="java.sql.Timestamp"/>
+	<field name="U_DECISIONBY" class="java.lang.String"/>
+	<field name="U_INCIDENTDESCRIPTION" class="java.lang.String"/>
+	<field name="U_ERP_CODE" class="java.lang.String"/>
+	<field name="U_ERPCODEID" class="java.lang.String"/>
+	<field name="ERPCODEDESC" class="java.lang.String"/>
+	<field name="SYSUSERDESC" class="java.lang.String"/>
+	<field name="S_BATCHID" class="java.lang.String"/>
+	<field name="U_WORKORDERID" class="java.lang.String"/>
+	<group name="incident" isStartNewPage="true" isResetPageNumber="true">
+		<groupExpression><![CDATA[$F{INCIDENTID}]]></groupExpression>
+		<groupHeader>
+			<band height="748">
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="0" y="0" width="555" height="20" backcolor="#FFFFFF" uuid="7aaa9b67-83c0-4064-9624-4b83d2f45902"/>
+					<box>
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SimSun" isBold="true" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+					</textElement>
+					<textFieldExpression><![CDATA["事件描述"]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="0" y="20" width="138" height="40" backcolor="#FFFFFF" uuid="6141e0f1-bf4c-4c07-9a5e-15f45d594211"/>
+					<box topPadding="2" leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="1.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SimSun" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+					</textElement>
+					<textFieldExpression><![CDATA["事件编号\n"+$F{INCIDENTID}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="138" y="20" width="138" height="40" backcolor="#FFFFFF" uuid="8edf5c48-fc15-4fd3-824a-4f614d38f058"/>
+					<box topPadding="2" leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SimSun" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+					</textElement>
+					<textFieldExpression><![CDATA["事件状态\n"
+    + ($F{INCIDENTSTATUS} == null ? "" : $F{INCIDENTSTATUS})]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="415" y="20" width="140" height="40" backcolor="#FFFFFF" uuid="ca3a07ce-e6eb-4035-8276-ffa21fb8c116"/>
+					<box topPadding="2" leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SimSun" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+					</textElement>
+					<textFieldExpression><![CDATA["发起日期\n"
+    + new SimpleDateFormat("MM/dd/yyyy").format($F{CREATEDT})]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="276" y="20" width="139" height="40" backcolor="#FFFFFF" uuid="0ee9a2ea-9fc0-45b5-903b-69045a795d53"/>
+					<box topPadding="2" leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SimSun" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+					</textElement>
+					<textFieldExpression><![CDATA["发起人\n"
+    + ($F{CREATEBY} == null ? "" : $F{CREATEBY})]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="415" y="60" width="140" height="40" backcolor="#FFFFFF" uuid="37ab322d-680b-4434-844e-23723190feb9"/>
+					<box topPadding="2" leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SimSun" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+					</textElement>
+					<textFieldExpression><![CDATA["责任部门\n"
+    + ($F{U_DPTAGSTID}==null?"":$F{U_DPTAGSTID})]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="0" y="60" width="138" height="40" backcolor="#FFFFFF" uuid="5b7739ee-f6ac-4f12-a0f2-56d65b56151d"/>
+					<box topPadding="2" leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="1.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SimSun" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+					</textElement>
+					<textFieldExpression><![CDATA["来源\n"
+    + ($F{U_ORIGIN} == null ? "" : $F{U_ORIGIN})]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="276" y="60" width="139" height="40" backcolor="#FFFFFF" uuid="1bcf8487-4f4b-402e-b67d-ae10fc2c2a37"/>
+					<box topPadding="2" leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SimSun" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+					</textElement>
+					<textFieldExpression><![CDATA["分类\n"+($F{U_CATEGORYID}==null?"":$F{U_CATEGORYID})]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="138" y="60" width="138" height="40" backcolor="#FFFFFF" uuid="55b5c95b-fecc-4260-8410-76f89677915c"/>
+					<box topPadding="2" leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SimSun" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+					</textElement>
+					<textFieldExpression><![CDATA["严重性\n"
+    + ($F{SEVERITY} == null ? "" : $F{SEVERITY})]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="100" width="555" height="648" backcolor="#FFFFFF" uuid="294adf87-3c4d-48b3-97b1-718b1926bb4e"/>
+					<box topPadding="2" leftPadding="2">
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="1.5"/>
+						<bottomPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement verticalAlignment="Top">
+						<font fontName="SimSun" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H" isPdfEmbedded="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($F{INCIDENTDESC} == null ?
+(($F{U_INCIDENTDESCRIPTION} == null ?
+    ""
+    :
+    "不符合描述\n\n"+$F{U_INCIDENTDESCRIPTION}))
+:
+("描述\n\n"+$F{INCIDENTDESC}
++($F{U_INCIDENTDESCRIPTION} == null ?
+    ""
+    :
+    "\n\n不符合描述\n\n"+$F{U_INCIDENTDESCRIPTION})
+    )
+)]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="100">
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="0" y="0" width="555" height="20" backcolor="#FFFFFF" uuid="042892af-7f92-47d3-a9bd-41b16def3cb2"/>
+					<box>
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SimSun" isBold="true" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+					</textElement>
+					<textFieldExpression><![CDATA["质量决定"]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="0" y="21" width="555" height="40" backcolor="#FFFFFF" uuid="6630e3aa-2707-4df9-a119-bb6aa53f5319"/>
+					<box topPadding="2" leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="1.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SimSun" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+					</textElement>
+					<textFieldExpression><![CDATA["CAPA结论\n"
+    + ($F{U_DECISIONRK} == null ? "" : $F{U_DECISIONRK})]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="0" y="61" width="185" height="39" backcolor="#FFFFFF" uuid="c5f8bbe0-840c-4027-a3ca-eb41dd0f21a6"/>
+					<box topPadding="2" leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="1.5"/>
+						<bottomPen lineWidth="1.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SimSun" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+					</textElement>
+					<textFieldExpression><![CDATA["CAPA状态\n"
+    + ($F{U_RECOMMENDATION} == null ? "" : $F{U_RECOMMENDATION})]]></textFieldExpression>
+				</textField>
+				<textField pattern="dd/MM/yyyy" isBlankWhenNull="false">
+					<reportElement mode="Transparent" x="185" y="61" width="185" height="39" backcolor="#FFFFFF" uuid="512d3594-ef12-4ce7-8191-29a8297578b6"/>
+					<box topPadding="2" leftPadding="2">
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="1.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SimSun" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+					</textElement>
+					<textFieldExpression><![CDATA[( $F{U_DECISIONDT} != null
+ ? "决定日期 \n"
+ + sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($F{U_DECISIONDT}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})
+ : "决定日期 \n" )]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupFooter>
+	</group>
+	<detail>
+		<band height="60" splitType="Stretch">
+			<textField isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" mode="Transparent" x="0" y="0" width="555" height="20" backcolor="#FFFFFF" uuid="3452d412-fd7d-4905-a63c-0217638de99d"/>
+				<box>
+					<pen lineWidth="1.5"/>
+					<topPen lineWidth="1.5"/>
+					<leftPen lineWidth="1.5"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SimSun" isBold="true" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["产品信息、批次和托盘信息"]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" mode="Transparent" x="0" y="20" width="276" height="40" backcolor="#FFFFFF" uuid="38a9cab8-bfa3-4406-a250-b5816c4a0160"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="1.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SimSun" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["产品信息 \n"
+    + ($F{U_ERPCODEID}==null?"":$F{U_ERPCODEID})
+    + " "
+    + ($F{ERPCODEDESC}==null?"":$F{ERPCODEDESC})]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" mode="Transparent" x="276" y="20" width="279" height="40" backcolor="#FFFFFF" uuid="b2e8a97f-37c4-4146-ab85-855e508b2d32"/>
+				<box topPadding="2" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SimSun" isBold="false" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["生产订单编号/批次号\n"
++ ($F{U_WORKORDERID}==null? ($F{U_ERP_CODE}==null?"":$F{U_ERP_CODE}) :$F{U_WORKORDERID}+($F{U_ERP_CODE}==null?"":"\n"+$F{U_ERP_CODE}))]]></textFieldExpression>
+			</textField>
+		</band>
+		<band splitType="Stretch">
+			<subreport>
+				<reportElement stretchType="RelativeToTallestObject" x="0" y="0" width="555" height="0" uuid="50e4f4cd-ca36-44ce-b54a-4fc3ae41df11"/>
+				<subreportParameter name="batchid">
+					<subreportParameterExpression><![CDATA[$F{S_BATCHID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="incidentid">
+					<subreportParameterExpression><![CDATA[$F{INCIDENTID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath}+ "/CN8_CAPA_IncidentReport_SR4.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band splitType="Stretch">
+			<subreport>
+				<reportElement stretchType="RelativeToBandHeight" x="0" y="0" width="555" height="0" uuid="79da0909-b736-4733-8985-7d5b650feb8e"/>
+				<subreportParameter name="SAPPHIRE_ReportPath">
+					<subreportParameterExpression><![CDATA[$P{SAPPHIRE_ReportPath}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="SAPPHIRE_USERTIMEZONE">
+					<subreportParameterExpression><![CDATA[$P{SAPPHIRE_USERTIMEZONE}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="incidentid">
+					<subreportParameterExpression><![CDATA[$F{INCIDENTID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath}+ "/CN8_CAPA_IncidentReport_SR3.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band splitType="Stretch">
+			<subreport>
+				<reportElement stretchType="RelativeToBandHeight" x="0" y="0" width="555" height="0" uuid="245dfbbc-72d4-4444-960d-875b1bcac23f"/>
+				<subreportParameter name="SAPPHIRE_ReportPath">
+					<subreportParameterExpression><![CDATA[$P{SAPPHIRE_ReportPath}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="SAPPHIRE_USERTIMEZONE">
+					<subreportParameterExpression><![CDATA[$P{SAPPHIRE_USERTIMEZONE}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="incidentid">
+					<subreportParameterExpression><![CDATA[$F{INCIDENTID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath}+ "/CN8_CAPA_IncidentReport_SR1.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band splitType="Stretch">
+			<subreport>
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="0" y="0" width="555" height="0" uuid="67db1607-40c6-4101-a3ef-b1461017b71b"/>
+				<subreportParameter name="incidentid">
+					<subreportParameterExpression><![CDATA[$F{INCIDENTID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath}+ "/CN8_CAPA_IncidentReport_SR5.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="54" splitType="Stretch">
+			<textField>
+				<reportElement x="435" y="34" width="80" height="20" uuid="c502c7c7-d37d-4346-9d4f-35350e08e200"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SimSun" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA["页 "+$V{PAGE_NUMBER}+" / "]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Group" evaluationGroup="incident">
+				<reportElement x="515" y="34" width="40" height="20" uuid="9f255a7e-d742-4869-9543-20d64b3f10df"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SimSun" pdfFontName="ARIALUNI.TTF" pdfEncoding="Identity-H"/>
+				</textElement>
+				<textFieldExpression><![CDATA[" " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+</jasperReport>

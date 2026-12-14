@@ -1,0 +1,480 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2022-07-20T14:51:53 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ELN-Worklist_SR" pageWidth="555" pageHeight="842" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="497b5295-6948-47a0-a8de-ce4f60625948">
+	<property name="ireport.zoom" value="2.0"/>
+	<property name="ireport.x" value="38"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="DANONEWORLD_DEV"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<parameter name="param1" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="startdate" class="java.util.Date">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="enddate" class="java.util.Date">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="paramlists" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sampletypes" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="KeyIdListMod" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{param1} == null || $P{param1}.trim().equals("''") || $P{param1}.trim().equals("") ? " " :
+" and s_qcbatch.s_qcbatchid = '"+$P{param1}+"' "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="startdatecond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{startdate} == null || $P{startdate}.toString().trim().equals("") ? " " :
+" And cast(s_sample.duedt as date) >= to_date('" +new SimpleDateFormat("dd/MM/yy").format($P{startdate})+"','dd/MM/yy') "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="enddatecond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{enddate} == null || $P{enddate}.toString().trim().equals("") ? " " :
+" And cast(s_sample.duedt as date) <= to_date('" +new SimpleDateFormat("dd/MM/yy").format($P{enddate})+"','dd/MM/yy') "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="paramlistscond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{paramlists} == null || $P{paramlists}.trim().equals("''") || $P{paramlists}.trim().equals("") ? " " :
+" And SDIDATA.paramlistid in (" + $P{paramlists}.replaceAll("%3B", "','").replaceAll(";","','") + ") "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sampletypescond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{sampletypes} == null || $P{sampletypes}.trim().equals("''") || $P{sampletypes}.trim().equals("") ? " " :
+" And S_SAMPLE.Sampletypeid in (" + $P{sampletypes}.replaceAll("%3B", "','").replaceAll(";","','") + ") "]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select
+specparamitems.u_prep_code as U_PREP_CODE,
+s_qcbatch.s_qcbatchid AS S_QCBATCHID
+,case when S_SAMPLE.Sampletypeid = 'Production Sample' then s_samplepoint.u_erp_code else '' end PRODUCTIONLINE
+,s_sampleid AS S_SAMPLEID
+,case when S_SAMPLE.Sampletypeid = 'Production Sample' then s_product.productdesc
+      when S_SAMPLE.Sampletypeid like s_samplepoint.u_label then 'Facility point'
+      else s_sample.sampledesc end NAME
+,s_batch.u_workorderid AS PONUMBER
+,s_sample.Productid AS SKU
+,s_batch.u_erp_code AS BATCHNUMBER
+,U_pallet.ssccnumber AS SSCCNUMBER
+,s_sample.u_first_carton AS NUM
+,param.paramdesc AS PARAMETER
+,sdidataitem.displayunits AS UNIT
+,sdidataitem.displayvalue AS RESULT
+,S_SAMPLE.Sampletypeid
+,case when S_SAMPLE.Sampletypeid = 'Production Sample' then 1
+      when S_SAMPLE.Sampletypeid like 'Environment%' then 2
+      when S_SAMPLE.Sampletypeid = 'Composite Sample' then 3
+      when S_SAMPLE.Sampletypeid like 'Monitoring%' then 4
+      when S_SAMPLE.Sampletypeid like 'Plant water%' then 5
+      when S_SAMPLE.Sampletypeid = 'Retain Sample' then 6
+      when S_SAMPLE.Sampletypeid like 'Reception%' then 7
+      else 8 end Orde
+
+From s_qcbatch
+JOIN S_QCBATCHITEM ON S_QCBATCHITEM.S_QCBATCHID=S_QCBATCH.S_QCBATCHID
+JOIN SDIDATA ON SDIDATA.S_QCBATCHITEMID=S_QCBATCHITEM.S_QCBATCHITEMID
+             and SDIDATA.S_QCBATCHID=S_QCBATCHITEM.S_QCBATCHID
+             and SDIDATA.SDCID = 'Sample'
+JOIN S_SAMPLE ON S_SAMPLE.S_SAMPLEID = SDIDATA.KEYID1
+Left Join s_product ON s_product.s_productid = s_sample.productid
+                    AND s_product.s_productversionid = s_sample.productversionid
+Left Join s_batch on s_batch.s_batchid = s_sample.batchid
+LEFT JOIN u_pallet ON u_pallet.u_palletid = s_sample.u_palletid
+Left join s_samplepoint On s_samplepoint.s_samplepointid = s_sample.samplepointid
+Join Sdidataitem     On Sdidataitem.Sdcid = sdidata.sdcid
+                          And Sdidataitem.Keyid1 = Sdidata.Keyid1
+                          And Sdidataitem.Paramlistid = Sdidata.Paramlistid
+                          And Sdidataitem.Paramlistversionid = Sdidata.Paramlistversionid
+                          And Sdidataitem.Variantid = Sdidata.Variantid
+                          And sdidataitem.dataset = sdidata.dataset
+
+join param on param.paramid = Sdidataitem.Paramid
+LEFT JOIN sdidataitemspec sdis ON  Sdidataitem.sdcid = sdis.sdcid
+                               AND Sdidataitem.keyid1 = sdis.keyid1
+                               AND Sdidataitem.paramlistid = sdis.paramlistid
+                               AND Sdidataitem.paramlistversionid = sdis.paramlistversionid
+                               AND Sdidataitem.variantid = sdis.variantid
+                               AND Sdidataitem.dataset = sdis.dataset
+                               AND Sdidataitem .paramid = sdis.paramid
+                               AND Sdidataitem.paramtype = sdis.paramtype
+                               AND Sdidataitem.replicateid = sdis.replicateid
+
+           --Lien vers SPECPARAMITEMS
+  left Join Specparamitems
+    On sdis.Specid = Specparamitems.Specid
+    And sdis.Specversionid = Specparamitems.Specversionid
+    And sdis.Paramid=Specparamitems.Paramid
+    And sdis.Paramtype=Specparamitems.Paramtype
+    And ( (      sdis.Paramlistid=Specparamitems.Paramlistid
+            And sdis.Paramlistversionid=Specparamitems.Paramlistversionid
+            And sdis.Variantid = Specparamitems.Variantid
+            And (Specparamitems.Allowanyparamlistflag Is Null or Specparamitems.Allowanyparamlistflag = 'N') )
+      Or(     sdis.Paramlistid=Specparamitems.Paramlistid
+            And sdis.Variantid = Specparamitems.Variantid
+            And Specparamitems.Allowanyparamlistflag = 'V' )
+      Or Specparamitems.Allowanyparamlistflag = 'Y' )
+
+Where 1=1
+$P!{KeyIdListMod}
+$P!{startdatecond}
+$P!{enddatecond}
+$P!{paramlistscond}
+$P!{sampletypescond}
+--and s_qcbatch.s_qcbatchid = 'CHEM-GENERAL3010017' 
+--And cast (s_sample.duedt as date) >= cast('2010-10-08 13:43:29.000' as date) 
+--And cast(s_sample.duedt as date) <= cast ('2010-10-11 10:20:13.000' as date) 
+--And SDIDATA.paramlistid in ('Alkaline Phosphatase') 
+--And S_SAMPLE.Sampletypeid in ('BLOOD') 
+
+order by Orde,s_sampleid]]>
+	</queryString>
+	<field name="U_PREP_CODE" class="java.lang.String"/>
+	<field name="S_QCBATCHID" class="java.lang.String"/>
+	<field name="PRODUCTIONLINE" class="java.lang.String"/>
+	<field name="S_SAMPLEID" class="java.lang.String"/>
+	<field name="NAME" class="java.lang.String"/>
+	<field name="PONUMBER" class="java.lang.String"/>
+	<field name="SKU" class="java.lang.String"/>
+	<field name="BATCHNUMBER" class="java.lang.String"/>
+	<field name="SSCCNUMBER" class="java.lang.String"/>
+	<field name="NUM" class="java.lang.String"/>
+	<field name="PARAMETER" class="java.lang.String"/>
+	<field name="UNIT" class="java.lang.String"/>
+	<field name="RESULT" class="java.lang.String"/>
+	<field name="Sampletypeid" class="java.lang.String"/>
+	<field name="Orde" class="java.lang.Integer"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<columnHeader>
+		<band height="30">
+			<staticText>
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="199" y="10" width="35" height="20" backcolor="#FFFF00" uuid="0e1eedd7-0741-49ea-8519-076a57de38c8"/>
+				<box leftPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="true" pdfFontName="arialbd.ttf"/>
+				</textElement>
+				<text><![CDATA[SKU]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="460" y="10" width="35" height="20" backcolor="#FFFF00" uuid="9bfbfc20-4d29-4d13-9057-7780bec8901e"/>
+				<box leftPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="true" pdfFontName="arialbd.ttf"/>
+				</textElement>
+				<text><![CDATA[Unit]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="164" y="10" width="35" height="20" backcolor="#FFFF00" uuid="e224f175-5013-47ba-bd4c-e92be8b62c27"/>
+				<box leftPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="true" pdfFontName="arialbd.ttf"/>
+				</textElement>
+				<text><![CDATA[PO Number]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="309" y="10" width="40" height="20" backcolor="#FFFF00" uuid="f8a922fe-060b-45ee-af14-b6817a769191"/>
+				<box leftPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="true" pdfFontName="arialbd.ttf"/>
+				</textElement>
+				<text><![CDATA[Num]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="495" y="10" width="60" height="20" backcolor="#FFFF00" uuid="71aa2035-a650-4097-a492-605e3e3bea86"/>
+				<box leftPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="true" pdfFontName="arialbd.ttf"/>
+				</textElement>
+				<text><![CDATA[Result]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="269" y="10" width="40" height="20" backcolor="#FFFF00" uuid="f5a4f6a4-db31-48fe-8ade-183f59bad365"/>
+				<box leftPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="true" pdfFontName="arialbd.ttf"/>
+				</textElement>
+				<text><![CDATA[Sscc number]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="408" y="10" width="52" height="20" backcolor="#FFFF00" uuid="cc29a18a-97e8-4d91-bf2c-408ef9d48c5b"/>
+				<box leftPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="true" pdfFontName="arialbd.ttf"/>
+				</textElement>
+				<text><![CDATA[Parameter]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="234" y="10" width="35" height="20" backcolor="#FFFF00" uuid="9953f92a-7f38-427f-ad73-c02112b83475"/>
+				<box leftPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="true" pdfFontName="arialbd.ttf"/>
+				</textElement>
+				<text><![CDATA[Batch Number]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="115" y="10" width="49" height="20" backcolor="#FFFF00" uuid="68e4f6b2-2eea-4d5d-9469-cc449807ee1b"/>
+				<box leftPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="true" pdfFontName="arialbd.ttf"/>
+				</textElement>
+				<text><![CDATA[Name]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="65" y="10" width="50" height="20" backcolor="#FFFF00" uuid="dfcde27f-e01c-419a-9746-7a081969941d"/>
+				<box leftPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="true" pdfFontName="arialbd.ttf"/>
+				</textElement>
+				<text><![CDATA[Sample ID]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="10" width="65" height="20" backcolor="#FFFF00" uuid="5f900dad-a008-4d3f-90aa-b7a1d7ec12ad"/>
+				<box leftPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="true" pdfFontName="arialbd.ttf"/>
+				</textElement>
+				<text><![CDATA[Production Line]]></text>
+			</staticText>
+			<staticText>
+				<reportElement stretchType="RelativeToBandHeight" mode="Transparent" x="349" y="10" width="59" height="20" backcolor="#FFFF00" uuid="ec969659-d4f0-4521-ac91-772ad5cc4dc9"/>
+				<box leftPadding="1" rightPadding="1">
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="8" isBold="true" pdfFontName="arialbd.ttf"/>
+				</textElement>
+				<text><![CDATA[Preparation Code]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="15" splitType="Stretch">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="408" y="0" width="52" height="15" isPrintInFirstWholeBand="true" uuid="9035823d-b962-4cc4-bafe-f2c29300ac0c"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="6" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PARAMETER}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="460" y="0" width="35" height="15" isPrintInFirstWholeBand="true" uuid="446b6835-c0a0-4385-b536-cbd0f94bccb7"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="6" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{UNIT}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="495" y="0" width="60" height="15" isPrintInFirstWholeBand="true" uuid="239d9d28-5d39-4cbe-b18c-0f05824bf523"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="6" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{RESULT}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="234" y="0" width="35" height="15" isPrintInFirstWholeBand="true" uuid="20cd7641-0ac7-4b66-9eee-031608d28d23"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="6" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{BATCHNUMBER}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="269" y="0" width="40" height="15" isPrintInFirstWholeBand="true" uuid="0891dc97-6b25-430c-98b8-cecbdfa929fa"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="6" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SSCCNUMBER}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="309" y="0" width="40" height="15" isPrintInFirstWholeBand="true" uuid="c1a8f601-fc3e-4a83-80f2-cbbf9b5ba51f"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="6" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{NUM}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="115" y="0" width="49" height="15" isPrintInFirstWholeBand="true" uuid="d1338c69-6c11-4f7c-b9f5-478b3778905e"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="6" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{NAME}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="164" y="0" width="35" height="15" isPrintInFirstWholeBand="true" uuid="b6959caa-375f-4b3c-9333-3f534de04304"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="6" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PONUMBER}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="199" y="0" width="35" height="15" isPrintInFirstWholeBand="true" uuid="d8ef4467-c8b0-4c75-ad08-66b950454e00"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="6" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SKU}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="65" y="0" width="50" height="15" isPrintInFirstWholeBand="true" uuid="7d074e5b-7778-48bb-9bef-78d8070c0a86"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="6" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{S_SAMPLEID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="0" y="0" width="65" height="15" isPrintInFirstWholeBand="true" uuid="e13718f5-2857-432e-ad2a-b5de879cc284"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="6" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PRODUCTIONLINE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="349" y="0" width="59" height="15" isPrintInFirstWholeBand="true" uuid="19c4be96-d041-4f3a-a3ec-751803333823"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="6" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{U_PREP_CODE}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

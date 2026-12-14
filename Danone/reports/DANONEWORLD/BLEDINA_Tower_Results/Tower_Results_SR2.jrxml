@@ -1,0 +1,627 @@
+<?xml version="1.0" encoding="UTF-8"  ?>
+<!-- Created with iReport - A designer for JasperReports -->
+<!DOCTYPE jasperReport PUBLIC "//JasperReports//DTD Report Design//EN" "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
+<jasperReport
+		 name="Tower_Results_SR2"
+		 columnCount="1"
+		 printOrder="Vertical"
+		 orientation="Landscape"
+		 pageWidth="9940"
+		 pageHeight="842"
+		 columnWidth="9940"
+		 columnSpacing="0"
+		 leftMargin="0"
+		 rightMargin="0"
+		 topMargin="0"
+		 bottomMargin="0"
+		 whenNoDataType="NoPages"
+		 scriptletClass="sapphire.report.JasperReportScriptlet"
+		 isTitleNewPage="false"
+		 isSummaryNewPage="false">
+	<property name="ireport.scriptlethandling" value="2" />
+	<property name="ireport.encoding" value="UTF-8" />
+	<import value="java.util.*" />
+	<import value="net.sf.jasperreports.engine.*" />
+	<import value="net.sf.jasperreports.engine.data.*" />
+
+	<subDataset name="SubDataset1" >
+
+		<parameter name="batch" isForPrompting="false" class="java.lang.String"/>
+		<parameter name="processor" isForPrompting="true" class="sapphire.accessor.TranslationProcessor"/>
+		<parameter name="langue" isForPrompting="true" class="java.lang.String"/>
+		<parameter name="key_dataentry_condsql" isForPrompting="false" class="java.lang.String"/>
+		<queryString><![CDATA[select 
+S_SAMPLE.U_FIRST_CARTON Entete_ligne
+,LENGTH(S_SAMPLE.U_FIRST_CARTON) || S_SAMPLE.U_FIRST_CARTON orderby
+,SDIDATA.PARAMLISTID
+,SDIDATA.PARAMLISTVERSIONID
+,SDIDATA.VARIANTID
+,SDIDATA.DATASET
+,SDIDATAITEM.PARAMID
+,SDIDATAITEM.REPLICATEID
+,PARAM.PARAMDESC
+,SDIDATAITEM.DISPLAYUNITS ENTEREDUNITS
+,SDIDATAITEM.ENTEREDTEXT ENTEREDVALUE
+,SDIDATAITEMSPEC.CONDITION
+from s_sample
+join s_batch on  s_sample.batchid = s_batch.s_batchid  
+and s_batch.s_batchid = $P{batch}
+join sdidata on sdidata.keyid1 = s_sample.s_sampleid and sdidata.sdcid = 'Sample'
+
+JOIN SDIDATAITEM SDIDATAITEM 
+    on SDIDATAITEM.PARAMLISTID=SDIDATA.PARAMLISTID
+    and SDIDATAITEM.PARAMLISTVERSIONID=SDIDATA.PARAMLISTVERSIONID
+    and SDIDATAITEM.VARIANTID=SDIDATA.VARIANTID
+    and SDIDATAITEM.SDCID=SDIDATA.SDCID
+    and SDIDATAITEM.KEYID1=SDIDATA.KEYID1
+    and SDIDATAITEM.DATASET=SDIDATA.DATASET
+    and SDIDATAITEM.KEYID1 || SDIDATAITEM.PARAMLISTID || SDIDATAITEM.PARAMLISTVERSIONID || SDIDATAITEM.VARIANTID || SDIDATAITEM.DATASET || SDIDATAITEM.PARAMID || SDIDATAITEM.PARAMTYPE || SDIDATAITEM.REPLICATEID $P!{key_dataentry_condsql}
+    
+  join workitemitem 
+    on workitemitem.keyid1=SDIDATA.PARAMLISTID
+    and workitemitem.keyid2=SDIDATA.PARAMLISTVERSIONID
+    and workitemitem.keyid3=SDIDATA.VARIANTID
+    and workitemitem.workitemid = '3002-TOWER2-PARAM'
+
+left JOIN param on param.paramid = sdidataitem.paramid 
+
+left JOIN SDIDATAITEMSPEC SDIDATAITEMSPEC
+    ON SDIDATAITEMSPEC.PARAMLISTID=SDIDATAITEM.PARAMLISTID
+    and SDIDATAITEMSPEC.PARAMLISTVERSIONID=SDIDATAITEM.PARAMLISTVERSIONID
+    and SDIDATAITEMSPEC.VARIANTID=SDIDATAITEM.VARIANTID
+    and SDIDATAITEMSPEC.SDCID=SDIDATAITEM.SDCID
+    and SDIDATAITEMSPEC.KEYID1=SDIDATAITEM.KEYID1
+    and SDIDATAITEMSPEC.DATASET=SDIDATAITEM.DATASET
+    and SDIDATAITEMSPEC.PARAMID=SDIDATAITEM.PARAMID
+    and SDIDATAITEMSPEC.PARAMTYPE=SDIDATAITEM.PARAMTYPE
+    and SDIDATAITEMSPEC.REPLICATEID=SDIDATAITEM.REPLICATEID
+
+order by 
+SDIDATA.PARAMLISTID
+,SDIDATA.PARAMLISTVERSIONID
+,SDIDATA.VARIANTID
+,LENGTH(S_SAMPLE.U_FIRST_CARTON) 
+,S_SAMPLE.U_FIRST_CARTON]]></queryString>
+
+		<field name="ENTETE_LIGNE" class="java.lang.String"/>
+		<field name="orderby" class="java.lang.String"/>
+		<field name="PARAMLISTID" class="java.lang.String"/>
+		<field name="PARAMLISTVERSIONID" class="java.lang.String"/>
+		<field name="VARIANTID" class="java.lang.String"/>
+		<field name="DATASET" class="java.math.BigDecimal"/>
+		<field name="PARAMID" class="java.lang.String"/>
+		<field name="REPLICATEID" class="java.math.BigDecimal"/>
+		<field name="PARAMDESC" class="java.lang.String"/>
+		<field name="ENTEREDUNITS" class="java.lang.String"/>
+		<field name="ENTEREDVALUE" class="java.lang.String"/>
+		<field name="CONDITION" class="java.lang.String"/>
+
+	</subDataset>
+
+	<parameter name="batch" isForPrompting="true" class="java.lang.String">
+		<defaultValueExpression ><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="langue" isForPrompting="false" class="java.lang.String"/>
+	<parameter name="processor" isForPrompting="false" class="sapphire.accessor.TranslationProcessor"/>
+	<parameter name="key_dataentry_condsql" isForPrompting="false" class="java.lang.String"/>
+	<queryString><![CDATA[select
+
+sum(SDIDATAITEM.ENTEREDVALUE) ENTEREDVALUE_sum
+,SDIDATAITEM.DISPLAYUNITS ENTEREDUNITS
+
+from s_sample
+join s_batch on  s_sample.batchid = s_batch.s_batchid  
+join sdidata on sdidata.keyid1 = s_sample.s_sampleid and sdidata.sdcid = 'Sample'
+and sdidata.paramlistid = 'S_Weight Big Bag'
+and sdidata.variantid = 'STV-INTERNAL'
+JOIN SDIDATAITEM SDIDATAITEM 
+    on SDIDATAITEM.PARAMLISTID=SDIDATA.PARAMLISTID
+    and SDIDATAITEM.PARAMLISTVERSIONID=SDIDATA.PARAMLISTVERSIONID
+    and SDIDATAITEM.VARIANTID=SDIDATA.VARIANTID
+    and SDIDATAITEM.SDCID=SDIDATA.SDCID
+    and SDIDATAITEM.KEYID1=SDIDATA.KEYID1
+    and SDIDATAITEM.DATASET=SDIDATA.DATASET
+    and sdidataitem.paramid = 'Weight'
+left join u_erpcode u_erpcode_product on s_batch.productid = u_erpcode_product.u_keyid1
+and u_erpcode_product.U_SDCID='Product'
+and u_erpcode_product.u_departmentid = s_batch.securitydepartment
+,(select 1 from dual)
+where s_batch.s_batchid = $P{batch}
+and SDIDATAITEM.KEYID1 || SDIDATAITEM.PARAMLISTID || SDIDATAITEM.PARAMLISTVERSIONID || SDIDATAITEM.VARIANTID || SDIDATAITEM.DATASET || SDIDATAITEM.PARAMID || SDIDATAITEM.PARAMTYPE || SDIDATAITEM.REPLICATEID $P!{key_dataentry_condsql}
+group by SDIDATAITEM.DISPLAYUNITS]]></queryString>
+
+	<field name="ENTEREDVALUE_SUM" class="java.lang.String"/>
+	<field name="ENTEREDUNITS" class="java.lang.String"/>
+
+		<background>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</background>
+		<title>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</title>
+		<pageHeader>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageHeader>
+		<columnHeader>
+			<band height="30"  isSplitAllowed="true" >
+				<staticText>
+					<reportElement
+						x="0"
+						y="0"
+						width="106"
+						height="15"
+						key="staticText-1"/>
+					<box leftPadding="2"></box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahomabd.ttf" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Poids Total]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="106"
+						y="0"
+						width="286"
+						height="15"
+						key="textField-1"/>
+					<box leftPadding="2"></box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf" isBold="false"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[($F{ENTEREDVALUE_SUM}==null ? "" : $F{ENTEREDVALUE_SUM}) + " " + ($F{ENTEREDUNITS}==null ? "" : $F{ENTEREDUNITS})]]></textFieldExpression>
+				</textField>
+			</band>
+		</columnHeader>
+		<detail>
+			<band height="127"  isSplitAllowed="true" >
+				<crosstab >
+					<reportElement
+						x="0"
+						y="0"
+						width="9940"
+						height="127"
+						key="crosstab-1"/>
+					<crosstabDataset>
+						<dataset >
+							<datasetRun subDataset="SubDataset1">
+								<datasetParameter  name="batch">
+									<datasetParameterExpression><![CDATA[$P{batch}]]></datasetParameterExpression>
+								</datasetParameter>
+								<datasetParameter  name="langue">
+									<datasetParameterExpression><![CDATA[$P{langue}]]></datasetParameterExpression>
+								</datasetParameter>
+								<datasetParameter  name="processor">
+									<datasetParameterExpression><![CDATA[$P{processor}]]></datasetParameterExpression>
+								</datasetParameter>
+								<datasetParameter  name="key_dataentry_condsql">
+									<datasetParameterExpression><![CDATA[$P{key_dataentry_condsql}]]></datasetParameterExpression>
+								</datasetParameter>
+								<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+							</datasetRun>
+						</dataset>
+					</crosstabDataset>
+					<crosstabHeaderCell>						<cellContents backcolor="#CCCCCC" mode="Opaque">
+					<box>					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+				<staticText>
+					<reportElement
+						mode="Transparent"
+						x="0"
+						y="0"
+						width="100"
+						height="65"
+						forecolor="#000000"
+						key="staticText-1"
+						stretchType="RelativeToBandHeight"/>
+					<box leftPadding="2">					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahomabd.ttf" size="8" isBold="true"/>
+					</textElement>
+				<text><![CDATA[N° Lot 2]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Transparent"
+						x="100"
+						y="0"
+						width="100"
+						height="25"
+						forecolor="#000000"
+						key="staticText-1"/>
+					<box leftPadding="2">					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahomabd.ttf" size="8" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Analyse]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Transparent"
+						x="100"
+						y="25"
+						width="100"
+						height="25"
+						forecolor="#000000"
+						key="staticText-1"
+						stretchType="RelativeToTallestObject"/>
+					<box leftPadding="2">					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahomabd.ttf" size="8" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Paramètre]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						mode="Transparent"
+						x="100"
+						y="50"
+						width="100"
+						height="15"
+						forecolor="#000000"
+						key="staticText-1"
+						positionType="Float"/>
+					<box leftPadding="2">					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahomabd.ttf" size="8" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Unité]]></text>
+				</staticText>
+						</cellContents>
+					</crosstabHeaderCell>					<rowGroup name="orderby" width="0">
+						<bucket>
+							<bucketExpression class="java.lang.String"><![CDATA[$F{orderby}]]></bucketExpression>
+						</bucket>
+					</rowGroup>
+					<rowGroup name="ENTETE_LIGNE" width="200">
+						<bucket>
+							<bucketExpression class="java.lang.String"><![CDATA[$F{ENTETE_LIGNE}]]></bucketExpression>
+						</bucket>
+						<crosstabRowHeader>
+						<cellContents backcolor="#000080" mode="Opaque">
+					<box>					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						mode="Transparent"
+						x="0"
+						y="0"
+						width="200"
+						height="15"
+						forecolor="#FFFFFF"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box leftPadding="2">					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahomabd.ttf" size="8" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$V{ENTETE_LIGNE}]]></textFieldExpression>
+				</textField>
+						</cellContents>
+						</crosstabRowHeader>
+					</rowGroup>
+					<columnGroup name="ID_COL" height="0">
+						<bucket>
+							<bucketExpression class="java.lang.String"><![CDATA[$F{PARAMLISTID}+$F{PARAMLISTVERSIONID}+$F{VARIANTID}+$F{DATASET}+$F{PARAMID}+$F{REPLICATEID}]]></bucketExpression>
+						</bucket>
+					</columnGroup>
+					<columnGroup name="PARAMLISTID" height="25" headerPosition="Center">
+						<bucket>
+							<bucketExpression class="java.lang.String"><![CDATA[$F{PARAMLISTID}]]></bucketExpression>
+						</bucket>
+						<crosstabColumnHeader>
+						<cellContents backcolor="#000080" mode="Opaque">
+					<box>					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						mode="Transparent"
+						x="0"
+						y="0"
+						width="80"
+						height="25"
+						forecolor="#FFFFFF"
+						key="textField"/>
+					<box leftPadding="2">					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahomabd.ttf" size="8" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$V{PARAMLISTID}]]></textFieldExpression>
+				</textField>
+						</cellContents>
+						</crosstabColumnHeader>
+					</columnGroup>
+					<columnGroup name="PARAMDESC" height="25" headerPosition="Center">
+						<bucket>
+							<bucketExpression class="java.lang.String"><![CDATA[$P{processor}!=null ? $P{processor}.translate($F{PARAMDESC},$P{langue}) : $F{PARAMDESC}]]></bucketExpression>
+						</bucket>
+						<crosstabColumnHeader>
+						<cellContents backcolor="#000080" mode="Opaque">
+					<box>					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						mode="Transparent"
+						x="0"
+						y="0"
+						width="80"
+						height="25"
+						forecolor="#FFFFFF"
+						key="textField"
+						stretchType="RelativeToBandHeight"/>
+					<box leftPadding="2">					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahomabd.ttf" size="8" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$V{PARAMDESC}]]></textFieldExpression>
+				</textField>
+						</cellContents>
+						</crosstabColumnHeader>
+					</columnGroup>
+					<columnGroup name="UNITE" height="15">
+						<bucket>
+							<bucketExpression class="java.lang.String"><![CDATA[$F{ENTEREDUNITS}]]></bucketExpression>
+						</bucket>
+						<crosstabColumnHeader>
+						<cellContents backcolor="#000080" mode="Opaque">
+					<box>					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						mode="Transparent"
+						x="0"
+						y="0"
+						width="80"
+						height="15"
+						forecolor="#FFFFFF"
+						key="textField"/>
+					<box leftPadding="2">					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahomabd.ttf" size="8" isBold="true"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$V{UNITE}]]></textFieldExpression>
+				</textField>
+						</cellContents>
+						</crosstabColumnHeader>
+					</columnGroup>
+
+					<measure name="ENTEREDVALUE_Nothing" class="java.lang.String">
+						<measureExpression><![CDATA[$F{ENTEREDVALUE}]]></measureExpression>
+					</measure>
+					<measure name="CONDITION" class="java.lang.String">
+						<measureExpression><![CDATA[$F{CONDITION}]]></measureExpression>
+					</measure>
+					<crosstabCell width="80" height="15">
+						<cellContents mode="Transparent">
+					<box>					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+</box>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						mode="Transparent"
+						x="0"
+						y="0"
+						width="80"
+						height="15"
+						forecolor="#FF0033"
+						key="textField"
+						stretchType="RelativeToBandHeight">
+							<printWhenExpression><![CDATA[new Boolean ($V{CONDITION}.equals("Fail"))]]></printWhenExpression>
+						</reportElement>
+					<box>					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf" size="8"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$V{ENTEREDVALUE_Nothing}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="0"
+						y="0"
+						width="80"
+						height="15"
+						forecolor="#339900"
+						key="textField"
+						stretchType="RelativeToBandHeight">
+							<printWhenExpression><![CDATA[new Boolean ($V{CONDITION}.equals("Pass"))]]></printWhenExpression>
+						</reportElement>
+					<box></box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf" size="8"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$V{ENTEREDVALUE_Nothing}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="0"
+						y="0"
+						width="80"
+						height="15"
+						key="textField"
+						stretchType="RelativeToBandHeight">
+							<printWhenExpression><![CDATA[new Boolean ( $V{CONDITION}==null || (!$V{CONDITION}.equals("Fail") && !$V{CONDITION}.equals("Pass") && !$V{CONDITION}.equals("Tolerance")) )]]></printWhenExpression>
+						</reportElement>
+					<box></box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf" size="8"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$V{ENTEREDVALUE_Nothing}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="0"
+						y="0"
+						width="80"
+						height="15"
+						forecolor="#FFCC00"
+						key="textField"
+						stretchType="RelativeToBandHeight">
+							<printWhenExpression><![CDATA[new Boolean ($V{CONDITION}.equals("Tolerance"))]]></printWhenExpression>
+						</reportElement>
+					<box></box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Tahoma" pdfFontName="tahoma.ttf" size="8"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$V{ENTEREDVALUE_Nothing}]]></textFieldExpression>
+				</textField>
+						</cellContents>
+					</crosstabCell>
+					<crosstabCell width="0" height="15" columnTotalGroup="PARAMDESC">
+						<cellContents mode="Transparent">
+					<box></box>
+						</cellContents>
+					</crosstabCell>
+					<crosstabCell width="0" height="15" columnTotalGroup="PARAMLISTID">
+						<cellContents mode="Transparent">
+					<box></box>
+						</cellContents>
+					</crosstabCell>
+					<crosstabCell width="80" height="0" rowTotalGroup="ENTETE_LIGNE">
+						<cellContents mode="Transparent">
+					<box></box>
+						</cellContents>
+					</crosstabCell>
+					<crosstabCell width="0" height="0" rowTotalGroup="ENTETE_LIGNE" columnTotalGroup="PARAMDESC">
+						<cellContents mode="Transparent">
+					<box></box>
+						</cellContents>
+					</crosstabCell>
+					<crosstabCell width="0" height="0" rowTotalGroup="ENTETE_LIGNE" columnTotalGroup="PARAMLISTID">
+						<cellContents mode="Transparent">
+					<box></box>
+						</cellContents>
+					</crosstabCell>
+					<crosstabCell width="0" height="15" columnTotalGroup="UNITE">
+						<cellContents mode="Transparent">
+					<box></box>
+						</cellContents>
+					</crosstabCell>
+					<crosstabCell width="0" height="0" rowTotalGroup="ENTETE_LIGNE" columnTotalGroup="UNITE">
+						<cellContents mode="Transparent">
+					<box></box>
+						</cellContents>
+					</crosstabCell>
+					<crosstabCell width="0" height="15" columnTotalGroup="ID_COL">
+						<cellContents mode="Transparent">
+					<box></box>
+						</cellContents>
+					</crosstabCell>
+					<crosstabCell width="0" height="0" rowTotalGroup="ENTETE_LIGNE" columnTotalGroup="ID_COL">
+						<cellContents mode="Transparent">
+					<box></box>
+						</cellContents>
+					</crosstabCell>
+					<crosstabCell width="80" height="0" rowTotalGroup="orderby">
+						<cellContents mode="Transparent">
+					<box></box>
+						</cellContents>
+					</crosstabCell>
+					<crosstabCell width="0" height="0" rowTotalGroup="orderby" columnTotalGroup="UNITE">
+						<cellContents mode="Transparent">
+					<box></box>
+						</cellContents>
+					</crosstabCell>
+					<crosstabCell width="0" height="0" rowTotalGroup="orderby" columnTotalGroup="PARAMDESC">
+						<cellContents mode="Transparent">
+					<box></box>
+						</cellContents>
+					</crosstabCell>
+					<crosstabCell width="0" height="0" rowTotalGroup="orderby" columnTotalGroup="PARAMLISTID">
+						<cellContents mode="Transparent">
+					<box></box>
+						</cellContents>
+					</crosstabCell>
+					<crosstabCell width="0" height="0" rowTotalGroup="orderby" columnTotalGroup="ID_COL">
+						<cellContents mode="Transparent">
+					<box></box>
+						</cellContents>
+					</crosstabCell>
+					<whenNoDataCell>						<cellContents mode="Transparent">
+					<box></box>
+						</cellContents>
+					</whenNoDataCell>					</crosstab>
+			</band>
+		</detail>
+		<columnFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</columnFooter>
+		<pageFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageFooter>
+		<summary>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</summary>
+</jasperReport>

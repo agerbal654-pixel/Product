@@ -1,0 +1,908 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2022-01-24T13:51:35 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="DRPCFiltered" pageWidth="59940" pageHeight="9960" orientation="Landscape" columnWidth="59940" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="a028c599-a809-41b0-a519-429fd05469f6">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="DANONEWORLD_DEV"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<subDataset name="SubDataset" uuid="efe6d85b-82ae-40b7-bf38-7ef64738e666">
+		<property name="com.jaspersoft.studio.data.defaultdataadapter" value="DANONEWORLD_DEV"/>
+		<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+		<parameter name="prm" class="java.lang.String">
+			<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+		</parameter>
+		<parameter name="prm_condition" class="java.lang.String" isForPrompting="false">
+			<defaultValueExpression><![CDATA[($P{prm}.equals("") || $P{prm}.equals("''") || $P{prm} == null
+    || $P{prm}.equals("'null'") || $P{prm}.equals("null")
+    || $P{prm}.equals("'(null)'") || $P{prm}.equals("(null)"))
+    ? "sdidataitem.paramid like '%'"
+    :"sdidataitem.paramid IN ('"+$P{prm}.replaceAll("%3B", "','").replaceAll(";","','")+"')"]]></defaultValueExpression>
+		</parameter>
+		<parameter name="startdate" class="java.util.Date">
+			<defaultValueExpression><![CDATA[new Date()]]></defaultValueExpression>
+		</parameter>
+		<parameter name="enddate" class="java.util.Date">
+			<defaultValueExpression><![CDATA[new Date()]]></defaultValueExpression>
+		</parameter>
+		<parameter name="dates_condition" class="java.lang.String" isForPrompting="false">
+			<defaultValueExpression><![CDATA[($P{startdate} == null
+    || $P{enddate} == null)
+    ?  "(s_request.CREATEDT is null or s_request.CREATEDT like '%') "
+    : " s_request.CREATEDT between trunc(to_date ("+$P{startdate}+", 'mm/dd/yy hh:mi:ss am'))" +
+        " and trunc(to_date ("+$P{enddate}+", 'mm/dd/yy hh:mi:ss am')+1) "]]></defaultValueExpression>
+		</parameter>
+		<parameter name="supplier" class="java.lang.String">
+			<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+		</parameter>
+		<parameter name="supplier_condition" class="java.lang.String" isForPrompting="false">
+			<defaultValueExpression><![CDATA[($P{supplier}.equals("") || $P{supplier}.equals("''") || $P{supplier} == null
+    || $P{supplier}.equals("'null'") || $P{supplier}.equals("null")
+    || $P{supplier}.equals("'(null)'") || $P{supplier}.equals("(null)"))
+    ? "(S_SAMPLE.U_SUPPLIER is null or S_SAMPLE.U_SUPPLIER like '%') "
+    :"S_SAMPLE.U_SUPPLIER IN ('"+$P{supplier}.replaceAll("%3B", "','").replaceAll(";","','")+"')"]]></defaultValueExpression>
+		</parameter>
+		<parameter name="reference" class="java.lang.String">
+			<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+		</parameter>
+		<parameter name="reference_condition" class="java.lang.String" isForPrompting="false">
+			<defaultValueExpression><![CDATA[($P{reference}.equals("") || $P{reference}.equals("''") || $P{reference} == null
+    || $P{reference}.equals("'null'") || $P{reference}.equals("null")
+    || $P{reference}.equals("'(null)'") || $P{reference}.equals("(null)"))
+    ? "(S_SAMPLE.U_REFERENCE1 is null or S_SAMPLE.U_REFERENCE1 like '%') "
+    :"upper(S_SAMPLE.U_REFERENCE1) like upper('%"+$P{reference}+"%')"]]></defaultValueExpression>
+		</parameter>
+		<parameter name="requester" class="java.lang.String">
+			<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+		</parameter>
+		<parameter name="requester_condition" class="java.lang.String" isForPrompting="false">
+			<defaultValueExpression><![CDATA[($P{requester}.equals("") || $P{requester}.equals("''") || $P{requester} == null
+    || $P{requester}.equals("'null'") || $P{requester}.equals("null")
+    || $P{requester}.equals("'(null)'") || $P{requester}.equals("(null)"))
+    ? "(s_request.CREATEBY is null or s_request.CREATEBY like '%') "
+    :"s_request.CREATEBY IN ('"+$P{requester}.replaceAll("%3B", "','").replaceAll(";","','")+"')"]]></defaultValueExpression>
+		</parameter>
+		<parameter name="minvalue" class="java.lang.String">
+			<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+		</parameter>
+		<parameter name="maxvalue" class="java.lang.String">
+			<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+		</parameter>
+		<parameter name="values_condition" class="java.lang.String" isForPrompting="false">
+			<defaultValueExpression><![CDATA[($P{minvalue} == null || $P{minvalue}.equals( "" )
+    || $P{maxvalue} == null || $P{maxvalue}.equals( "" ))
+    ? "(sdidataitem.displayvalue is null or sdidataitem.displayvalue like '%') "
+    : " (sdidataitem.enteredvalue >= '" + $P{minvalue}
+        + "' and sdidataitem.enteredvalue <= '" + $P{maxvalue} + "')"]]></defaultValueExpression>
+		</parameter>
+		<queryString>
+			<![CDATA[select
+     s_sample.s_sampleid as S_SAMPLEID
+    ,s_sample.sampledesc AS SAMPLEDESC
+    ,s_sample.requestid AS REQUESTID
+    ,s_request.requestdesc AS REQUESTDESC
+    ,S_SAMPLE.U_SUPPLIER
+    ,S_SAMPLE.U_SUPPLIER2
+    ,S_SAMPLE.U_SUPPLIER3
+    ,S_SAMPLE.U_REFERENCE1
+    ,S_SAMPLE.U_REFERENCE2
+    ,S_SAMPLE.U_REFERENCE3
+    ,S_SAMPLE.U_BATCH1
+    ,S_SAMPLE.U_BATCH2
+    ,S_SAMPLE.U_BATCH3
+    ,PARAMLIST.U_SPECIFICDESC as ANALYSIS_DESC
+    ,SDIDATAITEM.KEYID1
+    ,SDIDATAITEM.PARAMLISTID
+    ,SDIDATAITEM.PARAMLISTVERSIONID
+    ,SDIDATAITEM.VARIANTID
+    ,SDIDATAITEM.PARAMID
+    ,SDIDATAITEM.PARAMTYPE
+    ,data1.RESULT
+
+from s_sample
+
+left join s_request     on s_sample.requestid = s_request.s_requestid
+
+join sdidata       on sdidata.keyid1 = s_sample.s_sampleid
+				   and sdidata.sdcid = 'Sample'
+
+join sdidataitem   on sdidata.keyid1 = sdidataitem.keyid1
+				   and sdidata.paramlistid = sdidataitem.paramlistid
+				   and sdidata.paramlistversionid = sdidataitem.paramlistversionid
+				   and sdidata.variantid = sdidataitem.variantid
+				   and sdidata.dataset = sdidataitem.dataset
+				   and sdidataitem.sdcid = 'Sample'
+					and SDIDATAITEM.PARAMTYPE = 'Average'
+
+join param         on sdidataitem.paramid = param.paramid
+
+join paramlist
+        on paramlist.paramlistid = Sdidata.paramlistid
+        and paramlist.paramlistversionid = Sdidata.paramlistversionid
+        and paramlist.variantid = Sdidata.variantid
+
+join paramlistitem
+        on paramlistitem.paramlistid = Sdidataitem.paramlistid
+        and paramlistitem.paramlistversionid = Sdidataitem.paramlistversionid
+        and paramlistitem.variantid = Sdidataitem.variantid
+        and paramlistitem.paramid = sdidataitem.paramid
+        and paramlistitem.paramtype = sdidataitem.paramtype
+        and paramlistitem.U_SPECIFICREPORT = 'Y'
+
+left join (
+
+select
+     s_sample.s_sampleid
+    ,s_sample.sampledesc
+    ,s_sample.requestid
+    ,s_request.requestdesc
+    ,S_SAMPLE.U_SUPPLIER
+    ,S_SAMPLE.U_SUPPLIER2
+    ,S_SAMPLE.U_SUPPLIER3
+    ,S_SAMPLE.U_REFERENCE1
+    ,S_SAMPLE.U_REFERENCE2
+    ,S_SAMPLE.U_REFERENCE3
+    ,S_SAMPLE.U_BATCH1
+    ,S_SAMPLE.U_BATCH2
+    ,S_SAMPLE.U_BATCH3
+    ,PARAMLIST.U_SPECIFICDESC as analysis_desc
+    ,SDIDATAITEM.KEYID1
+    ,SDIDATAITEM.PARAMLISTID
+    ,SDIDATAITEM.PARAMLISTVERSIONID
+    ,SDIDATAITEM.VARIANTID
+  --  ,LISTAGG(sdidataitem.displayvalue, '-') WITHIN GROUP (order by sdidataitem.paramtype) result
+    , STUFF((SELECT ', ' + displayvalue 
+        FROM (s_sample
+
+    left join s_request     on s_sample.requestid = s_request.s_requestid
+    join sdidata       on sdidata.keyid1 = s_sample.s_sampleid
+                           and sdidata.sdcid = 'Sample'
+    join sdidataitem   on sdidata.keyid1 = sdidataitem.keyid1
+                           and sdidata.paramlistid = sdidataitem.paramlistid
+                           and sdidata.paramlistversionid = sdidataitem.paramlistversionid
+                           and sdidata.variantid = sdidataitem.variantid
+                           and sdidata.dataset = sdidataitem.dataset
+                           and sdidataitem.sdcid = 'Sample'
+                           and (SDIDATAITEM.PARAMTYPE in ('Average','Printed') or sdidataitem.paramid = 'Sum identified comp')
+    join param         on sdidataitem.paramid = param.paramid
+    join paramlist
+        on paramlist.paramlistid = Sdidata.paramlistid
+        and paramlist.paramlistversionid = Sdidata.paramlistversionid
+        and paramlist.variantid = Sdidata.variantid
+    join paramlistitem
+        on paramlistitem.paramlistid = Sdidataitem.paramlistid
+        and paramlistitem.paramlistversionid = Sdidataitem.paramlistversionid
+        and paramlistitem.variantid = Sdidataitem.variantid
+        and paramlistitem.paramid = sdidataitem.paramid
+        and paramlistitem.paramtype = sdidataitem.paramtype
+        and paramlistitem.U_SPECIFICREPORT = 'Y')  
+		FOR XML PATH ('')),1,1,'') as result
+    
+  from  s_sample
+
+    left join s_request     on s_sample.requestid = s_request.s_requestid
+    join sdidata       on sdidata.keyid1 = s_sample.s_sampleid
+                           and sdidata.sdcid = 'Sample'
+    join sdidataitem   on sdidata.keyid1 = sdidataitem.keyid1
+                           and sdidata.paramlistid = sdidataitem.paramlistid
+                           and sdidata.paramlistversionid = sdidataitem.paramlistversionid
+                           and sdidata.variantid = sdidataitem.variantid
+                           and sdidata.dataset = sdidataitem.dataset
+                           and sdidataitem.sdcid = 'Sample'
+                           and (SDIDATAITEM.PARAMTYPE in ('Average','Printed') or sdidataitem.paramid = 'Sum identified comp')
+    join param         on sdidataitem.paramid = param.paramid
+    join paramlist
+        on paramlist.paramlistid = Sdidata.paramlistid
+        and paramlist.paramlistversionid = Sdidata.paramlistversionid
+        and paramlist.variantid = Sdidata.variantid
+    join paramlistitem
+        on paramlistitem.paramlistid = Sdidataitem.paramlistid
+        and paramlistitem.paramlistversionid = Sdidataitem.paramlistversionid
+        and paramlistitem.variantid = Sdidataitem.variantid
+        and paramlistitem.paramid = sdidataitem.paramid
+        and paramlistitem.paramtype = sdidataitem.paramtype
+        and paramlistitem.U_SPECIFICREPORT = 'Y'
+
+    where $P!{supplier_condition}
+	and $P!{reference_condition}
+	and $P!{requester_condition}
+	and $P!{values_condition}
+	  
+        and SUBSTRING(SDIDATAITEM.DISPLAYVALUE, 1, 1) != '<'
+        and SUBSTRING(SDIDATAITEM.DISPLAYVALUE, 1, 1) != '>'
+        and SUBSTRING(SDIDATAITEM.DISPLAYVALUE, 1, 1) != '<>'
+        and SDIDATAITEM.DISPLAYVALUE != 'n.d.'
+		
+    group by
+    s_sample.s_sampleid
+    ,s_sample.sampledesc
+    ,s_sample.requestid
+    ,s_request.requestdesc
+    ,S_SAMPLE.U_SUPPLIER
+    ,S_SAMPLE.U_SUPPLIER2
+    ,S_SAMPLE.U_SUPPLIER3
+    ,S_SAMPLE.U_REFERENCE1
+    ,S_SAMPLE.U_REFERENCE2
+    ,S_SAMPLE.U_REFERENCE3
+    ,S_SAMPLE.U_BATCH1
+    ,S_SAMPLE.U_BATCH2
+    ,S_SAMPLE.U_BATCH3
+    ,PARAMLIST.U_SPECIFICDESC
+    ,SDIDATAITEM.KEYID1
+    ,SDIDATAITEM.PARAMLISTID
+    ,SDIDATAITEM.PARAMLISTVERSIONID
+    ,SDIDATAITEM.VARIANTID
+    ) data1
+
+        on data1.s_sampleid = s_sample.s_sampleid
+        and data1.PARAMLISTID = SDIDATAITEM.PARAMLISTID
+        and data1.PARAMLISTVERSIONID = SDIDATAITEM.PARAMLISTVERSIONID
+        and data1.VARIANTID = SDIDATAITEM.VARIANTID
+
+where $P!{prm_condition}
+	and $P!{supplier_condition}
+	and $P!{reference_condition}
+	and $P!{requester_condition}
+	and $P!{values_condition}
+
+
+
+
+	and cast(s_request.CREATEDT as date) between $P{startdate} and $P{enddate}
+	and PARAMLIST.U_SPECIFICDESIGN = 'Y'
+	and SUBSTRING(SDIDATAITEM.DISPLAYVALUE, 1, 1) != '<'
+	and SUBSTRING(SDIDATAITEM.DISPLAYVALUE, 1, 1) != '>'
+	and SUBSTRING(SDIDATAITEM.DISPLAYVALUE, 1, 1) != '<>'
+	and SDIDATAITEM.DISPLAYVALUE != 'n.d.'
+
+union
+
+select
+     s_sample.s_sampleid
+    ,s_sample.sampledesc
+    ,s_sample.requestid
+    ,s_request.requestdesc
+    ,S_SAMPLE.U_SUPPLIER
+    ,S_SAMPLE.U_SUPPLIER2
+    ,S_SAMPLE.U_SUPPLIER3
+    ,S_SAMPLE.U_REFERENCE1
+    ,S_SAMPLE.U_REFERENCE2
+    ,S_SAMPLE.U_REFERENCE3
+    ,S_SAMPLE.U_BATCH1
+    ,S_SAMPLE.U_BATCH2
+    ,S_SAMPLE.U_BATCH3
+    ,PARAMLIST.U_SPECIFICDESC as analysis_desc
+    ,SDIDATAITEM.KEYID1
+    ,SDIDATAITEM.PARAMLISTID
+    ,SDIDATAITEM.PARAMLISTVERSIONID
+    ,SDIDATAITEM.VARIANTID
+    ,SDIDATAITEM.PARAMID
+    ,SDIDATAITEM.PARAMTYPE
+    ,sdidataitem.displayvalue result
+
+from s_sample
+
+left join s_request     on s_sample.requestid = s_request.s_requestid
+join sdidata       on sdidata.keyid1 = s_sample.s_sampleid
+                       and sdidata.sdcid = 'Sample'
+join sdidataitem   on sdidata.keyid1 = sdidataitem.keyid1
+                       and sdidata.paramlistid = sdidataitem.paramlistid
+                       and sdidata.paramlistversionid = sdidataitem.paramlistversionid
+                       and sdidata.variantid = sdidataitem.variantid
+                       and sdidata.dataset = sdidataitem.dataset
+                       and sdidataitem.sdcid = 'Sample'
+                       and (SDIDATAITEM.PARAMTYPE in ('Average','Printed') or sdidataitem.paramid = 'Sum identified comp')
+join param         on sdidataitem.paramid = param.paramid
+join paramlist
+    on paramlist.paramlistid = Sdidata.paramlistid
+    and paramlist.paramlistversionid = Sdidata.paramlistversionid
+    and paramlist.variantid = Sdidata.variantid
+join paramlistitem
+    on paramlistitem.paramlistid = Sdidataitem.paramlistid
+    and paramlistitem.paramlistversionid = Sdidataitem.paramlistversionid
+    and paramlistitem.variantid = Sdidataitem.variantid
+    and paramlistitem.paramid = sdidataitem.paramid
+    and paramlistitem.paramtype = sdidataitem.paramtype
+    and paramlistitem.U_SPECIFICREPORT = 'Y'
+
+where $P!{prm_condition}
+	and $P!{supplier_condition}
+	and $P!{reference_condition}
+	and $P!{requester_condition}
+	and $P!{values_condition}
+
+	and cast(s_request.CREATEDT as date) between $P{startdate} and $P{enddate}
+    and SUBSTRING(SDIDATAITEM.DISPLAYVALUE, 1, 1) != '<'
+    and SUBSTRING(SDIDATAITEM.DISPLAYVALUE, 1, 1) != '>'
+    and SUBSTRING(SDIDATAITEM.DISPLAYVALUE, 1, 1) != '<>'
+    and SDIDATAITEM.DISPLAYVALUE != 'n.d.'
+    and (PARAMLIST.U_SPECIFICDESIGN = 'N' or PARAMLIST.U_SPECIFICDESIGN is null)
+
+order by
+analysis_desc
+,PARAMID
+,s_sampleid
+
+]]>
+		</queryString>
+		<field name="S_SAMPLEID" class="java.lang.String"/>
+		<field name="SAMPLEDESC" class="java.lang.String"/>
+		<field name="REQUESTID" class="java.lang.String"/>
+		<field name="REQUESTDESC" class="java.lang.String"/>
+		<field name="U_SUPPLIER" class="java.lang.String"/>
+		<field name="U_SUPPLIER2" class="java.lang.String"/>
+		<field name="U_SUPPLIER3" class="java.lang.String"/>
+		<field name="U_REFERENCE1" class="java.lang.String"/>
+		<field name="U_REFERENCE2" class="java.lang.String"/>
+		<field name="U_REFERENCE3" class="java.lang.String"/>
+		<field name="U_BATCH1" class="java.lang.String"/>
+		<field name="U_BATCH2" class="java.lang.String"/>
+		<field name="U_BATCH3" class="java.lang.String"/>
+		<field name="ANALYSIS_DESC" class="java.lang.String"/>
+		<field name="KEYID1" class="java.lang.String"/>
+		<field name="PARAMLISTID" class="java.lang.String"/>
+		<field name="PARAMLISTVERSIONID" class="java.lang.String"/>
+		<field name="VARIANTID" class="java.lang.String"/>
+		<field name="PARAMID" class="java.lang.String"/>
+		<field name="PARAMTYPE" class="java.lang.String"/>
+		<field name="RESULT" class="java.lang.String"/>
+	</subDataset>
+	<parameter name="SAPPHIRE_CurrentUser" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="prm" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="prm_condition" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[($P{prm}.equals("") || $P{prm}.equals("''") || $P{prm} == null
+    || $P{prm}.equals("'null'") || $P{prm}.equals("null")
+    || $P{prm}.equals("'(null)'") || $P{prm}.equals("(null)"))
+    ? "sdidataitem.paramid like '%'"
+    :"sdidataitem.paramid IN ('"+$P{prm}.replaceAll("%3B", "','").replaceAll(";","','")+"')"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="startdate" class="java.util.Date">
+		<defaultValueExpression><![CDATA[new Date()]]></defaultValueExpression>
+	</parameter>
+	<parameter name="enddate" class="java.util.Date">
+		<defaultValueExpression><![CDATA[new Date()]]></defaultValueExpression>
+	</parameter>
+	<parameter name="dates_condition" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[($P{startdate} == null
+    || $P{enddate} == null)
+    ?  "(s_request.CREATEDT is null or s_request.CREATEDT like '%') "
+    : " s_request.CREATEDT between cast(to_date ("+$P{startdate}+", 'mm/dd/yy hh:mi:ss am'))" +
+        " and cast(to_date ("+$P{enddate}+", 'mm/dd/yy hh:mi:ss am')+1) "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="supplier" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="supplier_condition" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[($P{supplier}.equals("") || $P{supplier}.equals("''") || $P{supplier} == null
+    || $P{supplier}.equals("'null'") || $P{supplier}.equals("null")
+    || $P{supplier}.equals("'(null)'") || $P{supplier}.equals("(null)"))
+    ? "(S_SAMPLE.U_SUPPLIER is null or S_SAMPLE.U_SUPPLIER like '%') "
+    :"S_SAMPLE.U_SUPPLIER IN ('"+$P{supplier}.replaceAll("%3B", "','").replaceAll(";","','")+"')"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="reference" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="reference_condition" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[($P{reference}.equals("") || $P{reference}.equals("''") || $P{reference} == null
+    || $P{reference}.equals("'null'") || $P{reference}.equals("null")
+    || $P{reference}.equals("'(null)'") || $P{reference}.equals("(null)"))
+    ? "(S_SAMPLE.U_REFERENCE1 is null or S_SAMPLE.U_REFERENCE1 like '%') "
+    :"upper(S_SAMPLE.U_REFERENCE1) like upper('%"+$P{reference}+"%')"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="requester" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="requester_condition" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[($P{requester}.equals("") || $P{requester}.equals("''") || $P{requester} == null
+    || $P{requester}.equals("'null'") || $P{requester}.equals("null")
+    || $P{requester}.equals("'(null)'") || $P{requester}.equals("(null)"))
+    ? "(s_request.CREATEBY is null or s_request.CREATEBY like '%') "
+    :"s_request.CREATEBY IN ('"+$P{requester}.replaceAll("%3B", "','").replaceAll(";","','")+"')"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="minvalue" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="maxvalue" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="values_condition" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[($P{minvalue} == null || $P{minvalue}.equals( "" )
+    || $P{maxvalue} == null || $P{maxvalue}.equals( "" ))
+    ? "(sdidataitem.displayvalue is null or sdidataitem.displayvalue like '%') "
+    : " (sdidataitem.enteredvalue >= '" + $P{minvalue}
+        + "' and sdidataitem.enteredvalue <= '" + $P{maxvalue} + "')"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select 1 as one]]>
+	</queryString>
+	<field name="one" class="java.lang.Integer"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="300" splitType="Stretch">
+			<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+			<crosstab>
+				<reportElement key="crosstab-1" x="0" y="0" width="59940" height="300" uuid="140c330b-a39b-47bd-8a44-42156d31c43f"/>
+				<crosstabParameter name="samples_list">
+					<parameterValueExpression><![CDATA[]]></parameterValueExpression>
+				</crosstabParameter>
+				<crosstabDataset isDataPreSorted="true">
+					<dataset>
+						<datasetRun subDataset="SubDataset" uuid="ca39bf11-b804-4a95-85fb-9932ec7a9cb8">
+							<datasetParameter name="supplier_condition">
+								<datasetParameterExpression><![CDATA[$P{supplier_condition}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="reference_condition">
+								<datasetParameterExpression><![CDATA[$P{reference_condition}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="requester_condition">
+								<datasetParameterExpression><![CDATA[$P{requester_condition}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="values_condition">
+								<datasetParameterExpression><![CDATA[$P{values_condition}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="prm_condition">
+								<datasetParameterExpression><![CDATA[$P{prm_condition}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="startdate">
+								<datasetParameterExpression><![CDATA[$P{startdate}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="enddate">
+								<datasetParameterExpression><![CDATA[$P{enddate}]]></datasetParameterExpression>
+							</datasetParameter>
+							<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+						</datasetRun>
+					</dataset>
+				</crosstabDataset>
+				<crosstabHeaderCell>
+					<cellContents mode="Transparent">
+						<staticText>
+							<reportElement key="staticText-2" mode="Opaque" x="0" y="210" width="180" height="30" backcolor="#CCCCFF" uuid="145b1c56-75ed-4f81-8169-d7cd9b7d5adf"/>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font isBold="true" pdfFontName="Helvetica-Bold"/>
+							</textElement>
+							<text><![CDATA[Analysis]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-2" mode="Opaque" x="180" y="210" width="200" height="30" backcolor="#CCCCFF" uuid="1fa1b523-3ad5-41c9-b23e-c1fcf4365e6f"/>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font isBold="true" pdfFontName="Helvetica-Bold"/>
+							</textElement>
+							<text><![CDATA[Parameter]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-1" mode="Opaque" x="0" y="0" width="380" height="30" backcolor="#CCCCFF" uuid="b3b5d3f2-893e-4b12-b55e-10b5df43f6a2"/>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font isBold="true" pdfFontName="Helvetica-Bold"/>
+							</textElement>
+							<text><![CDATA[Sample ID]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-1" mode="Opaque" x="0" y="30" width="380" height="30" backcolor="#CCCCFF" uuid="7eef60a2-15fd-44b1-978d-80a2752861a0"/>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font isBold="true" pdfFontName="Helvetica-Bold"/>
+							</textElement>
+							<text><![CDATA[Request ID]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-1" mode="Opaque" x="0" y="60" width="380" height="30" backcolor="#CCCCFF" uuid="db1bbaae-1e3b-4b3a-be97-76fab6588bf8"/>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font isBold="true" pdfFontName="Helvetica-Bold"/>
+							</textElement>
+							<text><![CDATA[Sample Description]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-1" mode="Opaque" x="0" y="90" width="380" height="30" backcolor="#CCCCFF" uuid="e8779efb-6a44-494e-8657-69e27568e0dc"/>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font isBold="true" pdfFontName="Helvetica-Bold"/>
+							</textElement>
+							<text><![CDATA[Request Description]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-1" mode="Opaque" x="0" y="120" width="380" height="30" backcolor="#CCCCFF" uuid="8ff9913d-781f-4c68-b45a-bead33ef68b7"/>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font isBold="true" pdfFontName="Helvetica-Bold"/>
+							</textElement>
+							<text><![CDATA[Supplier 1 : Reference / Batch number]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-1" mode="Opaque" x="0" y="150" width="380" height="30" backcolor="#CCCCFF" uuid="bcb7105b-695a-49a5-9492-8d3b29b2ee01"/>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font isBold="true" pdfFontName="Helvetica-Bold"/>
+							</textElement>
+							<text><![CDATA[Supplier 2 : Reference / Batch number]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-1" mode="Opaque" x="0" y="180" width="380" height="30" backcolor="#CCCCFF" uuid="07e06c6c-feea-4d86-a5da-9dc289f2f63d"/>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font isBold="true" pdfFontName="Helvetica-Bold"/>
+							</textElement>
+							<text><![CDATA[Supplier 3 : Reference / Batch number]]></text>
+						</staticText>
+					</cellContents>
+				</crosstabHeaderCell>
+				<rowGroup name="PARAMLISTID" width="180" headerPosition="Middle">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{ANALYSIS_DESC}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents backcolor="#FFFFFF" mode="Opaque">
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="false">
+								<reportElement key="textField" stretchType="RelativeToBandHeight" x="0" y="0" width="180" height="30" uuid="61d08d96-dc13-418f-90be-054501a1b672"/>
+								<textElement textAlignment="Center" verticalAlignment="Middle"/>
+								<textFieldExpression><![CDATA[$V{PARAMLISTID}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="PARAMETER" width="200">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{PARAMID}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents backcolor="#FFFFFF" mode="Opaque">
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" stretchType="RelativeToBandHeight" x="0" y="0" width="200" height="30" uuid="43b6b04f-27ac-462c-89da-1554a967b84d"/>
+								<textElement textAlignment="Center" verticalAlignment="Middle"/>
+								<textFieldExpression><![CDATA[$V{PARAMETER}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<columnGroup name="SAMPLE" height="30">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{S_SAMPLEID}]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents backcolor="#FFFFFF" mode="Opaque">
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" x="0" y="0" width="200" height="30" uuid="7090f57b-b04d-467d-9380-d2e599342b16"/>
+								<textElement textAlignment="Center" verticalAlignment="Middle"/>
+								<textFieldExpression><![CDATA[$V{SAMPLE}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents/>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<columnGroup name="REQUEST" height="30">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{REQUESTID}]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents backcolor="#FFFFFF" mode="Opaque">
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" x="0" y="0" width="200" height="30" uuid="1c4d02e1-e8cd-4f6b-a108-fa9dc7900d19"/>
+								<textElement textAlignment="Center" verticalAlignment="Middle"/>
+								<textFieldExpression><![CDATA[$V{REQUEST}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents/>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<columnGroup name="SAMPLEDESC" height="30" headerPosition="Center">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{SAMPLEDESC}]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents backcolor="#FFFFFF" mode="Opaque">
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" x="0" y="0" width="200" height="30" uuid="635ce458-46aa-46e1-9835-d4f8309d4cde"/>
+								<textElement textAlignment="Center" verticalAlignment="Middle"/>
+								<textFieldExpression><![CDATA[$V{SAMPLEDESC}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents/>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<columnGroup name="REQUEST_DESC" height="30">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{REQUESTDESC}]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents backcolor="#FFFFFF" mode="Opaque">
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" x="0" y="0" width="200" height="30" uuid="c81b6f6c-8fbe-4141-9cf1-c75ee7d3c625"/>
+								<textElement textAlignment="Center" verticalAlignment="Middle"/>
+								<textFieldExpression><![CDATA[$V{REQUEST_DESC}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents/>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<columnGroup name="SUPPLIER1" height="30">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[($F{U_SUPPLIER} == null ? "" : $F{U_SUPPLIER})
+ + ": "
+ + ($F{U_REFERENCE1} == null ? "" : $F{U_REFERENCE1})
+ + "/"
+ + ($F{U_BATCH1} == null ? "" : $F{U_BATCH1})]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents backcolor="#FFFFFF" mode="Opaque">
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" x="0" y="0" width="200" height="30" uuid="390d41aa-d9e3-4f25-9a75-905359d2b86c"/>
+								<textElement textAlignment="Center" verticalAlignment="Middle"/>
+								<textFieldExpression><![CDATA[$V{SUPPLIER1}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents/>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<columnGroup name="SUPPLIER2" height="30">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[($F{U_SUPPLIER2} == null ? "" : $F{U_SUPPLIER2})
+ + ": "
+ + ($F{U_REFERENCE2} == null ? "" : $F{U_REFERENCE2})
+ + "/"
+ + ($F{U_BATCH2} == null ? "" : $F{U_BATCH2})]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents backcolor="#FFFFFF" mode="Opaque">
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" x="0" y="0" width="200" height="30" uuid="35769d54-9ee8-4c56-80b0-f86c5dde1708"/>
+								<textElement textAlignment="Center" verticalAlignment="Middle"/>
+								<textFieldExpression><![CDATA[$V{SUPPLIER2}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents/>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<columnGroup name="SUPPLIER3" height="30">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[($F{U_SUPPLIER3} == null ? "" : $F{U_SUPPLIER3})
+ + ": "
+ + ($F{U_REFERENCE3} == null ? "" : $F{U_REFERENCE3})
+ + "/"
+ + ($F{U_BATCH3} == null ? "" : $F{U_BATCH3})]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents backcolor="#FFFFFF" mode="Opaque">
+							<box>
+								<pen lineWidth="0.5"/>
+								<topPen lineWidth="0.5"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.5"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" x="0" y="0" width="200" height="30" uuid="6c7ff94a-5369-460b-a20e-a5695c40ec22"/>
+								<textElement textAlignment="Center" verticalAlignment="Middle"/>
+								<textFieldExpression><![CDATA[$V{SUPPLIER3}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents/>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<columnGroup name="group1" height="30">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[""]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents>
+							<textField>
+								<reportElement mode="Opaque" x="0" y="0" width="200" height="30" backcolor="#CCCCFF" uuid="d7d7ce63-8e2e-473c-9ae8-4d862ee933d9"/>
+								<box>
+									<pen lineWidth="0.5"/>
+									<topPen lineWidth="0.5"/>
+									<leftPen lineWidth="0.0"/>
+									<bottomPen lineWidth="0.5"/>
+									<rightPen lineWidth="0.5"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle"/>
+								<textFieldExpression><![CDATA[$V{group1}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents/>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<measure name="DISPLAYVALUE_Nothing" class="java.lang.String">
+					<measureExpression><![CDATA[$F{PARAMTYPE}.equals( "Average" )
+    ? sapphire.custom.danoneworld.jasperreport.ResultFormat.formatResultWithNoDuplicates($F{RESULT})
+        .replaceAll("\\.", ",")
+    : $F{RESULT}.replaceAll("\\.", ",")]]></measureExpression>
+				</measure>
+				<crosstabCell width="200" height="30">
+					<cellContents backcolor="#FFFFFF" mode="Opaque">
+						<box>
+							<pen lineWidth="0.5"/>
+							<topPen lineWidth="0.5"/>
+							<leftPen lineWidth="0.5"/>
+							<bottomPen lineWidth="0.5"/>
+							<rightPen lineWidth="0.5"/>
+						</box>
+						<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+							<reportElement key="textField" stretchType="RelativeToBandHeight" x="0" y="0" width="200" height="30" uuid="6eef067b-6b1a-4d23-a59b-fb7dd7d6b893"/>
+							<textElement textAlignment="Center" verticalAlignment="Middle"/>
+							<textFieldExpression><![CDATA[$V{DISPLAYVALUE_Nothing}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="0" height="30" columnTotalGroup="SAMPLEDESC">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="200" height="0" rowTotalGroup="PARAMETER">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PARAMETER" columnTotalGroup="SAMPLEDESC">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="30" columnTotalGroup="SAMPLE">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PARAMETER" columnTotalGroup="SAMPLE">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="30" columnTotalGroup="REQUEST">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PARAMETER" columnTotalGroup="REQUEST">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="30" columnTotalGroup="REQUEST_DESC">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PARAMETER" columnTotalGroup="REQUEST_DESC">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="30" columnTotalGroup="SUPPLIER1">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PARAMETER" columnTotalGroup="SUPPLIER1">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="30" columnTotalGroup="SUPPLIER2">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PARAMETER" columnTotalGroup="SUPPLIER2">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="30" columnTotalGroup="SUPPLIER3">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PARAMETER" columnTotalGroup="SUPPLIER3">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="200" height="0" rowTotalGroup="PARAMLISTID">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PARAMLISTID" columnTotalGroup="SUPPLIER3">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PARAMLISTID" columnTotalGroup="SUPPLIER2">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PARAMLISTID" columnTotalGroup="SUPPLIER1">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PARAMLISTID" columnTotalGroup="REQUEST_DESC">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PARAMLISTID" columnTotalGroup="REQUEST">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PARAMLISTID" columnTotalGroup="SAMPLEDESC">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="0" height="0" rowTotalGroup="PARAMLISTID" columnTotalGroup="SAMPLE">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell columnTotalGroup="group1">
+					<cellContents/>
+				</crosstabCell>
+				<crosstabCell rowTotalGroup="PARAMLISTID" columnTotalGroup="group1">
+					<cellContents/>
+				</crosstabCell>
+				<crosstabCell rowTotalGroup="PARAMETER" columnTotalGroup="group1">
+					<cellContents/>
+				</crosstabCell>
+				<whenNoDataCell>
+					<cellContents mode="Transparent"/>
+				</whenNoDataCell>
+			</crosstab>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

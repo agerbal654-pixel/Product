@@ -1,0 +1,194 @@
+<?xml version="1.0"?>
+<!--
+Purpose: This  is used to checkout CVS content
+Last Rev Date: 2022/10/07
+-->
+
+<project name="CVS Procedures" default="checkout" basedir=".">
+
+	<description>
+		Ant script to manage CVS
+	</description>
+
+	<property file="buildSource.properties"/>
+
+	<fail message="Required property project.target not defined">
+		<condition>
+			<length string="${project.target}" when="equal" length="0"/>
+		</condition>
+	</fail>
+
+	<!-- ++++++++++++++++++++++++++++++++++++++++ -->
+	<!--         Checkout target                  -->
+	<!-- ++++++++++++++++++++++++++++++++++++++++ -->
+
+	<target name="checkout" description="Checks code out of the CVS repository">
+
+		<echo message="Deleting existing folders/files from ${cvs.dest}"/>
+		<delete dir="${cvs.dest}/${cvs.project}" failonerror="true"/>
+
+		<echo message="Checking out files from ${cvs.repository} to ${cvs.dest}"/>
+
+		<echo message="Checking out java files..."/>
+		<cvs command="checkout ${cvs.revision}" cvsRoot="${cvs.root}" package="${cvs.package.java}"
+			 dest="${cvs.dest}" failonerror="true"/>
+
+		<echo message="Checking out external library files..."/>
+		<cvs command="checkout ${cvs.revision}" cvsRoot="${cvs.root}" package="${cvs.package.library}"
+			 dest="${cvs.dest}" failonerror="true"/>
+
+		<echo message="Checking out webapp files..."/>
+		<cvs command="checkout ${cvs.revision}" cvsRoot="${cvs.root}" package="${cvs.package.web}"
+			 dest="${cvs.dest}" failonerror="true"/>
+
+		<echo message="Checking out reports files..."/>
+		<cvs command="checkout ${cvs.revision}" cvsRoot="${cvs.root}" package="${cvs.package.reports}"
+			 dest="${cvs.dest}" failonerror="true"/>
+
+		<echo message="Checking out label files..."/>
+		<cvs command="checkout ${cvs.revision}" cvsRoot="${cvs.root}" package="${cvs.package.labels}"
+			 dest="${cvs.dest}" failonerror="true"/>
+
+		<echo message="Checking out sqlobject files..."/>
+		<cvs command="checkout ${cvs.revision}" cvsRoot="${cvs.root}" package="${cvs.package.sqlobjects}"
+			 dest="${cvs.dest}" failonerror="true"/>
+
+	   
+		<!-- COPY SOURCE FILES TO RESPECTIVE DIRECTORIES - START   -->
+
+		<!-- Java files  -->
+		<delete dir="${project.target}/java" failonerror="true"/>
+		<delete dir="${project.packaging}/java" failonerror="true"/>
+		<mkdir dir="${project.target}/java"/>
+		<mkdir dir="${project.packaging}/java"/>
+		<copy failonerror="true" todir="${project.target}/java">
+			<fileset dir="${cvs.dest}/${cvs.project}/java"/>
+		</copy>
+		<copy failonerror="true" todir="${project.packaging}/java">
+			<fileset dir="${cvs.dest}/${cvs.project}/java"/>
+		</copy>
+		<delete failonerror="true" includeemptydirs="true">
+			<fileset dir="${project.target}/java" defaultexcludes="false">
+				<include name="**/*CVS*/**"/>
+				<include name="**/*.iml"/>
+			</fileset>
+			<fileset dir="${project.packaging}/java" defaultexcludes="false">
+				<include name="**/*CVS*/**"/>
+				<include name="**/*.iml"/>
+			</fileset>
+		</delete>
+
+
+		<!-- External jar files  -->
+		<delete dir="${project.target}/library" failonerror="true"/>
+		<mkdir dir="${project.target}/library"/>
+		<copy failonerror="true" todir="${project.target}/library">
+			<fileset dir="${cvs.dest}/${cvs.project}/library"/>
+		</copy>
+
+		<delete failonerror="true" includeemptydirs="true">
+			<fileset dir="${project.target}/library" defaultexcludes="false">
+				<include name="**/*CVS*/**"/>
+				<include name="**/*.iml"/>
+			</fileset>
+		</delete>
+
+
+	    <!-- Web Files -->
+		<delete dir="${project.target}/web/PSO" failonerror="true"/>
+		<mkdir dir="${project.target}/web/PSO"/>
+
+		<mkdir dir="${project.target}/web/PSO/${project.webfolder}"/>
+		<copy failonerror="true" todir="${project.target}/web/PSO/${project.webfolder}">
+			<fileset dir="${cvs.dest}/${cvs.project}/web/PSO/${project.webfolder}"/>
+		</copy>
+
+	    <delete failonerror="true" includeemptydirs="true">
+			<fileset dir="${project.target}/web" defaultexcludes="false">
+				<include name="**/*CVS*/**"/>
+			</fileset>
+		</delete>
+		
+		<!-- ApplicationLogon XML files -->	
+		
+		<delete dir="${project.target}/applications/${target.applicationname}" failonerror="true"/>
+		<mkdir dir="${project.target}/applications/${target.applicationname}"/>
+		<copy failonerror="true" todir="${project.target}/applications/${target.applicationname}">
+			<fileset dir="${cvs.dest}/${cvs.project}/web/applicationlogon/xml"/>
+		</copy>
+		<delete failonerror="true" includeemptydirs="true">
+			<fileset dir="${project.target}/applications/${target.applicationname}" defaultexcludes="false">
+				<include name="**/*CVS*/**"/>
+				<include name="**/*.iml"/>
+			</fileset>
+		</delete>
+
+
+		<!-- Report files  -->
+		<delete dir="${project.target}/applications/${target.applicationname}/reports" failonerror="true"/>
+		<mkdir dir="${project.target}/applications/${target.applicationname}/reports"/>
+		<copy failonerror="true" todir="${project.target}/applications/${target.applicationname}/reports">
+			<fileset dir="${cvs.dest}/${cvs.project}/reports">	
+				<exclude name="**/customer/**"/>
+			</fileset>			
+		</copy>
+		<delete failonerror="true" includeemptydirs="true">
+			<fileset dir="${project.target}/applications/${target.applicationname}/reports" defaultexcludes="false">
+				<include name="**/*CVS*/**"/>
+				<include name="**/*.iml"/>
+			</fileset>
+		</delete>
+	
+		       
+        <!-- Label files  -->
+		<delete dir="${project.target}/applications/${target.applicationname}/labels" failonerror="true"/>
+		<mkdir dir="${project.target}/applications/${target.applicationname}/labels"/>
+		<copy failonerror="true" todir="${project.target}/applications/${target.applicationname}/labels">
+			<fileset dir="${cvs.dest}/${cvs.project}/labels"/>
+		</copy>
+		<delete failonerror="true" includeemptydirs="true">
+			<fileset dir="${project.target}/applications/${target.applicationname}/labels" defaultexcludes="false">
+				<include name="**/*CVS*/**"/>
+				<include name="**/*.iml"/>
+			</fileset>
+		</delete>
+
+		
+		<!-- SQLObject files  -->
+		<delete dir="${project.target}/sqlobjects" failonerror="true"/>
+		<mkdir dir="${project.target}/sqlobjects"/>
+		<copy failonerror="true" todir="${project.target}/sqlobjects">
+			<fileset dir="${cvs.dest}/${cvs.project}/sqlobjects"/>
+		</copy>
+		<delete failonerror="true" includeemptydirs="true">
+			<fileset dir="${project.target}/sqlobjects" defaultexcludes="false">
+				<include name="**/*CVS*/**"/>
+				<include name="**/*.iml"/>
+			</fileset>
+		</delete>
+
+
+		<!-- COPY SOURCE FILES TO RESPECTIVE DIRECTORIES - END  -->
+
+
+		<!-- ++++++ AUTOMATIC CVS TAGGING  SECTION STARTS  ++++++ -->
+		<tstamp>
+			<format property="datestamp" pattern="ddMMMyyyy"/>
+		</tstamp>
+
+		
+        <!-- DELETION OF CVS  HIDDEN FOLDER WHICH IS UNNECESSARY TO BE INCLUDED IN PACKAGE -->
+
+		<echo message="Deleting CVS folder which is undesired... ${cvs.dest}/${cvs.project}"/>
+		<delete failonerror="true" includeemptydirs="true">
+			<fileset dir="${cvs.dest}/${cvs.project}" defaultexcludes="false">
+				<include name="**/*CVS*/**"/>
+			</fileset>
+		</delete>
+
+		<!-- ++++++++ DELETION COMPLETE ++++++++++ -->
+
+
+	</target>
+
+</project>

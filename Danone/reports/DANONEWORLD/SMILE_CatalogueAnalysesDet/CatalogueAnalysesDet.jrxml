@@ -1,0 +1,847 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-12-01T14:15:05 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="CatalogueAnalyseDétail" pageWidth="4493" pageHeight="10000" orientation="Landscape" whenNoDataType="AllSectionsNoDetail" columnWidth="4493" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" isFloatColumnFooter="true" isIgnorePagination="true" uuid="4c24c757-04da-452c-9776-3958fc6df9ea">
+	<property name="ireport.scriptlethandling" value="0"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="ireport.zoom" value="0.9330147604194682"/>
+	<property name="ireport.x" value="3337"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.property.dataset.dialog.DatasetDialog.sash.w1" value="864"/>
+	<property name="com.jaspersoft.studio.property.dataset.dialog.DatasetDialog.sash.w2" value="126"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="388"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="607"/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<queryString>
+		<![CDATA[SELECT DISTINCT
+	pa.u_category AS "Categorie de l'analyse",
+	pa.u_variant_desc AS "Description de la méthode de l'analyse",
+	pa.u_reference_method AS "Reference de la méthode de l’analyse",
+  LOQ_Max.Limite_quantification_haute AS "Limite de quantification haute",
+	pa.notes AS "Notes",
+	LD.Limite_detection AS "Limite de detection",
+	LOQ.Limite_quantification AS "Limite de quantification",
+	de.departmentid AS "ID Laboratoire",
+	dept.departmentdesc AS "Nom du Laboratoire",
+	pa.PARAMLISTID AS "Nom analyse",
+	pa.VARIANTID AS "Methode analyse",
+	pa.PARAMLISTDESC AS "Description analyse",
+	pa.PARAMLISTVERSIONID AS "Version analyse",
+	de.price AS "Prix",
+	de.currency AS "Devise",
+	de.u_minimumquantity AS "Quantité Minimale",
+	de.u_unit AS "Unite qte minimale",
+	de.u_averagetimerequired AS "Délais moyen",
+	pai.paramid AS "Nom du paramètre",
+	par.paramdesc AS "Description du paramètre",
+	pai.usersequence AS "Usersequence",
+	par.U_CAS_NR AS "CAS Number",
+	pai.NUMREPLICATES AS "Nombre de réplicats",
+	pai.displayunits AS "Unite du paramètre"
+
+FROM u_analyticdept de
+JOIN department dept
+	ON de.departmentid = dept.departmentid
+JOIN paramlist pa
+	ON pa.paramlistid = de.u_keyid1
+	AND pa.paramlistversionid = de.u_keyid2
+	AND pa.variantid = de.u_keyid3
+	AND de.u_sdcid = 'ParamList'
+JOIN paramlistitem pai
+	ON pa.paramlistid = pai.paramlistid
+	AND pa.paramlistversionid = pai.paramlistversionid
+	AND pa.variantid = pai.variantid
+JOIN param par
+	ON pai.paramid = par.paramid
+ -----------------------
+ left join (
+ select
+  pa.paramlistid,
+  pa.paramlistversionid,
+  pa.variantid,
+  pai.paramid,
+  pl1.paramtype,
+  pl1.limittypeid,
+case when pl1.limittypeid = 'LOQ_Max' then CONCAT(pl1.limittypeid, pl1.operator, pl1.value1, pl1.unitsid) else ' ' end AS Limite_quantification_haute
+  from  paramlist pa
+  JOIN paramlistitem pai
+	ON pa.paramlistid = pai.paramlistid
+	AND pa.paramlistversionid = pai.paramlistversionid
+	AND pa.variantid = pai.variantid
+   JOIN paramlimits pl1
+	ON pl1.paramlistid = pai.paramlistid
+    AND pl1.paramlistversionid = pai.paramlistversionid
+    AND pl1.variantid = pai.variantid
+    AND pl1.paramid = pai.paramid
+    AND pl1.paramtype = pai.paramtype
+    and pl1.limittypeid='LOQ_Max'
+) LOQ_Max on LOQ_Max.paramlistid=pa.paramlistid
+and  LOQ_Max.paramlistversionid=pa.paramlistversionid
+ and LOQ_Max.variantid=pa.variantid
+  and LOQ_Max.paramid = pai.paramid
+ and LOQ_Max.paramtype= pai.paramtype
+--------------------
+ left join (
+ select
+  pa.paramlistid,
+  pa.paramlistversionid,
+  pa.variantid,
+  pai.paramid,
+  pl2.paramtype,
+  pl2.limittypeid,
+case when pl2.limittypeid = 'LD' then CONCAT(pl2.limittypeid, pl2.operator, pl2.value1, pl2.unitsid) else ' ' end AS Limite_detection
+  from  paramlist pa
+  JOIN paramlistitem pai
+	ON pa.paramlistid = pai.paramlistid
+	AND pa.paramlistversionid = pai.paramlistversionid
+	AND pa.variantid = pai.variantid
+  JOIN param par
+	ON pai.paramid = par.paramid
+  JOIN paramlimits pl2
+	ON pl2.paramlistid = pai.paramlistid
+    AND pl2.paramlistversionid = pai.paramlistversionid
+    AND pl2.variantid = pai.variantid
+    AND pl2.paramid = pai.paramid
+    AND pl2.paramtype = pai.paramtype
+    and pl2.limittypeid='LD'
+) LD on LD.paramlistid=pa.paramlistid
+and  LD.paramlistversionid=pa.paramlistversionid
+ and LD.variantid=pa.variantid
+  and LD.paramid = pai.paramid
+ and LD.paramtype= pai.paramtype
+
+-------------
+ left join (
+ select
+  pa.paramlistid,
+  pa.paramlistversionid,
+  pa.variantid,
+  pai.paramid,
+  pl3.paramtype,
+  pl3.limittypeid,
+case when pl3.limittypeid = 'LOQ' then CONCAT(pl3.limittypeid, pl3.operator, pl3.value1, pl3.unitsid) else ' ' end AS Limite_quantification
+  from  paramlist pa
+  JOIN paramlistitem pai
+	ON pa.paramlistid = pai.paramlistid
+	AND pa.paramlistversionid = pai.paramlistversionid
+	AND pa.variantid = pai.variantid
+  JOIN param par
+	ON pai.paramid = par.paramid
+   JOIN paramlimits pl3
+	ON pl3.paramlistid = pai.paramlistid
+    AND pl3.paramlistversionid = pai.paramlistversionid
+    AND pl3.variantid = pai.variantid
+    AND pl3.paramid = pai.paramid
+    AND pl3.paramtype = pai.paramtype
+    and pl3.limittypeid='LOQ'
+) LOQ on LOQ.paramlistid=pa.paramlistid
+and  LOQ.paramlistversionid=pa.paramlistversionid
+ and LOQ.variantid=pa.variantid
+  and LOQ.paramid = pai.paramid
+ and LOQ.paramtype= pai.paramtype
+
+WHERE pa.securitydepartment = 'S-FR-0070'
+	AND de.departmentid IN (SELECT departmentid FROM department WHERE U_LEVEL = 'Laboratory')
+	AND pa.versionstatus = 'A'
+ORDER BY de.departmentid,pa.PARAMLISTID,pa.VARIANTID,pai.usersequence,pai.paramid ASC]]>
+	</queryString>
+	<field name="Categorie de l&apos;analyse" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Categorie de l analyse"/>
+	</field>
+	<field name="Description de la méthode de l&apos;analyse" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Description de la méthode de l’analyse"/>
+	</field>
+	<field name="Reference de la méthode de l’analyse" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Reference de la méthode de l’analyse"/>
+	</field>
+	<field name="Limite de quantification haute" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Limite de quantification haute"/>
+	</field>
+	<field name="Notes" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Notes"/>
+	</field>
+	<field name="Limite de detection" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Limite de detection"/>
+	</field>
+	<field name="Limite de quantification" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Limite de quantification"/>
+	</field>
+	<field name="ID Laboratoire" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="ID Laboratoire"/>
+	</field>
+	<field name="Nom du Laboratoire" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Nom du Laboratoire"/>
+	</field>
+	<field name="Nom analyse" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Nom analyse"/>
+	</field>
+	<field name="Methode analyse" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Methode analyse"/>
+	</field>
+	<field name="Description analyse" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Description analyse"/>
+	</field>
+	<field name="Version analyse" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Version analyse"/>
+	</field>
+	<field name="Prix" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.label" value="Prix"/>
+	</field>
+	<field name="Devise" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Devise"/>
+	</field>
+	<field name="Quantité Minimale" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.label" value="Quantité Minimale"/>
+	</field>
+	<field name="Unite qte minimale" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Unite qte minimale"/>
+	</field>
+	<field name="Délais moyen" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Délais moyen"/>
+	</field>
+	<field name="Nom du paramètre" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Nom du paramètre"/>
+	</field>
+	<field name="Description du paramètre" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Description du paramètre"/>
+	</field>
+	<field name="Usersequence" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.label" value="Usersequence"/>
+	</field>
+	<field name="CAS Number" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="CAS Number"/>
+	</field>
+	<field name="Nombre de réplicats" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.label" value="Nombre de réplicats"/>
+	</field>
+	<field name="Unite du paramètre" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="Unite du paramètre"/>
+	</field>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band height="32" splitType="Stretch">
+			<staticText>
+				<reportElement key="staticText-4" positionType="Float" stretchType="RelativeToTallestObject" mode="Opaque" x="1470" y="0" width="120" height="32" backcolor="#66FFFF" uuid="23845f59-9eea-4525-be36-245650916b72">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Version de l'analyse]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-6" positionType="Float" stretchType="RelativeToTallestObject" mode="Opaque" x="2080" y="0" width="210" height="32" backcolor="#66FFFF" uuid="7dc90f44-ccf4-4011-90ae-8c8cfd816c1c">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Référence de la méthode de l’analyse]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-7" positionType="Float" stretchType="RelativeToTallestObject" mode="Opaque" x="1080" y="0" width="390" height="32" backcolor="#66FFFF" uuid="040a18ad-d5a1-4a76-98f4-95520ebfab6d">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Description de l'analyse]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-8" positionType="Float" stretchType="RelativeToTallestObject" mode="Opaque" x="0" y="0" width="270" height="32" backcolor="#66FFFF" uuid="56e6dc61-2127-4353-88d8-e6da8d765821"/>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ID Laboratoire]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-9" positionType="Float" stretchType="RelativeToTallestObject" mode="Opaque" x="3605" y="0" width="180" height="32" backcolor="#66FFFF" uuid="83b81da2-cacc-4f1b-85bb-c283392d00da">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Limite de quantification haute]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-10" positionType="Float" stretchType="RelativeToTallestObject" mode="Opaque" x="3989" y="0" width="85" height="32" backcolor="#66FFFF" uuid="c6d4e04e-6df3-4208-ade5-703a45dcddff">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Prix]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-7" positionType="Float" stretchType="RelativeToTallestObject" mode="Opaque" x="810" y="0" width="270" height="32" backcolor="#66FFFF" uuid="403f5cd7-e390-477e-aada-50a2f0d61468">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Nom de l'analyse]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-16" positionType="Float" stretchType="RelativeToTallestObject" mode="Opaque" x="1590" y="0" width="130" height="32" backcolor="#66FFFF" uuid="5c246706-5e61-4091-b4ed-137aa7ceee7b">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Méthode de l'analyse]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-8" positionType="Float" stretchType="RelativeToTallestObject" mode="Opaque" x="270" y="0" width="270" height="32" backcolor="#66FFFF" uuid="7cee7e91-1770-44b7-ad8d-31e3b3909b42">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Nom du Laboratoire]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-14" positionType="Float" stretchType="RelativeToTallestObject" mode="Opaque" x="2290" y="0" width="175" height="32" backcolor="#66FFFF" uuid="030408ef-d5fc-4271-b9a1-675786d801b7">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Nom du paramètre]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-14" positionType="Float" stretchType="RelativeToTallestObject" mode="Opaque" x="2465" y="0" width="354" height="32" backcolor="#66FFFF" uuid="6c30db69-4a72-4910-8645-8694eb2eb7ad">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Description du paramètre]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-14" positionType="Float" stretchType="RelativeToTallestObject" mode="Opaque" x="2819" y="0" width="116" height="32" backcolor="#66FFFF" uuid="ba98111c-6baa-458d-b22b-5e0bc800991e">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Unité du paramètre]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-14" positionType="Float" stretchType="RelativeToTallestObject" mode="Opaque" x="2935" y="0" width="80" height="32" backcolor="#66FFFF" uuid="4721bee7-a4ea-403f-83f3-4f5a2d2da551">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[CAS Number]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-14" positionType="Float" stretchType="RelativeToTallestObject" mode="Opaque" x="3015" y="0" width="120" height="32" backcolor="#66FFFF" uuid="5ff433bb-fcd7-40eb-8be2-23fb1b68565f">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Nombre de réplicats]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-14" positionType="Float" stretchType="RelativeToTallestObject" mode="Opaque" x="3135" y="0" width="110" height="32" backcolor="#66FFFF" uuid="83d8ff0f-c354-4fb5-b928-fbaa74e1305c">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[User Sequence]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-14" positionType="Float" stretchType="RelativeToTallestObject" mode="Opaque" x="3245" y="0" width="180" height="32" backcolor="#66FFFF" uuid="19d27d88-03f3-418f-9041-f8fa124edb92">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Limite de détection]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-14" positionType="Float" stretchType="RelativeToTallestObject" mode="Opaque" x="3425" y="0" width="180" height="32" backcolor="#66FFFF" uuid="aa8819ea-2fd1-4ac5-83a5-eb7122443147">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Limite de quantification]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-9" positionType="Float" stretchType="RelativeToTallestObject" mode="Opaque" x="3785" y="0" width="204" height="32" backcolor="#66FFFF" uuid="743c2520-90f7-45ce-9530-6fc7fc9c8320">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Notes]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-14" positionType="Float" stretchType="RelativeToTallestObject" mode="Opaque" x="4074" y="0" width="69" height="32" backcolor="#66FFFF" uuid="3d7edad0-d721-49d7-b267-9b9ad1e8dc33">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Devise]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-16" positionType="Float" stretchType="RelativeToTallestObject" mode="Opaque" x="4143" y="0" width="106" height="32" backcolor="#66FFFF" uuid="2c64c03c-aa22-49ec-984e-6a51caf299f6">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+					<topPen lineWidth="0.5" lineStyle="Solid"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Quantité minimale]]></text>
+			</staticText>
+			<staticText>
+				<reportElement positionType="Float" stretchType="RelativeToTallestObject" mode="Opaque" x="4249" y="0" width="150" height="32" backcolor="#66FFFF" uuid="0beed44a-91bc-4f84-8ead-83fa5b8aaf52">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Unité de quantité minimale]]></text>
+			</staticText>
+			<staticText>
+				<reportElement positionType="Float" stretchType="RelativeToTallestObject" mode="Opaque" x="4399" y="0" width="94" height="32" backcolor="#66FFFF" uuid="e2167b2e-6e8d-4955-89f5-b962a7035f06"/>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Délais moyen]]></text>
+			</staticText>
+			<staticText>
+				<reportElement positionType="Float" stretchType="RelativeToTallestObject" mode="Opaque" x="540" y="0" width="270" height="32" backcolor="#66FFFF" uuid="42610646-7f3f-4cb3-a26b-5b947b9264de"/>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Catégorie de l'analyse]]></text>
+			</staticText>
+			<staticText>
+				<reportElement positionType="Float" stretchType="RelativeToTallestObject" mode="Opaque" x="1720" y="0" width="360" height="32" backcolor="#66FFFF" uuid="f98e6cda-fc9a-4f12-838f-4ea93648c6b8"/>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Description de la méthode de l'analyse]]></text>
+			</staticText>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Prevent"/>
+	</columnHeader>
+	<detail>
+		<band height="19" splitType="Stretch">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="0" y="0" width="270" height="19" uuid="ec212e59-d15d-46bd-8196-1f9fb73948c3">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{ID Laboratoire}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="270" y="0" width="270" height="19" uuid="fc78d1de-0425-499b-acbc-1e9419dccb0e">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{Nom du Laboratoire}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="810" y="0" width="270" height="19" uuid="56881ca7-fbec-4293-a2ba-ed51b645b229">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{Nom analyse}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="1080" y="0" width="390" height="19" uuid="0bbdc2ec-2cd3-4032-a41d-59bf06ee4a8d">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{Description analyse}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="1470" y="0" width="120" height="19" uuid="9712e9b5-00e0-4f9d-bdd3-cbef705aafc0">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{Version analyse}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="1590" y="0" width="130" height="19" uuid="d2d7d1d0-a746-4795-9e92-92345887b375">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{Methode analyse}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="2080" y="0" width="210" height="19" uuid="302f9e6a-893d-4910-8f3f-24fc04c02b62">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{Reference de la méthode de l’analyse}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="2290" y="0" width="175" height="19" uuid="048f37b7-33f4-40d3-8234-cc14037b6a6f">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{Nom du paramètre}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="2465" y="0" width="354" height="19" uuid="ea1f2e4b-2916-4a47-9685-a93dfcc1f781">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{Description du paramètre}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="2819" y="0" width="116" height="19" uuid="2bc4421e-8241-46be-a4fc-3c15a9ca37c9">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{Unite du paramètre}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="2935" y="0" width="80" height="19" uuid="55dc1a7b-8c5e-4537-a546-ba9952ece082">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{CAS Number}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="3015" y="0" width="120" height="19" uuid="1ab59b80-354c-45d6-95e2-11afda45961e">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{Nombre de réplicats}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="3135" y="0" width="110" height="19" uuid="f1b76e2f-1df0-4ded-8f58-77579b3224c7">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{Usersequence}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="3245" y="0" width="180" height="19" uuid="c0823acd-366f-44bd-9499-3b6c2b1ff4c1">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{Limite de detection}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="3425" y="0" width="180" height="19" uuid="89170b0f-4d0a-481d-9461-2f53d8177cf4">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{Limite de quantification}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="3605" y="0" width="180" height="19" uuid="7ceb5e38-496e-4843-91a9-0d898eb95189">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{Limite de quantification haute}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="3785" y="0" width="204" height="19" uuid="321e6786-94c0-4f20-8fe7-2e0c8ab3f3f9">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{Notes}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="3989" y="0" width="85" height="19" uuid="1c1d3ac9-5208-41c9-9a0f-78c56d9f73af">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{Prix}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="4074" y="0" width="69" height="19" uuid="c710c052-d44a-4e0e-94cd-4f784b3df8ee">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{Devise}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="4143" y="0" width="106" height="19" uuid="3ff0ddc8-0731-496e-8dbf-c19cb2c7e384">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{Quantité Minimale}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="4249" y="0" width="150" height="19" uuid="040a1abf-9c27-42fc-834f-d6c64d8e94d5">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{Unite qte minimale}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="4399" y="0" width="94" height="19" uuid="3713372a-6b6c-4903-8688-d1548ac0ef0b">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{Délais moyen}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="540" y="0" width="270" height="19" uuid="ee4924b5-6447-4664-8894-64d74cb28a77"/>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{Categorie de l'analyse}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="1720" y="0" width="360" height="19" uuid="5d289d5e-4db9-45a3-a4b1-07bc9e7c76d0"/>
+				<box>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{Description de la méthode de l'analyse}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

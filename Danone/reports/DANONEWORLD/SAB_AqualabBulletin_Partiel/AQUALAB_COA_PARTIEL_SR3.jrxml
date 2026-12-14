@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-12-22T20:28:49 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="AQUALAB_COA_PARTIEL_SR3" pageWidth="410" pageHeight="200" orientation="Landscape" columnWidth="410" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="f0cd3f8a-4d00-4a95-aded-89fcdb57dc28">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:/Users/datadixit1/Desktop/today/SAB_AqualabBulletin"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="param1" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select  distinct ech.requestid, ech.reviewedby, rev.sysuserdesc as reviewer
+,convert(varchar(10), ech.revieweddt,103) as reviewddt from s_sample ech
+left join sysuser rev on ech.reviewedby = rev.sysuserid
+where ech.requestid = $P{param1}
+order by rev.sysuserdesc
+,convert(varchar(10), ech.revieweddt,103)
+]]>
+	</queryString>
+	<field name="REQUESTID" class="java.lang.String"/>
+	<field name="REVIEWEDBY" class="java.lang.String"/>
+	<field name="REVIEWER" class="java.lang.String"/>
+	<field name="REVIEWDDT" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="38" splitType="Prevent">
+			<staticText>
+				<reportElement key="staticText-1" positionType="Float" x="0" y="10" width="56" height="18" uuid="d67e8c07-ec9c-4cae-81ab-8f81df75a5ea"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font pdfFontName="Times-Roman"/>
+				</textElement>
+				<text><![CDATA[Approuvé le :]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement key="textField-1" positionType="Float" x="56" y="10" width="69" height="18" uuid="ea934697-5b6a-44dc-b92b-a5a260ee4fdd"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font isBold="true" pdfFontName="Times-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{REVIEWDDT}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement key="staticText-2" positionType="Float" x="125" y="10" width="17" height="18" uuid="ec9a0959-fbdb-4aef-ab7f-33cdd6edbfe6"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font pdfFontName="Times-Roman"/>
+				</textElement>
+				<text><![CDATA[par]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField-2" positionType="Float" x="142" y="10" width="170" height="18" uuid="9536df2d-0748-4ea2-9ecc-994d29a36618"/>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true" pdfFontName="Times-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{REVIEWER}]]></textFieldExpression>
+			</textField>
+			<image onErrorType="Blank">
+				<reportElement key="image-1" x="316" y="0" width="93" height="38" uuid="b7c86ac8-dea0-4e24-a620-95a215049ce5"/>
+				<imageExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/../images/signatures/"+$F{REVIEWEDBY}+".jpg"]]></imageExpression>
+			</image>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

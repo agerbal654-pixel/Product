@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="EAGLE_ELN-Sample Composite Report_SR2" language="groovy" pageWidth="91" pageHeight="802" columnWidth="91" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="f505a761-a849-4103-8c83-eb3da8d86b1b">
+	<property name="ireport.zoom" value="2.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="sampleComp" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select distinct Paramlist.Paramlistid
+
+FROM s_sample
+
+JOIN sdidata ON sdidata.keyid1 = s_sample.s_sampleid
+                  AND sdidata.sdcid = 'Sample'
+JOIN Paramlist ON sdidata.paramlistid = Paramlist.paramlistid
+                       AND sdidata.paramlistversionid = Paramlist.paramlistversionid
+		  AND sdidata.variantid = Paramlist.variantid
+
+where s_sample.s_sampleid = $P{sampleComp}
+
+order by Paramlist.Paramlistid]]>
+	</queryString>
+	<field name="PARAMLISTID" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="15" splitType="Stretch">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="0" y="0" width="91" height="15" isPrintInFirstWholeBand="true" uuid="fce5c009-0870-441c-a818-b43b66948f3e"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="8" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PARAMLISTID}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

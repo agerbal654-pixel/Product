@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2022-01-13T17:05:29 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ELN-Microbiology-Worklist_X" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="842" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" isIgnorePagination="true" uuid="9a0da687-cbcb-46e0-bef7-8992cad01894">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["./"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<parameter name="worklistid" class="java.lang.String"/>
+	<parameter name="startdate" class="java.util.Date"/>
+	<parameter name="enddate" class="java.util.Date"/>
+	<parameter name="paramlists" class="java.lang.String"/>
+	<parameter name="sampletypes" class="java.lang.String"/>
+	<parameter name="paramlistscond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{paramlists} == null || $P{paramlists}.trim().equals("''") || $P{paramlists}.trim().equals("") ? " " :
+" And SDIDATA.paramlistid in (" + $P{paramlists}.replaceAll("%3B", "','").replaceAll(";","','") + ") "]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sampletypescond" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{sampletypes} == null || $P{sampletypes}.trim().equals("''") || $P{sampletypes}.trim().equals("") ? " " :
+" And S_SAMPLE.Sampletypeid in (" + $P{sampletypes}.replaceAll("%3B", "','").replaceAll(";","','") + ") "]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select
+distinct top 1
+s_qcbatch.qcbatchdesc
+
+from s_qcbatch join s_qcbatchitem on s_qcbatchitem.s_qcbatchid=s_qcbatch.s_qcbatchid
+
+join sdidata on sdidata.s_qcbatchitemid=s_qcbatchitem.s_qcbatchitemid
+             and sdidata.s_qcbatchid=s_qcbatchitem.s_qcbatchid
+             and sdidata.sdcid = 'Sample'
+
+join s_sample on s_sample.s_sampleid = sdidata.keyid1
+
+left join s_request on s_request.s_requestid = s_sample.requestid
+
+join sdidataitem     On sdidataitem.Sdcid = sdidata.sdcid
+                          And sdidataitem.Keyid1 = sdidata.Keyid1
+                          And sdidataitem.Paramlistid = sdidata.Paramlistid
+                          And sdidataitem.Paramlistversionid = sdidata.Paramlistversionid
+                          And sdidataitem.Variantid = sdidata.Variantid
+                          And sdidataitem.dataset = sdidata.dataset
+
+
+left join paramlistitem on sdidataitem.paramlistid = paramlistitem.paramlistid
+		                                and sdidataitem.paramlistversionid = paramlistitem.paramlistversionid
+		                                and sdidataitem.variantid = paramlistitem.variantid
+		                                and sdidataitem.paramid = paramlistitem.paramid
+		                                and sdidataitem.paramtype = paramlistitem.paramtype
+
+left join param on param.paramid = paramlistitem.paramid
+
+left join s_product on s_product.s_productid = s_sample.productid
+                    and s_product.s_productversionid = s_sample.productversionid
+
+left join sdidataitemspec ON  Sdidataitem.keyid1 = sdidataitemspec.keyid1
+                               AND Sdidataitem.paramlistid = sdidataitemspec.paramlistid
+                               AND Sdidataitem.paramlistversionid = sdidataitemspec.paramlistversionid
+                               AND Sdidataitem.variantid = sdidataitemspec.variantid
+                               AND Sdidataitem.dataset = sdidataitemspec.dataset
+                               AND Sdidataitem .paramid = sdidataitemspec.paramid
+                               AND Sdidataitem.paramtype = sdidataitemspec.paramtype
+                               AND Sdidataitem.replicateid = sdidataitemspec.replicateid
+
+
+left join specparamitems
+    On sdidataitemspec.specid = specparamitems.specid
+    And sdidataitemspec.specversionid = specparamitems.specversionid
+    And sdidataitemspec.Paramid=specparamitems.Paramid
+    And sdidataitemspec.Paramtype=specparamitems.Paramtype
+    And ( (      sdidataitemspec.Paramlistid=specparamitems.Paramlistid
+            And sdidataitemspec.Paramlistversionid=specparamitems.Paramlistversionid
+            And sdidataitemspec.Variantid = specparamitems.Variantid
+            And (specparamitems.Allowanyparamlistflag Is Null or specparamitems.Allowanyparamlistflag = 'N') )
+      Or(     sdidataitemspec.Paramlistid=specparamitems.Paramlistid
+            And sdidataitemspec.Variantid = specparamitems.Variantid
+            And specparamitems.Allowanyparamlistflag = 'V' )
+      Or specparamitems.Allowanyparamlistflag = 'Y' )
+
+
+where s_qcbatch.s_qcbatchid =  $P{worklistid}
+
+   and ( LEN( $P{startdate} ) = 0 OR LEN( $P{startdate} ) is null OR cast(s_sample.duedt as date) >= $P{startdate} ) 
+   and ( LEN( $P{enddate} ) = 0 OR LEN( $P{enddate} ) is null OR  cast(s_sample.duedt as date) <= $P{enddate} ) 
+
+$P!{paramlistscond}
+$P!{sampletypescond}]]>
+	</queryString>
+	<field name="QCBATCHDESC" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="QCBATCHDESC"/>
+	</field>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="20">
+			<subreport>
+				<reportElement x="0" y="0" width="842" height="20" uuid="5097af1f-882f-4d6b-bd02-a45cc4e929ac"/>
+				<subreportParameter name="worklistdesc">
+					<subreportParameterExpression><![CDATA[$F{QCBATCHDESC}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="worklistid">
+					<subreportParameterExpression><![CDATA[$P{worklistid}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="SAPPHIRE_USERTIMEZONE">
+					<subreportParameterExpression><![CDATA[$P{SAPPHIRE_USERTIMEZONE}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="startdate">
+					<subreportParameterExpression><![CDATA[$P{startdate}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="enddate">
+					<subreportParameterExpression><![CDATA[$P{enddate}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="paramlists">
+					<subreportParameterExpression><![CDATA[$P{paramlists}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="sampletypes">
+					<subreportParameterExpression><![CDATA[$P{sampletypes}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="paramlistscond">
+					<subreportParameterExpression><![CDATA[$P{paramlistscond}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="sampletypescond">
+					<subreportParameterExpression><![CDATA[$P{sampletypescond}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath}+"/ELN-Microbiology-Worklist_X_SR.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="120" splitType="Stretch">
+			<staticText>
+				<reportElement x="0" y="30" width="60" height="30" uuid="9524d03b-3995-43cd-8fa6-698182a6a059"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="9"/>
+				</textElement>
+				<text><![CDATA[Read]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="60" width="60" height="30" uuid="13c73a61-83c4-4982-823e-60b24aa6aef5"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="9"/>
+				</textElement>
+				<text><![CDATA[Saved]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="90" width="60" height="30" uuid="ea271be3-af5f-4f6f-a282-a1925bb8b3cd"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="9"/>
+				</textElement>
+				<text><![CDATA[Released]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="10" width="60" height="20" uuid="7b2fd512-0129-4b43-8d7e-665130cdece2"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="60" y="10" width="70" height="20" uuid="15053c13-5d68-460a-bd23-b38cd6ad79f8"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="9"/>
+				</textElement>
+				<text><![CDATA[Date]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="130" y="10" width="59" height="20" uuid="4e7f0476-79c1-4c7a-bfb0-8b5c516fff98"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="9"/>
+				</textElement>
+				<text><![CDATA[Initials]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="60" y="30" width="70" height="30" uuid="2e9e6639-d7e7-4304-adbe-e3b77daef160"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="60" y="60" width="70" height="30" uuid="8940b47b-1bba-4a4b-bb9d-51f36845ec5a"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="60" y="90" width="70" height="30" uuid="d645ffd8-2b1e-44f9-ac0d-194d341fda10"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="130" y="30" width="59" height="30" uuid="95296399-99a4-408c-8e4a-8b77d1215798"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="130" y="60" width="59" height="30" uuid="4184d1dc-7bb5-475e-bbc8-8330b6ee428d"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="130" y="90" width="59" height="30" uuid="22743a72-ea72-4fa8-936d-7e643155dfcf"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<text><![CDATA[]]></text>
+			</staticText>
+		</band>
+	</pageFooter>
+</jasperReport>

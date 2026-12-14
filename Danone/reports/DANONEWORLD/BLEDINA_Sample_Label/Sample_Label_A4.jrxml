@@ -1,0 +1,320 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Sample_Label_A4" columnCount="8" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="100" leftMargin="21" rightMargin="21" topMargin="17" bottomMargin="17" scriptletClass="sapphire.report.JasperReportScriptlet">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="ireport.zoom" value="1.6105100000000008"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<style name="style1"/>
+	<parameter name="param1" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="sample_list_condsql" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["'"+$P{param1}.replaceAll(";","','").replaceAll("%3B","','")+"'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="langue" class="java.lang.String" isForPrompting="false"/>
+	<queryString>
+		<![CDATA[select
+ AA.s_sampleid
+,AA.u_purchase_order
+,AA.u_suppliercoanumber
+,AA.u_workorderid
+,AA.u_erp_code
+,AA.u_producttype
+,AA.productstage
+,AA.prod_erp_code
+,AA.prod_erp_desc
+,AA.supp_erp_code
+,AA.supp_erp_desc
+,AA.departmentdesc
+,AA.PURCHASE_SUPCOANUM_WORKORDER
+,AA.carton_supplier
+,AA.u_supplier_ref
+,AA.u_first_carton ||' '|| AA.SD ||' '|| AA.ST as Sampling_C_D_T
+,AA.supplier_vendor
+,AA.list_analyses
+,AA.categorie
+
+
+from (
+
+select
+ ss.s_sampleid
+,sb.u_purchase_order
+,sb.u_suppliercoanumber
+,sb.u_workorderid
+,sb.u_erp_code
+,sp.u_producttype
+,sp.productstage
+,ecp.u_erpnumber as prod_erp_code
+,ecp.erpcodedesc as prod_erp_desc
+,ecs.u_erpnumber as supp_erp_code
+,ecs.erpcodedesc as supp_erp_desc
+,dep.departmentdesc
+
+,case when sp.u_producttype = 'Raw Material' and sp.productstage = 'Pre-Approval' then sb.U_SUPPLIERCOANUMBER
+      when sp.u_producttype in ('Raw Material','Packs') then sb.U_PURCHASE_ORDER
+      when sp.u_producttype in ('Semi Finished','Finished','Intermediate') then sb. U_WORKORDERID end as PURCHASE_SUPCOANUM_WORKORDER
+--,case when sp.u_producttype in ('Raw Material','Packs') then 'Supplier' else 'Carton' end as carton_supplier
+,case when sp.u_producttype = 'Raw Material' and sp.productstage = 'Pre-Approval' then 'Supplier' else 'Carton' end as carton_supplier
+,sb.u_supplier_ref
+,case when to_char(ss.u_sampling_dt, 'DD/MM/YYYY')  = '(null)' or u_sampling_dt = ''     then ' ' else to_char(ss.u_sampling_dt, 'DD/MM/YYYY') end as SD
+,case when ss.u_samplingtime = '(null)' or ss.u_samplingtime = '' then ' ' else substr(ss.u_samplingtime,1,5) end as ST
+,ss.u_first_carton
+,case when sp.u_producttype in ('Raw Material','Packs') then sb.u_supplierlotnumber
+      when sp.u_producttype in ('Semi Finished','Finished','Intermediate') then  sb.u_vendor_batch  else ' ' end as supplier_vendor
+,wm_concat(distinct sd.paramlistid) as list_analyses
+,wm_concat(distinct refvalue.refvaluedesc) as categorie
+
+from s_sample ss
+left join s_batch sb on  ss.batchid = sb.s_batchid
+left join s_request on ss.requestid = s_request.s_requestid
+left join s_product sp on (sb.productid = sp.s_productid  and ss.batchid is not null)
+or (ss.productid = sp.s_productid and ss.batchid is null)
+left join sdidata sd on sd.keyid1 = ss.s_sampleid
+left join paramlist pl on sd.paramlistid = pl.paramlistid and sd.paramlistversionid = pl.paramlistversionid and sd.variantid = pl.variantid
+left join refvalue on refvalue.refvalueid = pl.u_category
+left join u_erpcode ecp on sp.s_productid = ecp.u_keyid1
+and ecp.U_SDCID='Product'
+and ((ecp.u_departmentid = sb.securitydepartment and ss.batchid is not null)
+or (ecp.u_departmentid = s_request.u_requester_site and ss.batchid is null))
+left join u_erpcode ecs on ((sb.u_supplierid = ecs.u_keyid1  and ss.batchid is not null)
+or (ss.u_supplier = ecs.u_keyid1 and ss.batchid is null))
+and ecs.U_SDCID='Supplier'
+and ((ecs.u_departmentid = sb.securitydepartment and ss.batchid is not null)
+or (ecs.u_departmentid = s_request.u_requester_site and ss.batchid is null))
+
+left join department dep on dep.departmentid = sd.u_departmentid
+
+where ss.s_sampleid in ($P!{sample_list_condsql})
+
+group by
+ ss.s_sampleid
+,sb.u_purchase_order
+,sb.u_suppliercoanumber
+,sb.u_workorderid
+,sb.u_erp_code
+,sp.u_producttype
+,sp.productstage
+,ecp.u_erpnumber
+,ecp.erpcodedesc
+,ecs.u_erpnumber
+,ecs.erpcodedesc
+,dep.departmentdesc
+,ss.u_sampling_dt
+,ss.u_samplingtime
+,ss.u_first_carton
+,sb.u_supplier_ref
+,sb.u_supplierlotnumber
+,sb.u_vendor_batch
+,case when sp.u_producttype = 'Raw Material' and sp.productstage = 'Pre-Approval' then sb.U_SUPPLIERCOANUMBER
+when sp.u_producttype in ('Raw Material','Packs') then sb.U_PURCHASE_ORDER
+when sp.u_producttype in ('Semi Finished','Finished','Intermediate') then sb. U_WORKORDERID end
+--,case when sp.u_producttype in ('Raw Material','Packs') then 'Supplier' else 'Carton' end
+,case when sp.u_producttype = 'Raw Material' and sp.productstage = 'Pre-Approval' then 'Supplier' else 'Carton' end
+,sb.u_supplier_ref
+,ss.u_samplingtime
+,ss.u_first_carton
+,case
+when sp.u_producttype in ('Raw Material','Packs') then sb.u_supplierlotnumber
+when sp.u_producttype in ('Semi Finished','Finished') then  sb.u_vendor_batch  else ' ' end  ) AA]]>
+	</queryString>
+	<field name="S_SAMPLEID" class="java.lang.String"/>
+	<field name="U_PURCHASE_ORDER" class="java.lang.String"/>
+	<field name="U_SUPPLIERCOANUMBER" class="java.lang.String"/>
+	<field name="U_WORKORDERID" class="java.lang.String"/>
+	<field name="U_ERP_CODE" class="java.lang.String"/>
+	<field name="U_PRODUCTTYPE" class="java.lang.String"/>
+	<field name="PRODUCTSTAGE" class="java.lang.String"/>
+	<field name="PROD_ERP_CODE" class="java.lang.String"/>
+	<field name="PROD_ERP_DESC" class="java.lang.String"/>
+	<field name="SUPP_ERP_CODE" class="java.lang.String"/>
+	<field name="SUPP_ERP_DESC" class="java.lang.String"/>
+	<field name="DEPARTMENTDESC" class="java.lang.String"/>
+	<field name="PURCHASE_SUPCOANUM_WORKORDER" class="java.lang.String"/>
+	<field name="CARTON_SUPPLIER" class="java.lang.String"/>
+	<field name="U_SUPPLIER_REF" class="java.lang.String"/>
+	<field name="SAMPLING_C_D_T" class="java.lang.String"/>
+	<field name="SUPPLIER_VENDOR" class="java.lang.String"/>
+	<field name="LIST_ANALYSES" class="java.lang.String"/>
+	<field name="CATEGORIE" class="java.lang.String"/>
+	<variable name="processor" class="sapphire.accessor.TranslationProcessor">
+		<variableExpression><![CDATA[$V{processor}]]></variableExpression>
+		<initialValueExpression><![CDATA[($P{REPORT_PARAMETERS_MAP}.get("translationProcessor"))]]></initialValueExpression>
+	</variable>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="280" splitType="Stretch">
+			<staticText>
+				<reportElement key="staticText" x="0" y="0" width="100" height="280"/>
+				<box>
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" x="86" y="40" width="14" height="240"/>
+				<box topPadding="2"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" rotation="Right">
+					<font fontName="Arial" size="12" isBold="true" pdfFontName="arialbd.ttf"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{S_SAMPLEID}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" x="72" y="143" width="14" height="137"/>
+				<box topPadding="2"/>
+				<textElement textAlignment="Left" verticalAlignment="Bottom" rotation="Right">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{SUPP_ERP_DESC}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement key="staticText" x="72" y="126" width="14" height="15"/>
+				<box topPadding="2"/>
+				<textElement textAlignment="Center" verticalAlignment="Bottom" rotation="Right">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<text><![CDATA[/]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" x="44" y="40" width="14" height="88"/>
+				<textElement verticalAlignment="Bottom" rotation="Right">
+					<font fontName="Arial" size="10" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA["Lot1:"+($F{U_ERP_CODE}==null?"":$F{U_ERP_CODE})]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" x="16" y="40" width="14" height="95"/>
+				<box topPadding="2"/>
+				<textElement verticalAlignment="Bottom" rotation="Right">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$V{processor}!=null?
+    $V{processor}.translate($F{DEPARTMENTDESC},$P{langue}):
+    $F{DEPARTMENTDESC}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement key="staticText" x="16" y="135" width="14" height="15"/>
+				<box topPadding="2"/>
+				<textElement textAlignment="Center" verticalAlignment="Bottom" rotation="Right">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<text><![CDATA[/]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" x="16" y="150" width="14" height="130"/>
+				<box topPadding="2"/>
+				<textElement verticalAlignment="Bottom" rotation="Right">
+					<font fontName="Arial" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[($V{processor}!=null?
+    $V{processor}.translate($F{CATEGORIE},$P{langue}):
+    $F{CATEGORIE}).replaceAll(","," ; ")]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" x="0" y="40" width="17" height="240"/>
+				<box topPadding="2"/>
+				<textElement verticalAlignment="Middle" rotation="Right">
+					<font fontName="Arial" size="8" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{LIST_ANALYSES}.replaceAll(","," ; ")]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" x="72" y="40" width="14" height="83"/>
+				<box topPadding="2"/>
+				<textElement textAlignment="Right" verticalAlignment="Bottom" rotation="Right">
+					<font fontName="Arial" isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{PURCHASE_SUPCOANUM_WORKORDER}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" x="58" y="40" width="14" height="67"/>
+				<box topPadding="2"/>
+				<textElement verticalAlignment="Bottom" rotation="Right">
+					<font fontName="Arial" size="10" isBold="true" pdfFontName="arialbd.ttf"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{PROD_ERP_CODE}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" x="58" y="107" width="14" height="173"/>
+				<box topPadding="2"/>
+				<textElement verticalAlignment="Bottom" rotation="Right">
+					<font fontName="Arial" size="10" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$V{processor}!=null?
+    $V{processor}.translate($F{PROD_ERP_DESC},$P{langue}):
+    $F{PROD_ERP_DESC}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" x="44" y="154" width="14" height="126"/>
+				<textElement verticalAlignment="Bottom" rotation="Right">
+					<font fontName="Arial" size="10" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[($F{CARTON_SUPPLIER}.equals("Supplier")
+?
+($F{U_SUPPLIER_REF}==null?"":$F{U_SUPPLIER_REF})
+:
+($F{SAMPLING_C_D_T}))]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement key="staticText" x="30" y="40" width="14" height="67"/>
+				<box topPadding="2"/>
+				<textElement verticalAlignment="Bottom" rotation="Right">
+					<font fontName="Arial" size="8" pdfFontName="arial.ttf"/>
+				</textElement>
+				<text><![CDATA[Vendor batch :]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement key="textField" x="30" y="107" width="14" height="173"/>
+				<box topPadding="2"/>
+				<textElement verticalAlignment="Bottom" rotation="Right">
+					<font fontName="Arial" size="12" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{SUPPLIER_VENDOR}]]></textFieldExpression>
+			</textField>
+			<image scaleImage="FillFrame" hAlign="Center" vAlign="Middle">
+				<reportElement key="barcode-1" mode="Opaque" x="0" y="0" width="100" height="40" forecolor="#000000" backcolor="#FFFFFF"/>
+				<graphicElement fill="Solid"/>
+				<imageExpression class="java.awt.Image"><![CDATA[it.businesslogic.ireport.barcode.BcImage.getBarcodeImage(5,$F{S_SAMPLEID},false,false,null,0,0)]]></imageExpression>
+			</image>
+			<staticText>
+				<reportElement key="staticText-2" x="44" y="128" width="14" height="26"/>
+				<box topPadding="2"/>
+				<textElement verticalAlignment="Bottom" rotation="Right">
+					<font fontName="Arial" size="10" pdfFontName="arial.ttf"/>
+				</textElement>
+				<text><![CDATA[Lot2:]]></text>
+			</staticText>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

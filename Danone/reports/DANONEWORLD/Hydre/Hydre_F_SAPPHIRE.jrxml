@@ -1,0 +1,491 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-12-28T13:00:33 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Hydre_F_SAPPHIRE" pageWidth="2834640" pageHeight="2834640" whenNoDataType="NoPages" columnWidth="2834640" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="eaabd778-f1c7-4068-b33f-8196d98e9aa9">
+	<property name="net.sf.jasperreports.export.xls.white.page.background" value="false"/>
+	<property name="net.sf.jasperreports.export.xls.size.fix.enabled" value="true"/>
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<subDataset name="SubDataset1" uuid="1c7f213c-d9dc-4ec2-ba93-40afdcd038c2">
+		<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Danone MSS"/>
+		<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+		<parameter name="PointId" class="java.lang.String" isForPrompting="false">
+			<defaultValueExpression><![CDATA["'W-FR-EVIA-5000GW0019'"]]></defaultValueExpression>
+		</parameter>
+		<parameter name="Debut" class="java.util.Date" isForPrompting="false">
+			<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+		</parameter>
+		<parameter name="Fin" class="java.util.Date" isForPrompting="false"/>
+		<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+			<defaultValueExpression><![CDATA["Y:\\03. Applications R&D\\24.Hydre\\Reporting\\Rapports\\Dev\\IMP2LIMS"]]></defaultValueExpression>
+		</parameter>
+		<parameter name="ParamList" class="java.lang.String" isForPrompting="false">
+			<defaultValueExpression><![CDATA["'Yeast_Mould(cfu/ml)|WI-QC-04-14', 'Nitrite|WI-QC-02-43'"]]></defaultValueExpression>
+		</parameter>
+		<parameter name="ParamListList" class="java.lang.String" isForPrompting="false">
+			<defaultValueExpression><![CDATA[$P{ParamList}.replaceAll("%3B", "','").replaceAll(";", "','")]]></defaultValueExpression>
+		</parameter>
+		<parameter name="PointIdList" class="java.lang.String" isForPrompting="false">
+			<defaultValueExpression><![CDATA[$P{PointId}.replaceAll("%3B", "','").replaceAll(";", "','")]]></defaultValueExpression>
+		</parameter>
+		<parameter name="SAPPHIRE_CurrentUser" class="java.lang.String" isForPrompting="false">
+			<defaultValueExpression><![CDATA["dsoares"]]></defaultValueExpression>
+		</parameter>
+		<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object" isForPrompting="false"/>
+		<parameter name="EventType" class="java.lang.String">
+			<defaultValueExpression><![CDATA["''"]]></defaultValueExpression>
+		</parameter>
+		<parameter name="EventStatus" class="java.lang.String">
+			<defaultValueExpression><![CDATA["'jjjj'"]]></defaultValueExpression>
+		</parameter>
+		<parameter name="EventStatusList" class="java.lang.String" isForPrompting="false">
+			<defaultValueExpression><![CDATA[$P{EventStatus}.replaceAll("%3B", "','").replaceAll(";", "','")]]></defaultValueExpression>
+		</parameter>
+		<parameter name="EventTypeList" class="java.lang.String" isForPrompting="false">
+			<defaultValueExpression><![CDATA[$P{EventType}.replaceAll("%3B", "','").replaceAll(";", "','")]]></defaultValueExpression>
+		</parameter>
+		<queryString>
+			<![CDATA[select sp.s_samplepointid as "S_SAMPLEPOINTID", sp.u_label AS "U_LABEL",
+ CONVERT(varchar(10), isnull(s.u_sampling_dt, GETDATE()), 103) + ' ' + CONVERT(varchar(10), isnull(u_samplingtime, '00:00'), 8) AS SAMPLINGDT,
+ sd.paramlistid AS "ANALYSIS", sd.variantid as "METHODID", sdi.paramid AS PARAMID,
+ isnull(sdi.displayvalue, ' ') as "VALEUR",
+ isnull(sdi.displayunits, ' ') AS UNITS,
+ isnull(sd.u_departmentid, ' ') AS LABORATORY
+FROM s_samplepoint sp
+join s_sample s on s.samplepointid = sp.s_samplepointid
+join sdidata sd on sd.keyid1 = s.s_sampleid
+join sdidataitem sdi 
+on sdi.keyid1 = sd.keyid1 
+and sdi.sdcid = 'Sample'
+and sdi.paramlistid = sd.paramlistid 
+and sdi.paramlistversionid = sd.paramlistversionid 
+and sdi.variantid = sd.variantid
+and sdi.dataset = sd.dataset
+join paramlist p 
+on p.paramlistid = sd.paramlistid 
+and p.paramlistversionid = sd.paramlistversionid 
+and p.variantid = sd.variantid
+join u_event e on e.u_eventid = s.u_eventid
+where sp.s_samplepointid in ($P!{PointIdList})
+AND sd.paramlistid + '|' + sd.variantid IN ($P!{ParamListList})
+AND cast(s.u_sampling_dt as date) >= $P{Debut}
+AND cast(s.u_sampling_dt as date) <= $P{Fin}
+AND ( (sdi.u_rejectedflag is null OR sdi.u_rejectedflag != 'Y') 
+     OR (u_rejectedflag is null OR u_rejectedflag = 'Y') )
+AND sdi.displayvalue is not null
+AND sdi.displayvalue !=  '(null)'
+AND ( s.samplestatus != 'Cancelled' )
+AND e.status IN ($P!{EventStatusList})
+AND e.type IN ($P!{EventTypeList})
+AND (EXISTS (SELECT roleid FROM sysuserrole WHERE sysuserid = $P{SAPPHIRE_CurrentUser} AND roleid = 'WRM') OR p.u_critical != 'N')
+AND e.type in ('MC', 'MM', 'PM')]]>
+		</queryString>
+		<field name="S_SAMPLEPOINTID" class="java.lang.String"/>
+		<field name="U_LABEL" class="java.lang.String"/>
+		<field name="SAMPLINGDT" class="java.lang.String"/>
+		<field name="ANALYSIS" class="java.lang.String"/>
+		<field name="METHODID" class="java.lang.String"/>
+		<field name="PARAMID" class="java.lang.String"/>
+		<field name="VALEUR" class="java.lang.String"/>
+		<field name="UNITS" class="java.lang.String"/>
+		<field name="LABORATORY" class="java.lang.String"/>
+		<group name="SAMPLEPOINTID">
+			<groupExpression><![CDATA[$F{S_SAMPLEPOINTID}]]></groupExpression>
+		</group>
+		<group name="ANALYSIS">
+			<groupExpression><![CDATA[$F{ANALYSIS}]]></groupExpression>
+		</group>
+	</subDataset>
+	<parameter name="PointId" class="java.lang.String">
+		<defaultValueExpression><![CDATA["'W-FR-EVIA-5000GW0301'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="Debut" class="java.util.Date"/>
+	<parameter name="Fin" class="java.util.Date"/>
+	<parameter name="EventStatus" class="java.lang.String">
+		<defaultValueExpression><![CDATA["'Closed','Discarded','InProgress','Initial','Planned','Reviewed'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="EventType" class="java.lang.String">
+		<defaultValueExpression><![CDATA["'CA','DIS','GE','INV','MC','MM','MO','PM','REH','RG'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="ParamList" class="java.lang.String">
+		<defaultValueExpression><![CDATA["'Yeast_Mould(cfu/ml)|WI-QC-04-14', 'Nitrite|WI-QC-02-43'"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="ParamListList" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{ParamList}.replaceAll("%3B", "','").replaceAll(";", "','")]]></defaultValueExpression>
+	</parameter>
+	<parameter name="PointIdList" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{PointId}.replaceAll("%3B", "','").replaceAll(";", "','")]]></defaultValueExpression>
+	</parameter>
+	<parameter name="EventStatusList" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{EventStatus}.replaceAll("%3B", "','").replaceAll(";", "','")]]></defaultValueExpression>
+	</parameter>
+	<parameter name="EventTypeList" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{EventType}.replaceAll("%3B", "','").replaceAll(";", "','")]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_ReportPath" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["./"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_CurrentUser" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["dsoares"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[".\\"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT 1 as "1"]]>
+	</queryString>
+	<field name="1" class="java.lang.Integer"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band height="130" splitType="Stretch">
+			<textField isBlankWhenNull="false">
+				<reportElement key="textField" positionType="Float" stretchType="RelativeToTallestObject" x="92" y="0" width="2215" height="19" uuid="f592c177-3e64-49a8-b098-c31969d08376"/>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$P{PointIdList}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement key="staticText-1" positionType="Float" x="0" y="0" width="92" height="19" uuid="38c1fd9c-8eaa-41df-b20e-31ca4561b96e"/>
+				<textElement verticalAlignment="Middle"/>
+				<text><![CDATA[Point Id:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-2" positionType="Float" x="0" y="19" width="92" height="19" uuid="b0cb2296-5223-4c8a-bfd4-b405dcdfe01c"/>
+				<textElement verticalAlignment="Middle"/>
+				<text><![CDATA[ParamList:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="false">
+				<reportElement key="textField-1" positionType="Float" stretchType="RelativeToTallestObject" x="92" y="19" width="2215" height="19" uuid="f815d076-8e37-4dcc-9e5a-f27d23c0b871"/>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$P{ParamList}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="false">
+				<reportElement key="textField-2" positionType="Float" stretchType="RelativeToTallestObject" x="92" y="38" width="2215" height="19" uuid="a9f6f60c-1007-4299-a83d-af13500e4d79"/>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($P{Debut}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement key="staticText-3" positionType="Float" x="0" y="38" width="92" height="19" uuid="8f7a891c-c927-4981-9984-a4714837a20d"/>
+				<textElement verticalAlignment="Middle"/>
+				<text><![CDATA[Begin Date:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText-4" positionType="Float" x="0" y="57" width="92" height="19" uuid="6317829b-9b42-44a6-b558-031d81e39c4c"/>
+				<textElement verticalAlignment="Middle"/>
+				<text><![CDATA[End Date:]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="false">
+				<reportElement key="textField-3" positionType="Float" stretchType="RelativeToTallestObject" x="92" y="57" width="2215" height="19" uuid="8e3a4f4a-3bb8-4de8-918c-151e38b349d9"/>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($P{Fin}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="false">
+				<reportElement key="textField-4" positionType="Float" stretchType="RelativeToTallestObject" x="92" y="76" width="2215" height="19" uuid="e980be33-9644-42ba-aec6-2294014ef0c7"/>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$P{EventType}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement key="staticText-5" positionType="Float" x="0" y="76" width="92" height="19" uuid="88609304-e985-4545-9498-cde768892f0e"/>
+				<textElement verticalAlignment="Middle"/>
+				<text><![CDATA[Event Types:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="false">
+				<reportElement key="textField-5" positionType="Float" stretchType="RelativeToTallestObject" x="92" y="95" width="2215" height="19" uuid="4a618b56-55a6-4626-b3ba-ec12b999475e"/>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$P{EventStatus}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement key="staticText-6" positionType="Float" x="0" y="95" width="92" height="19" uuid="b329480c-bf61-41a0-8548-d751262ee604"/>
+				<textElement verticalAlignment="Middle"/>
+				<text><![CDATA[Event Status:]]></text>
+			</staticText>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="322" splitType="Stretch">
+			<crosstab>
+				<reportElement key="crosstab-1" x="0" y="0" width="2834640" height="26" uuid="75673efb-4189-42b7-93ba-1db3ca1fae8c"/>
+				<crosstabDataset>
+					<dataset>
+						<datasetRun subDataset="SubDataset1" uuid="060bf147-22eb-44c8-acd9-010479df2039">
+							<datasetParameter name="PointId">
+								<datasetParameterExpression><![CDATA[$P{PointId}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="ParamList">
+								<datasetParameterExpression><![CDATA[$P{ParamList}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="Debut">
+								<datasetParameterExpression><![CDATA[$P{Debut}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="Fin">
+								<datasetParameterExpression><![CDATA[$P{Fin}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="SAPPHIRE_ReportPath">
+								<datasetParameterExpression><![CDATA[$P{SAPPHIRE_ReportPath}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="PointIdList">
+								<datasetParameterExpression><![CDATA[$P{PointIdList}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="ParamListList">
+								<datasetParameterExpression><![CDATA[$P{ParamListList}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="SAPPHIRE_CurrentUser">
+								<datasetParameterExpression><![CDATA[$P{SAPPHIRE_CurrentUser}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="REPORT_SCRIPTLET">
+								<datasetParameterExpression><![CDATA[$P{REPORT_SCRIPTLET}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="SAPPHIRE_USERTIMEZONE">
+								<datasetParameterExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="EventStatus">
+								<datasetParameterExpression><![CDATA[$P{EventStatus}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="EventStatusList">
+								<datasetParameterExpression><![CDATA[$P{EventStatusList}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="EventTypeList">
+								<datasetParameterExpression><![CDATA[$P{EventTypeList}]]></datasetParameterExpression>
+							</datasetParameter>
+							<datasetParameter name="EventType">
+								<datasetParameterExpression><![CDATA[$P{EventType}]]></datasetParameterExpression>
+							</datasetParameter>
+							<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+						</datasetRun>
+					</dataset>
+				</crosstabDataset>
+				<crosstabHeaderCell>
+					<cellContents mode="Transparent">
+						<box>
+							<pen lineWidth="0.0" lineStyle="Solid"/>
+							<topPen lineWidth="0.0" lineStyle="Solid"/>
+							<leftPen lineWidth="0.0" lineStyle="Solid"/>
+							<bottomPen lineWidth="0.0" lineStyle="Solid"/>
+							<rightPen lineWidth="0.0" lineStyle="Solid"/>
+						</box>
+						<staticText>
+							<reportElement key="staticText-7" x="0" y="0" width="92" height="49" uuid="0df07a86-2f9e-45e3-8c55-9ba892e610aa"/>
+							<box>
+								<pen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+								<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+								<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+								<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+								<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font size="8"/>
+							</textElement>
+							<text><![CDATA[Control Point Id - Label]]></text>
+						</staticText>
+						<staticText>
+							<reportElement key="staticText-7" x="92" y="0" width="69" height="49" uuid="8d2950ad-f1db-4ac2-b9b4-534c07cc4a92"/>
+							<box>
+								<pen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+								<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+								<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+								<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+								<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font size="8"/>
+							</textElement>
+							<text><![CDATA[Sampling Date]]></text>
+						</staticText>
+					</cellContents>
+				</crosstabHeaderCell>
+				<rowGroup name="SAMPLEPOINTID" width="0" headerPosition="Middle">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{S_SAMPLEPOINTID} + "-" + $F{U_LABEL}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents/>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="SAMPLINGDT" width="161" totalPosition="End">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{SAMPLINGDT}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents mode="Transparent">
+							<textField isBlankWhenNull="false">
+								<reportElement key="textField-1" stretchType="RelativeToBandHeight" mode="Opaque" x="0" y="0" width="92" height="30" backcolor="#FFFFFF" uuid="e425ab8a-754e-4fa1-ac4c-1684f4d0feac"/>
+								<box>
+									<pen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+									<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+									<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+									<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+									<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Calibri" size="8"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{SAMPLEPOINTID}]]></textFieldExpression>
+							</textField>
+							<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy HH:mm:ss" isBlankWhenNull="false">
+								<reportElement key="textField" stretchType="RelativeToBandHeight" mode="Opaque" x="92" y="0" width="69" height="30" backcolor="#FFFFFF" uuid="cab3840f-38a3-4ad3-8865-5c07665a81c5"/>
+								<box>
+									<pen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+									<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+									<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+									<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+									<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Calibri" size="8"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{SAMPLINGDT}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents mode="Transparent"/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<columnGroup name="RESULT" height="49" totalPosition="End" headerPosition="Center">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{ANALYSIS} + "\n" + $F{METHODID}+ "\n"
++ $F{PARAMID} + "(" + $F{UNITS} + ")\n"
++ $F{LABORATORY}]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents backcolor="#FFFFFF" mode="Transparent">
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement key="textField" stretchType="RelativeToBandHeight" mode="Opaque" x="0" y="0" width="113" height="49" backcolor="#CCFFFF" uuid="86713066-1f20-4b97-b46d-112cb11ca9bc"/>
+								<box>
+									<pen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+									<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+									<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+									<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+									<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+								</box>
+								<textElement textAlignment="Center" verticalAlignment="Middle">
+									<font fontName="Calibri" size="8"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{RESULT}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents mode="Transparent"/>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<measure name="VALEUR_Nothing" class="java.lang.String">
+					<measureExpression><![CDATA[$F{VALEUR}]]></measureExpression>
+				</measure>
+				<measure name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object">
+					<measureExpression><![CDATA[$P{SAPPHIRE_USERTIMEZONE}]]></measureExpression>
+				</measure>
+				<crosstabCell width="113" height="30">
+					<cellContents mode="Transparent">
+						<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+							<reportElement key="textField" stretchType="RelativeToBandHeight" mode="Opaque" x="0" y="0" width="113" height="30" backcolor="#FFFFFF" uuid="6c041b2e-81fc-4581-b6e6-17da70ff4ab8"/>
+							<box>
+								<pen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+								<topPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+								<leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+								<bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+								<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#009999"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle">
+								<font fontName="Calibri" size="8"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{VALEUR_Nothing}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="1" height="30" columnTotalGroup="RESULT">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="113" height="30" rowTotalGroup="SAMPLINGDT">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="1" height="30" rowTotalGroup="SAMPLINGDT" columnTotalGroup="RESULT">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="113" height="0" rowTotalGroup="SAMPLEPOINTID">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<crosstabCell width="1" height="0" rowTotalGroup="SAMPLEPOINTID" columnTotalGroup="RESULT">
+					<cellContents mode="Transparent"/>
+				</crosstabCell>
+				<whenNoDataCell>
+					<cellContents mode="Transparent"/>
+				</whenNoDataCell>
+			</crosstab>
+			<subreport isUsingCache="true">
+				<reportElement key="subreport-1" positionType="Float" x="0" y="44" width="2834640" height="181" uuid="8024cf64-7f7d-4149-9f6d-99c4f16cfb79"/>
+				<subreportParameter name="PointId">
+					<subreportParameterExpression><![CDATA[$P{PointId}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="Debut">
+					<subreportParameterExpression><![CDATA[$P{Debut}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="Fin">
+					<subreportParameterExpression><![CDATA[$P{Fin}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="EventStatus">
+					<subreportParameterExpression><![CDATA[$P{EventStatus}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="EventType">
+					<subreportParameterExpression><![CDATA[$P{EventType}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="ParamList">
+					<subreportParameterExpression><![CDATA[$P{ParamList}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="ParamListList">
+					<subreportParameterExpression><![CDATA[$P{ParamListList}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="PointIdList">
+					<subreportParameterExpression><![CDATA[$P{PointIdList}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="EventStatusList">
+					<subreportParameterExpression><![CDATA[$P{EventStatusList}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="EventTypeList">
+					<subreportParameterExpression><![CDATA[$P{EventTypeList}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="SAPPHIRE_ReportPath">
+					<subreportParameterExpression><![CDATA[$P{SAPPHIRE_ReportPath}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="SAPPHIRE_CurrentUser">
+					<subreportParameterExpression><![CDATA[$P{SAPPHIRE_CurrentUser}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="SAPPHIRE_USERTIMEZONE">
+					<subreportParameterExpression><![CDATA[$P{SAPPHIRE_USERTIMEZONE}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="SUBREPORT_DIR">
+					<subreportParameterExpression><![CDATA[$P{SUBREPORT_DIR}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SAPPHIRE_ReportPath} + "/Hydre_F_SAPPHIRE_subreport1.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

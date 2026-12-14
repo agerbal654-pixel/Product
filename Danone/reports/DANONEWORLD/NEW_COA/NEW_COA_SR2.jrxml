@@ -1,0 +1,456 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2022-02-01T22:13:50 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="NEW_COA_SR2" pageWidth="363" pageHeight="802" whenNoDataType="AllSectionsNoDetail" columnWidth="363" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="e849a417-4e9b-4f19-842b-7991c8dff51a">
+	<property name="ireport.zoom" value="1.7715610000000013"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="DanoneWorld Dev"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.property.dataset.dialog.DatasetDialog.sash.w1" value="613"/>
+	<property name="com.jaspersoft.studio.property.dataset.dialog.DatasetDialog.sash.w2" value="379"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="350"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="646"/>
+	<parameter name="SAPPHIRE_CurrentUser" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="batchid" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="conditionResult" class="java.lang.String">
+		<defaultValueExpression><![CDATA[( $F{DATATYPES}.equals( "N" ) || $F{DATATYPES}.equals( "NC" ) ) 
+	? ( ($F{CONDITION}.equals( "Fail" ) && $F{BATCHSTATUS}.equals( "AWD" )) ? $F{AVERAGE_VALUE} + " *" : $F{AVERAGE_VALUE} ) 
+	:  ( ($F{CONDITION}.equals( "Fail" ) && $F{BATCHSTATUS}.equals( "AWD" )) ? $F{DISPLAYVALUE} + " *" : $F{DISPLAYVALUE} )]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select distinct * from (select distinct 
+	s.batchid,
+    b.batchstatus,
+    pl.u_category,	
+	--sdi.keyid1,
+	sdi.paramid,    
+    p.paramdesc,
+	spi.limitlabel as limit_Label,
+    sdis.condition,    
+    Round(avg(sdi.enteredvalue),2) average_value,
+    '' displayvalue,
+    sdi.displayunits,
+    sdi.datatypes
+
+from s_sample s
+
+join sdidata sd
+	on sd.sdcid = 'Sample'
+	and sd.keyid1 = s.s_sampleid
+
+join sdidataitem sdi
+	on sdi.sdcid = 'Sample'
+	and sdi.keyid1 = sd.keyid1
+	and sdi.paramlistid = sd.paramlistid
+	and sdi.paramlistversionid = sd.paramlistversionid
+	and sdi.variantid = sd.variantid
+	and sdi.dataset = sd.dataset
+	and sdi.datatypes IN ('N','NC')
+
+join param p
+	on p.paramid = sdi.paramid
+	
+join paramlist pl
+	on pl.paramlistid = sd.paramlistid
+	and pl.paramlistversionid = sd.paramlistversionid
+	and pl.variantid = sd.variantid
+	
+join paramlistitem pli
+	on pli.paramlistid = sdi.paramlistid
+	and pli.paramlistversionid = sdi.paramlistversionid
+	and pli.variantid = sdi.variantid
+    and pli.paramid = sdi.paramid
+    and pli.paramtype = sdi.paramtype
+    and pli.u_fg_coa = 'Y'
+
+LEFT JOIN sdidataitemspec sdis
+			ON  sdi.keyid1 = sdis.keyid1
+			AND sdi.paramlistid = sdis.paramlistid
+			AND sdi.paramlistversionid = sdis.paramlistversionid
+			AND sdi.variantid = sdis.variantid
+			AND sdi.dataset = sdis.dataset
+			AND sdi.paramid = sdis.paramid
+			AND sdi.paramtype = sdis.paramtype
+			AND sdi.replicateid = sdis.replicateid
+
+LEFT Join SPECPARAMITEMS spi
+			On sdis.Specid = spi.Specid
+			And sdis.Specversionid = spi.Specversionid
+			And sdis.Paramid=spi.Paramid
+			And sdis.Paramtype=spi.Paramtype
+			And ( (      sdis.Paramlistid=spi.Paramlistid
+					And sdis.Paramlistversionid=spi.Paramlistversionid
+					And sdis.Variantid = spi.Variantid
+					And (spi.Allowanyparamlistflag Is Null or spi.Allowanyparamlistflag = 'N') )
+			  Or(     sdis.Paramlistid=spi.Paramlistid
+					And sdis.Variantid = spi.Variantid
+					And spi.Allowanyparamlistflag = 'V' )
+			  Or spi.Allowanyparamlistflag = 'Y' )
+
+join s_batch b
+	on b.s_batchid = s.batchid
+
+where b.s_batchid = $P{batchid}
+group by s.batchid,
+    b.batchstatus,
+    pl.u_category,	
+	--sdi.keyid1,
+	sdi.paramid,    
+    p.paramdesc,	
+	sdi.displayunits,
+	spi.limitlabel,
+    sdis.condition,
+    sdi.datatypes
+
+union all 
+
+--'vitamin A' param results
+select distinct 
+	s.batchid,
+    b.batchstatus,
+    pl.u_category,	
+	--sdi.keyid1,
+	sdi.paramid,
+    p.paramdesc,
+	spi.limitlabel as limit_Label,
+    sdis.condition,   
+    0 average_value,
+    sdi.displayvalue,
+	sdi.displayunits,
+    sdi.datatypes
+
+from s_sample s
+
+join sdidata sd
+	on sd.sdcid = 'Sample'
+	and sd.keyid1 = s.s_sampleid
+
+join sdidataitem sdi
+	on sdi.sdcid = 'Sample'
+	and sdi.keyid1 = sd.keyid1
+	and sdi.paramlistid = sd.paramlistid
+	and sdi.paramlistversionid = sd.paramlistversionid
+	and sdi.variantid = sd.variantid
+	and sdi.dataset = sd.dataset
+	and sdi.datatypes not IN ('N','NC')
+
+join param p
+	on p.paramid = sdi.paramid
+	
+join paramlist pl
+	on pl.paramlistid = sd.paramlistid
+	and pl.paramlistversionid = sd.paramlistversionid
+	and pl.variantid = sd.variantid
+	
+join paramlistitem pli
+	on pli.paramlistid = sdi.paramlistid
+	and pli.paramlistversionid = sdi.paramlistversionid
+	and pli.variantid = sdi.variantid
+    and pli.paramid = sdi.paramid
+    and pli.paramtype = sdi.paramtype
+    and pli.u_fg_coa = 'Y'
+
+LEFT JOIN sdidataitemspec sdis
+			ON  sdi.keyid1 = sdis.keyid1
+			AND sdi.paramlistid = sdis.paramlistid
+			AND sdi.paramlistversionid = sdis.paramlistversionid
+			AND sdi.variantid = sdis.variantid
+			AND sdi.dataset = sdis.dataset
+			AND sdi.paramid = sdis.paramid
+			AND sdi.paramtype = sdis.paramtype
+			AND sdi.replicateid = sdis.replicateid
+
+LEFT Join SPECPARAMITEMS spi
+			On sdis.Specid = spi.Specid
+			And sdis.Specversionid = spi.Specversionid
+			And sdis.Paramid=spi.Paramid
+			And sdis.Paramtype=spi.Paramtype
+			And ( (      sdis.Paramlistid=spi.Paramlistid
+					And sdis.Paramlistversionid=spi.Paramlistversionid
+					And sdis.Variantid = spi.Variantid
+					And (spi.Allowanyparamlistflag Is Null or spi.Allowanyparamlistflag = 'N') )
+			  Or(     sdis.Paramlistid=spi.Paramlistid
+					And sdis.Variantid = spi.Variantid
+					And spi.Allowanyparamlistflag = 'V' )
+			  Or spi.Allowanyparamlistflag = 'Y' )
+
+join s_batch b
+	on b.s_batchid = s.batchid
+
+where b.s_batchid = $P{batchid}
+and sdi.paramid = 'vitamin A'
+and sdi.displayvalue in ('Palmitate','acetate', 'total')
+
+union all 
+
+--'Tumbler test' param results
+select distinct 
+	s.batchid,
+    b.batchstatus,
+    pl.u_category,	
+	--sdi.keyid1,
+	sdi.paramid,    
+    p.paramdesc,
+	spi.limitlabel as limit_Label,
+    sdis.condition,   
+    0 average_value,
+    
+	(select
+        Case
+          When DATALENGTH(BB.display) - DATALENGTH(REPLACE(BB.display, 'A', '')) = 1 and  DATALENGTH(BB.display) - DATALENGTH(REPLACE(BB.display, 'B', '')) = 1 THEN 'A-B'
+          when DATALENGTH(BB.display) - DATALENGTH(REPLACE(BB.display, 'A', '')) >= 1 and DATALENGTH(BB.display) - DATALENGTH(REPLACE(BB.display, 'B', '')) = 0 and DATALENGTH(BB.display) - DATALENGTH(REPLACE(BB.display, 'C', '')) = 0 and DATALENGTH(BB.display) - DATALENGTH(REPLACE(BB.display, 'D', '')) = 0 then 'A'
+		  WHEN DATALENGTH(BB.display) - DATALENGTH(REPLACE(BB.display, 'A', '')) = 0 and DATALENGTH(BB.display) - DATALENGTH(REPLACE(BB.display, 'B', '')) >= 1 and DATALENGTH(BB.display) - DATALENGTH(REPLACE(BB.display, 'C', '')) = 0 and DATALENGTH(BB.display) - DATALENGTH(REPLACE(BB.display, 'D', '')) = 0 then 'B'          
+          END as Concatenation 
+        FROM
+        (
+        select 
+               STUFF( ( select  ','  + displayvalue
+                        from (
+                                    select batchid, keyid1, paramlistid, paramid, displayvalue
+                                    from sdidataitem, s_sample
+                                    where sdcid = 'Sample'
+                                    and keyid1 = s_sampleid
+                                    and paramid = 'Tumbler test'
+                                     and displayvalue in ('A','B')
+                                    and datatypes not in ('N', 'NC')
+                                    and batchid = $P{batchid}
+                
+                                    group by batchid, keyid1, displayvalue,
+                                    paramlistid,
+                                    paramid ) ddd
+        
+                            FOR XML PATH('')), 1, LEN(','), '') as display ) BB ) displayvalue,
+                            	
+	sdi.displayunits,
+    sdi.datatypes
+
+from s_sample s
+
+join sdidata sd
+	on sd.sdcid = 'Sample'
+	and sd.keyid1 = s.s_sampleid
+
+join sdidataitem sdi
+	on sdi.sdcid = 'Sample'
+	and sdi.keyid1 = sd.keyid1
+	and sdi.paramlistid = sd.paramlistid
+	and sdi.paramlistversionid = sd.paramlistversionid
+	and sdi.variantid = sd.variantid
+	and sdi.dataset = sd.dataset
+	and sdi.datatypes not IN ('N','NC')
+
+join param p
+	on p.paramid = sdi.paramid
+	
+join paramlist pl
+	on pl.paramlistid = sd.paramlistid
+	and pl.paramlistversionid = sd.paramlistversionid
+	and pl.variantid = sd.variantid
+	
+join paramlistitem pli
+	on pli.paramlistid = sdi.paramlistid
+	and pli.paramlistversionid = sdi.paramlistversionid
+	and pli.variantid = sdi.variantid
+    and pli.paramid = sdi.paramid
+    and pli.paramtype = sdi.paramtype
+    and pli.u_fg_coa = 'Y'
+
+LEFT JOIN sdidataitemspec sdis
+			ON  sdi.keyid1 = sdis.keyid1
+			AND sdi.paramlistid = sdis.paramlistid
+			AND sdi.paramlistversionid = sdis.paramlistversionid
+			AND sdi.variantid = sdis.variantid
+			AND sdi.dataset = sdis.dataset
+			AND sdi.paramid = sdis.paramid
+			AND sdi.paramtype = sdis.paramtype
+			AND sdi.replicateid = sdis.replicateid
+
+LEFT Join SPECPARAMITEMS spi
+			On sdis.Specid = spi.Specid
+			And sdis.Specversionid = spi.Specversionid
+			And sdis.Paramid=spi.Paramid
+			And sdis.Paramtype=spi.Paramtype
+			And ( (      sdis.Paramlistid=spi.Paramlistid
+					And sdis.Paramlistversionid=spi.Paramlistversionid
+					And sdis.Variantid = spi.Variantid
+					And (spi.Allowanyparamlistflag Is Null or spi.Allowanyparamlistflag = 'N') )
+			  Or(     sdis.Paramlistid=spi.Paramlistid
+					And sdis.Variantid = spi.Variantid
+					And spi.Allowanyparamlistflag = 'V' )
+			  Or spi.Allowanyparamlistflag = 'Y' )
+
+join s_batch b
+	on b.s_batchid = s.batchid
+
+where b.s_batchid = $P{batchid}
+and sdi.paramid = 'Tumbler test'
+and sdi.displayvalue in ('A','B')
+) aaaa
+order by aaaa.u_category, aaaa.paramdesc]]>
+	</queryString>
+	<field name="BATCHID" class="java.lang.String"/>
+	<field name="BATCHSTATUS" class="java.lang.String"/>
+	<field name="U_CATEGORY" class="java.lang.String"/>
+	<field name="PARAMID" class="java.lang.String"/>
+	<field name="PARAMDESC" class="java.lang.String"/>
+	<field name="LIMIT_LABEL" class="java.lang.String"/>
+	<field name="CONDITION" class="java.lang.String"/>
+	<field name="AVERAGE_VALUE" class="java.math.BigDecimal"/>
+	<field name="DISPLAYVALUE" class="java.lang.String"/>
+	<field name="DISPLAYUNITS" class="java.lang.String"/>
+	<field name="DATATYPES" class="java.lang.String"/>
+	<group name="category">
+		<groupExpression><![CDATA[$F{U_CATEGORY}]]></groupExpression>
+		<groupHeader>
+			<band height="20">
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement stretchType="RelativeToBandHeight" x="0" y="0" width="158" height="20" uuid="cbc3ea9c-d826-4ea7-8759-11c0ec7bd5f0"/>
+					<box leftPadding="2">
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="1.5"/>
+						<bottomPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+						<font fontName="Arial" size="12" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{U_CATEGORY}]]></textFieldExpression>
+				</textField>
+			</band>
+			<band height="20">
+				<textField isStretchWithOverflow="true">
+					<reportElement stretchType="RelativeToBandHeight" x="0" y="0" width="108" height="20" uuid="6cc6d934-afa1-46aa-985f-0029459ddd41"/>
+					<box leftPadding="2">
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="1.5"/>
+						<bottomPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+						<font fontName="Arial" size="10" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Parameter"]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true">
+					<reportElement stretchType="RelativeToBandHeight" x="108" y="0" width="50" height="20" uuid="c0496c0d-6a7b-4365-b0ae-85967365732e"/>
+					<box leftPadding="2">
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="1.5"/>
+						<bottomPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+						<font fontName="Arial" size="10" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Unit"]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true">
+					<reportElement stretchType="RelativeToBandHeight" x="158" y="0" width="105" height="20" uuid="de734419-e33c-4e83-ae32-0c7ad2c3eabb"/>
+					<box leftPadding="2">
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="1.5"/>
+						<bottomPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+						<font fontName="Arial" size="10" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Specification"]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true">
+					<reportElement stretchType="RelativeToBandHeight" x="263" y="0" width="100" height="20" uuid="cc4505c0-4900-45e4-a711-2ceb667aae3e"/>
+					<box leftPadding="2">
+						<pen lineWidth="1.5"/>
+						<topPen lineWidth="1.5"/>
+						<leftPen lineWidth="1.5"/>
+						<bottomPen lineWidth="1.5"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+						<font fontName="Arial" size="10" isBold="true" pdfFontName="arialbd.ttf"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Result"]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="20"/>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="25" splitType="Prevent">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="158" y="0" width="105" height="25" isPrintInFirstWholeBand="true" uuid="107496f7-e635-4157-a7c3-1837866ca9a3">
+					<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+				</reportElement>
+				<box leftPadding="2">
+					<pen lineWidth="1.5"/>
+					<topPen lineWidth="1.5"/>
+					<leftPen lineWidth="1.5"/>
+					<bottomPen lineWidth="1.5"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="10" isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{LIMIT_LABEL}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="0" y="0" width="108" height="25" isPrintInFirstWholeBand="true" uuid="83753ceb-0a84-4519-9807-f1ba26a2bcdf"/>
+				<box leftPadding="2">
+					<pen lineWidth="1.5"/>
+					<topPen lineWidth="1.5"/>
+					<leftPen lineWidth="1.5"/>
+					<bottomPen lineWidth="1.5"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="10" isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PARAMDESC}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="108" y="0" width="50" height="25" isPrintInFirstWholeBand="true" uuid="d8753785-cdb3-4148-8011-d96819b2e920"/>
+				<box leftPadding="2">
+					<pen lineWidth="1.5"/>
+					<topPen lineWidth="1.5"/>
+					<leftPen lineWidth="1.5"/>
+					<bottomPen lineWidth="1.5"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="10" isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{DISPLAYUNITS}.equals("EmptyUnits") ? "" : $F{DISPLAYUNITS} )]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" mode="Opaque" x="263" y="0" width="100" height="25" isPrintInFirstWholeBand="true" forecolor="#000000" backcolor="#FFFFFF" uuid="a4c12099-d894-4ade-b3fc-77694b14f7fa"/>
+				<box leftPadding="2">
+					<pen lineWidth="1.5" lineColor="#000000"/>
+					<topPen lineWidth="1.5" lineColor="#000000"/>
+					<leftPen lineWidth="1.5" lineColor="#000000"/>
+					<bottomPen lineWidth="1.5" lineColor="#000000"/>
+					<rightPen lineWidth="1.5" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Arial" size="10" isBold="false" pdfFontName="arial.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[( $F{DATATYPES}.equals( "N" ) || $F{DATATYPES}.equals( "NC" ) ) 
+	? ( ($F{CONDITION}.equals( "Fail" ) && $F{BATCHSTATUS}.equals( "AWD" )) ? $F{AVERAGE_VALUE} + " *" : $F{AVERAGE_VALUE} ) 
+	:  ( ($F{CONDITION}.equals( "Fail" ) && $F{BATCHSTATUS}.equals( "AWD" )) ? $F{DISPLAYVALUE} + " *" : $F{DISPLAYVALUE} )]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

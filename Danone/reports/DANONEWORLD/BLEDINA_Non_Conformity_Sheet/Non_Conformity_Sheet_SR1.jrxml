@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2021-09-28T13:10:24 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Non_Conformity_Sheet_SR1" pageWidth="802" pageHeight="555" orientation="Landscape" whenNoDataType="NoPages" columnWidth="802" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="sapphire.report.JasperReportScriptlet" uuid="6a763a8d-c61d-4dbf-ad27-a64eea77b187">
+	<property name="ireport.scriptlethandling" value="2"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<style name="Bledina stat_text" forecolor="#000000" vTextAlign="Middle" vImageAlign="Middle" isBlankWhenNull="true" fontName="Arial" fontSize="10" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="arialbd.ttf" isPdfEmbedded="false">
+		<box leftPadding="2"/>
+	</style>
+	<parameter name="incident" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<parameter name="processor" class="sapphire.accessor.TranslationProcessor"/>
+	<parameter name="langue" class="java.lang.String"/>
+	<parameter name="SAPPHIRE_USERTIMEZONE" class="java.lang.Object" isForPrompting="false">
+		<defaultValueExpression><![CDATA[$P{REPORT_PARAMETERS_MAP}.get("SAPPHIRE_UserTimeZone_Obj")]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select 
+WORKORDER.WORKORDERID
+,WORKORDER.U_CATEGORY
+,WORKORDER.U_SUBCATEGORY
+,WORKORDER.MESSAGETEXT
+,WORKORDER.NOTES
+,WORKORDER.COMPLETEDT
+,address_completedby.FIRSTNAME + ' ' + address_completedby.LASTNAME completedby
+
+from 
+workorder
+
+left join sysuser completedby on completedby.sysuserid = workorder.u_completedby
+left join address address_completedby on address_completedby.addressid = completedby.sysuserid
+
+where workorder.sourcekeyid1 = $P{incident}]]>
+	</queryString>
+	<field name="WORKORDERID" class="java.lang.String"/>
+	<field name="U_CATEGORY" class="java.lang.String"/>
+	<field name="U_SUBCATEGORY" class="java.lang.String"/>
+	<field name="MESSAGETEXT" class="java.lang.String"/>
+	<field name="NOTES" class="java.lang.String"/>
+	<field name="COMPLETEDT" class="java.sql.Timestamp"/>
+	<field name="COMPLETEDBY" class="java.lang.String"/>
+	<group name="workorder">
+		<groupExpression><![CDATA[$F{WORKORDERID}]]></groupExpression>
+		<groupHeader>
+			<band splitType="Stretch"/>
+		</groupHeader>
+		<groupFooter>
+			<band splitType="Stretch"/>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="83" splitType="Prevent">
+			<staticText>
+				<reportElement key="staticText" stretchType="RelativeToBandHeight" x="0" y="0" width="802" height="83" uuid="80494adf-4e3e-45da-8e43-24751de5205f"/>
+				<box>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText" style="Bledina stat_text" x="0" y="2" width="209" height="15" uuid="59e4a4b5-4b60-4657-95eb-649fac934ec8"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Tahoma" isBold="true" pdfFontName="tahomabd.ttf"/>
+				</textElement>
+				<text><![CDATA[Workorder n° :]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText" style="Bledina stat_text" x="0" y="17" width="209" height="15" uuid="b01d19dc-966e-476d-b30b-4b4a4a7460ed"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement>
+					<font fontName="Tahoma" isBold="true" pdfFontName="tahomabd.ttf"/>
+				</textElement>
+				<text><![CDATA[Catégorie :]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText" style="Bledina stat_text" x="0" y="32" width="209" height="15" uuid="18acb01f-4ee0-4b52-bfea-fb0ba3e694e3"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement>
+					<font fontName="Tahoma" isBold="true" pdfFontName="tahomabd.ttf"/>
+				</textElement>
+				<text><![CDATA[Sous-categorie :]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField-4" style="Bledina stat_text" x="0" y="47" width="439" height="15" forecolor="#FFFFFF" uuid="3a01e58b-9a6f-45c3-bd1d-156eae351181"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement markup="none">
+					<font fontName="Tahoma" isBold="false" pdfFontName="tahoma.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{MESSAGETEXT}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement key="staticText" style="Bledina stat_text" x="0" y="47" width="209" height="15" uuid="2c9321c6-d8cf-4a52-82c7-3ed411c75e92"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement>
+					<font fontName="Tahoma" isBold="true" pdfFontName="tahomabd.ttf"/>
+				</textElement>
+				<text><![CDATA[Message :]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText" style="Bledina stat_text" x="594" y="2" width="208" height="15" uuid="88a88a46-738d-4f15-a7bc-dca39915428d"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement>
+					<font fontName="Tahoma" isBold="false" pdfFontName="tahoma.ttf"/>
+				</textElement>
+				<text><![CDATA[Responsable]]></text>
+			</staticText>
+			<staticText>
+				<reportElement key="staticText" style="Bledina stat_text" x="439" y="2" width="155" height="15" uuid="b07f9649-dab3-425b-8dcc-cfc5404913e2"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement>
+					<font fontName="Tahoma" isBold="false" pdfFontName="tahoma.ttf"/>
+				</textElement>
+				<text><![CDATA[Date de décision]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" style="Bledina stat_text" x="209" y="2" width="230" height="15" uuid="a1b002cd-6811-4204-b317-4764475a3227"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="none">
+					<font fontName="Tahoma" isBold="false" pdfFontName="tahoma.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{WORKORDERID}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" style="Bledina stat_text" x="209" y="17" width="230" height="15" uuid="57b19897-17b4-479a-adc8-666fdba50cf2"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement markup="none">
+					<font fontName="Tahoma" isBold="false" pdfFontName="tahoma.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{processor}!=null?
+    $P{processor}.translate($F{U_CATEGORY},$P{langue}):
+    $F{U_CATEGORY}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" style="Bledina stat_text" x="209" y="32" width="230" height="15" uuid="e588cd37-e5cc-423e-aac2-a2cd6002bb96"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement markup="none">
+					<font fontName="Tahoma" isBold="false" pdfFontName="tahoma.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{processor}!=null?
+    $P{processor}.translate($F{U_SUBCATEGORY},$P{langue}):
+    $F{U_SUBCATEGORY}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" style="Bledina stat_text" x="209" y="47" width="230" height="15" uuid="2352cf62-3a0a-44e2-890d-92b869050b67"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement markup="none">
+					<font fontName="Tahoma" isBold="false" pdfFontName="tahoma.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{MESSAGETEXT}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" style="Bledina stat_text" positionType="Float" x="209" y="62" width="230" height="15" uuid="d89fa44c-e918-4cde-aa1b-1b55b7b079f0"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement markup="none">
+					<font fontName="Tahoma" isBold="false" pdfFontName="tahoma.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{NOTES}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement key="textField" style="Bledina stat_text" x="594" y="17" width="208" height="15" uuid="959bdde9-21ec-40f5-9700-80a09d0764cc"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement markup="none">
+					<font fontName="Tahoma" isBold="false" pdfFontName="tahoma.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{COMPLETEDBY}]]></textFieldExpression>
+			</textField>
+			<textField pattern="MM/dd/yyyy" isBlankWhenNull="true">
+				<reportElement key="textField-2" style="Bledina stat_text" x="440" y="17" width="155" height="15" uuid="80258e60-150e-482a-8998-edade7a9088a">
+					<printWhenExpression><![CDATA[new Boolean($P{processor}==null && $F{COMPLETEDT}!=null)]]></printWhenExpression>
+				</reportElement>
+				<box leftPadding="2">
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement markup="none">
+					<font fontName="Tahoma" isBold="false" pdfFontName="tahoma.ttf"/>
+				</textElement>
+				<textFieldExpression><![CDATA[sapphire.custom.danoneworld.jasperreport.TransformDate.transformDtHYDRE_B2($F{COMPLETEDT}, (TimeZone) $P{SAPPHIRE_USERTIMEZONE})]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement key="staticText-1" style="Bledina stat_text" positionType="Float" x="0" y="62" width="209" height="15" uuid="44278dc1-b4ee-4bf2-a74a-9a02611bd1df"/>
+				<box leftPadding="2">
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement>
+					<font fontName="Tahoma" isBold="true" pdfFontName="tahomabd.ttf"/>
+				</textElement>
+				<text><![CDATA[Notes :]]></text>
+			</staticText>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>
